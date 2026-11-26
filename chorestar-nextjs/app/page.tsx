@@ -406,40 +406,40 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Summer guides */}
+        {/* Seasonal guides: swap these when the season changes */}
         <div className="max-w-6xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-4">
-            Summer Survival Guides
+            Winter Break Guides
           </h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
             Free reads from the ChoreStar blog, no signup required
           </p>
           <div className="grid md:grid-cols-2 gap-6">
             <Link
-              href="/blog/schools-out-summer-plan"
+              href="/blog/winter-break-chores-for-kids"
               className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-indigo-100 dark:border-indigo-900 hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
-              <span className="text-3xl mb-3 block">🏫</span>
+              <span className="text-3xl mb-3 block" aria-hidden="true">❄️</span>
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                School&apos;s Out: Now What?
+                Winter Break Chores for Kids
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                A simple plan for the first two weeks: sleep, screens, daily rhythm, and when to add chores.
+                Chores by age, holiday jobs kids can own, and what to do on travel days.
               </p>
               <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Read guide →</span>
             </Link>
             <Link
-              href="/blog/summer-chores-for-kids"
+              href="/printable-chore-chart"
               className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-indigo-100 dark:border-indigo-900 hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
-              <span className="text-3xl mb-3 block">☀️</span>
+              <span className="text-3xl mb-3 block" aria-hidden="true">🖨️</span>
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                Summer Chores for Kids
+                Free Printable Chore Chart
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                Outdoor jobs by age, screen-time swaps, and a five-step morning routine for week two.
+                Pick an age, edit the chores, print a weekly chart. No account needed.
               </p>
-              <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Read guide →</span>
+              <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Make a chart →</span>
             </Link>
           </div>
         </div>

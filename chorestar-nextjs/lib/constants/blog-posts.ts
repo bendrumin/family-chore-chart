@@ -14,6 +14,17 @@ export interface BlogPost {
 /** Newest first — also drives sitemap lastmod order */
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: 'winter-break-chores-for-kids',
+    title: 'Winter Break Chores for Kids: A Simple Daily Plan for the Holidays',
+    description:
+      'Two weeks home, guests coming, nobody on a schedule. Winter break chores for kids by age, holiday jobs they can own, and what to do on travel days.',
+    date: 'November 26, 2026',
+    isoDate: '2026-11-26',
+    readTime: '6 min read',
+    emoji: '❄️',
+    category: 'Chores',
+  },
+  {
     slug: 'keep-kids-motivated-chores-after-novelty',
     title: 'Why Kids Quit Their Chore Chart After a Month, and How to Keep Them Going',
     description:
