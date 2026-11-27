@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
 import type { PowerUserReport, PowerUserStat } from '@/lib/admin/types'
+import { fetchAllRows as fetchAll } from '@/lib/admin/fetch-all'
 
 export type { PowerUserReport, PowerUserStat } from '@/lib/admin/types'
 
@@ -10,21 +11,6 @@ function daysSince(iso: string | null | undefined): number | null {
 }
 
 type TableName = keyof Database['public']['Tables']
-
-async function fetchAll<T>(admin: SupabaseClient<Database>, table: TableName, select: string) {
-  const rows: T[] = []
-  let from = 0
-  const pageSize = 1000
-  while (true) {
-    const { data, error } = await admin.from(table).select(select).range(from, from + pageSize - 1)
-    if (error) throw new Error(`${table}: ${error.message}`)
-    if (!data?.length) break
-    rows.push(...(data as unknown as T[]))
-    if (data.length < pageSize) break
-    from += pageSize
-  }
-  return rows
-}
 
 async function fetchAuthUsers(admin: SupabaseClient<Database>) {
   const users = []

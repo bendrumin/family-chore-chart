@@ -1,21 +1,20 @@
 import { NextResponse } from 'next/server'
-import { createServiceRoleClient } from '@/lib/supabase/server'
 import { requireAdminApi } from '@/lib/admin/require-admin'
 import { collectChoreStarMetrics, type HubReport } from '@/lib/admin/hub'
+import { adminCached } from '@/lib/admin/cached'
 
 export const dynamic = 'force-dynamic'
 
 /** ChoreStar growth numbers for the admin dashboard. */
-export async function GET() {
+export async function GET(request: Request) {
   const { error } = await requireAdminApi()
   if (error) return error
 
   try {
-    const admin = createServiceRoleClient()
-    const report: HubReport = {
+    const report: HubReport = await adminCached('hub', request, async (admin) => ({
       generatedAt: new Date().toISOString(),
       chorestar: await collectChoreStarMetrics(admin),
-    }
+    }))
     return NextResponse.json(report)
   } catch (err) {
     console.error('Admin hub error:', err)

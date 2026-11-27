@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
+import { fetchAllRows as fetchAll } from '@/lib/admin/fetch-all'
 
 /**
  * The admin Signups tab: who signed up, how, from where, and whether they got
@@ -105,16 +106,6 @@ export function tally(labels: string[]): { label: string; count: number }[] {
   const m = new Map<string, number>()
   for (const l of labels) m.set(l, (m.get(l) ?? 0) + 1)
   return [...m.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
-}
-
-async function fetchAll<T>(admin: SupabaseClient<Database>, table: keyof Database['public']['Tables'], select: string) {
-  const rows: T[] = []
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from(table).select(select).range(from, from + 999)
-    if (error) throw new Error(`${table}: ${error.message}`)
-    rows.push(...((data ?? []) as unknown as T[]))
-    if (!data || data.length < 1000) return rows
-  }
 }
 
 export async function collectSignups(admin: SupabaseClient<Database>, recentLimit = 50): Promise<SignupsReport> {

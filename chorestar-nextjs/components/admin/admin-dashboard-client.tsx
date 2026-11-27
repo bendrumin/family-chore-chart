@@ -133,7 +133,15 @@ function HubPanel({ hub, loading, onRefresh }: { hub: HubReport | null; loading:
   return (
     <section className="mb-8">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Growth</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          Growth
+          {hub && (
+            // Panels are cached for up to 5 minutes; Refresh pulls live numbers.
+            <span className="ml-2 normal-case tracking-normal font-normal text-gray-500 dark:text-gray-400">
+              as of {new Date(hub.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+            </span>
+          )}
+        </h2>
         <button
           type="button"
           onClick={onRefresh}
@@ -199,11 +207,11 @@ export function AdminDashboardClient() {
   const [sending, setSending] = useState(false)
   const [authError, setAuthError] = useState(false)
 
-  const loadReport = useCallback(async () => {
+  const loadReport = useCallback(async (fresh = false) => {
     setLoading(true)
     setAuthError(false)
     try {
-      const res = await fetch('/api/admin/power-users')
+      const res = await fetch(`/api/admin/power-users${fresh ? '?fresh=1' : ''}`)
       if (res.status === 404) {
         setAuthError(true)
         return
@@ -217,10 +225,10 @@ export function AdminDashboardClient() {
     }
   }, [])
 
-  const loadHub = useCallback(async () => {
+  const loadHub = useCallback(async (fresh = false) => {
     setHubLoading(true)
     try {
-      const res = await fetch('/api/admin/hub')
+      const res = await fetch(`/api/admin/hub${fresh ? '?fresh=1' : ''}`)
       if (res.ok) setHub(await res.json())
     } catch {
       // The Power Users report still renders; the hub panel shows its own notice.
@@ -247,10 +255,10 @@ export function AdminDashboardClient() {
     if (tab === 'revenue' && !revenue && !revenueLoading) loadRevenue()
   }, [tab, revenue, revenueLoading, loadRevenue])
 
-  const loadSignups = useCallback(async () => {
+  const loadSignups = useCallback(async (fresh = false) => {
     setSignupsLoading(true)
     try {
-      const res = await fetch('/api/admin/signups')
+      const res = await fetch(`/api/admin/signups${fresh ? '?fresh=1' : ''}`)
       if (res.ok) setSignups(await res.json())
     } catch {
       // The panel shows its own "could not load" notice.
@@ -396,7 +404,7 @@ export function AdminDashboardClient() {
               Founder Admin
             </h1>
           </div>
-          <Button variant="outline" size="sm" onClick={loadReport} disabled={loading}>
+          <Button variant="outline" size="sm" onClick={() => { loadReport(true); loadHub(true); loadSignups(true) }} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
@@ -447,7 +455,7 @@ export function AdminDashboardClient() {
 
         {tab === 'users' && (
           <>
-            <HubPanel hub={hub} loading={hubLoading} onRefresh={loadHub} />
+            <HubPanel hub={hub} loading={hubLoading} onRefresh={() => loadHub(true)} />
 
             {report && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
@@ -537,7 +545,7 @@ export function AdminDashboardClient() {
           </>
         )}
 
-        {tab === 'signups' && <SignupsPanel data={signups} loading={signupsLoading} onRefresh={loadSignups} />}
+        {tab === 'signups' && <SignupsPanel data={signups} loading={signupsLoading} onRefresh={() => loadSignups(true)} />}
 
         {tab === 'compose' && <ComposePanel key={composeUserId ?? 'new'} initialUserId={composeUserId} />}
         {tab === 'revenue' && <RevenuePanel data={revenue} loading={revenueLoading} onRefresh={loadRevenue} />}
