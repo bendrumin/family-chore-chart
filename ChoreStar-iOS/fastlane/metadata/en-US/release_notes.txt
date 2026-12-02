@@ -1,8 +1,7 @@
-Version 2.6.4: kids can sign in on their own tablet or phone.
+Version 2.6.5: a faster start when you add a kid.
 
-• Scan to sign in: a QR code opens your kid's login with your family code already filled in. It's in Settings > Family Sharing & Kid Login, and in a tip on your dashboard if your kids have a PIN but haven't signed in yet
-• If you pay monthly, you can switch to yearly right from the dashboard and see what you'd save at your App Store price
-• Tapping a Premium routine template now lists every ready-made routine Premium includes
-• Chore schedules and the Sound Effects icon are easier to read
+• Add a kid and three chores picked for their age are ready to go. Keep the ones you like, or write your own
+• The setup card on Home lets you set your kid's PIN right there, then hand them this phone or set up their own tablet
+• It also suggests a starter routine for the tricky part of the day
 
 Questions or feedback are welcome at hi@chorestar.app

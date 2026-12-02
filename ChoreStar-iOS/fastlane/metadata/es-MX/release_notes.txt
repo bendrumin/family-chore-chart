@@ -1,8 +1,7 @@
-Versión 2.6.4: los niños pueden iniciar sesión en su propia tableta o teléfono.
+Versión 2.6.5: un comienzo más rápido al agregar a un hijo.
 
-• Escanea para entrar: un código QR abre el acceso de tu hijo con el código de familia ya escrito. Está en Ajustes > Familia compartida y acceso para niños, y en una sugerencia en tu panel si tus hijos tienen PIN pero aún no han entrado
-• Si pagas mensual, puedes cambiar a anual desde el panel y ver cuánto ahorrarías con tu precio de App Store
-• Al tocar una plantilla de rutina Premium ahora ves todas las rutinas listas que incluye Premium
-• Los horarios de las tareas y el ícono de Efectos de sonido se leen mejor
+• Agrega a un hijo y tendrás listas tres tareas elegidas para su edad. Quédate con las que te gusten o escribe las tuyas
+• La tarjeta de configuración en Inicio te deja poner el PIN de tu hijo ahí mismo, y luego pasarle este teléfono o configurar su propia tableta
+• También te sugiere una rutina inicial para el momento más difícil del día
 
-Preguntas o comentarios: hi@chorestar.app
+Escríbenos con tus preguntas o comentarios a hi@chorestar.app

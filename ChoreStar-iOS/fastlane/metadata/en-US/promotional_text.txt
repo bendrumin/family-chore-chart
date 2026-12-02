@@ -1,1 +1,1 @@
-New in 2.6.4: scan a QR code to get your kids signing in on their own tablet or phone.
+New in 2.6.5: add a kid and three chores picked for their age are ready to go, plus their PIN set right on Home.

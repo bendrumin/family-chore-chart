@@ -1,1 +1,1 @@
-Novo na 2.6.4: escaneie um QR code para seus filhos entrarem no próprio tablet ou celular.
+Novo na 2.6.5: adicione um filho e três tarefas para a idade dele já ficam prontas, com o PIN definido no Início.
