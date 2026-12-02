@@ -57,13 +57,20 @@ final class NewFamilyFlowTests: XCTestCase {
         let welcome = app.staticTexts["Welcome to ChoreStar!"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 20), "Onboarding did not appear for a childless account")
 
+        // Since November 5, 2026 the wizard first asks who is setting up.
+        let ourFamily = app.buttons["onboarding.start.family"]
+        XCTAssertTrue(ourFamily.waitForExistence(timeout: 10), "Onboarding should ask who is setting up")
+        ourFamily.tap()
+
+        // Then its pages (welcome, kids, rewards, chores & routines, hand it
+        // to your kid): Next until the last page's call to action.
         let next = app.buttons["Next"]
-        next.tap() // → Add Your Kids
-        XCTAssertTrue(app.staticTexts["Add Your Kids"].waitForExistence(timeout: 5))
-        next.tap() // → Chores & Routines
-        XCTAssertTrue(app.staticTexts["Chores & Routines"].waitForExistence(timeout: 5))
-        next.tap() // → Hand It to Your Kid
-        XCTAssertTrue(app.staticTexts["Hand It to Your Kid"].waitForExistence(timeout: 5))
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        var pages = 0
+        while !app.buttons["Add Your First Child"].exists && pages < 8 {
+            next.tap()
+            pages += 1
+        }
 
         let cta = app.buttons["Add Your First Child"]
         XCTAssertTrue(cta.waitForExistence(timeout: 5))
@@ -85,6 +92,7 @@ final class NewFamilyFlowTests: XCTestCase {
         // chores picked for their age, where most new families used to stop.
         let addStarters = app.buttons["starterChores.add"]
         XCTAssertTrue(addStarters.waitForExistence(timeout: 20), "Starter chores did not follow adding a kid")
+        keepScreenshot(app, "starter-chores")
         addStarters.tap()
 
         // Child card should appear once the inserts round-trip and the sheet closes.
@@ -92,17 +100,25 @@ final class NewFamilyFlowTests: XCTestCase {
 
         // ── Getting-started card: chores are done, so it points at the kid's
         // own login, with the PIN set right there, then at handing them the phone.
+        // Tab-bar taps race the sheet closing (see Settings below): retry.
         let homeTab = app.tabBars.buttons["Home"]
         XCTAssertTrue(homeTab.waitForExistence(timeout: 10))
-        homeTab.tap()
+        let homeNav = app.navigationBars["Home"]
+        for _ in 0..<3 where !homeNav.exists {
+            homeTab.tap()
+            _ = homeNav.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(homeNav.exists, "Never reached the Home tab")
         let pinField = app.secureTextFields["gettingStarted.pin"]
         var tries = 0
         while !pinField.exists && tries < 4 { app.swipeUp(); tries += 1 }
         XCTAssertTrue(pinField.waitForExistence(timeout: 15), "The card should ask for the kid's PIN once chores exist")
+        keepScreenshot(app, "setup-card-pin")
         pinField.tap()
         pinField.typeText("2468")
         app.buttons["gettingStarted.setPin"].tap()
         XCTAssertTrue(app.buttons["gettingStarted.kidMode"].waitForExistence(timeout: 15), "After the PIN, the card should offer handing the kid this phone")
+        keepScreenshot(app, "setup-card-handoff")
 
         // ── Create a chore through the 3-step wizard ─────────────────────
         let choresTab = app.tabBars.buttons["Chores"]
@@ -141,6 +157,33 @@ final class NewFamilyFlowTests: XCTestCase {
             "Chore did not appear after creation — insert failed"
         )
 
+        // ── Delete the account (cleanup + validates the flow) ────────────
+        deleteAccount(app)
+    }
+
+    /// Cleanup only: signs in and deletes a throwaway account a failed run
+    /// left behind (the full test deletes its account only when it gets to
+    /// the end). Skipped unless CHORESTAR_UITEST_CLEANUP=1.
+    func testDeleteLeftoverThrowawayAccount() throws {
+        guard ProcessInfo.processInfo.environment["CHORESTAR_UITEST_CLEANUP"] == "1", !email.isEmpty, !password.isEmpty else {
+            throw XCTSkip("Set CHORESTAR_UITEST_CLEANUP=1 with the throwaway account's email and password")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-chorestar-fresh", "-chorestar-signin", email, password]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 30), "Did not sign in")
+        deleteAccount(app)
+    }
+
+    /// Kept in the result bundle even when the test passes, for a look at the new screens.
+    private func keepScreenshot(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func deleteAccount(_ app: XCUIApplication) {
         // ── Delete the account (cleanup + validates the flow) ────────────
         // Tab-bar taps race sheet-dismiss animations; retry until Settings
         // actually becomes the frontmost screen.

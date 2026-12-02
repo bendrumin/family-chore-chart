@@ -293,14 +293,6 @@ struct DashboardView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 4)
 
-                    // New families see a self-dismissing setup checklist; it
-                    // disappears forever once a child, a chore, and a routine
-                    // all exist.
-                    if manager.children.isEmpty || manager.chores.isEmpty || manager.routines.isEmpty {
-                        gettingStartedCard
-                            .padding(.horizontal, 20)
-                    }
-
                     if showRateCard {
                         RateChoreStarCard(
                             onRate: {
@@ -458,65 +450,6 @@ struct DashboardView: View {
             if let first = earnedAchievements.first {
                 Text("\(first.badgeIcon) \(first.badgeName)\n\(first.badgeDescription)")
             }
-        }
-    }
-
-    // MARK: - Getting started checklist
-
-    private var gettingStartedCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                Image(systemName: "flag.checkered")
-                    .foregroundColor(.choreStarPrimary)
-                Text("Getting Started")
-                    .font(.headline)
-                    .foregroundColor(.choreStarTextPrimary)
-            }
-
-            gettingStartedRow(
-                done: !manager.children.isEmpty,
-                title: "Add your first child",
-                hint: "Family tab → the + button"
-            )
-            gettingStartedRow(
-                done: !manager.chores.isEmpty,
-                title: "Create a chore",
-                hint: "Chores tab → New Chore"
-            )
-            gettingStartedRow(
-                done: !manager.routines.isEmpty,
-                title: "Set up a routine",
-                hint: "Chores tab → Routines → Starter Routines"
-            )
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.choreStarCardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color.choreStarPrimary.opacity(0.25), lineWidth: 1)
-        )
-    }
-
-    private func gettingStartedRow(done: Bool, title: String, hint: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                .font(.title3)
-                .foregroundColor(done ? .green : .choreStarTextSecondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.choreStarTextPrimary)
-                    .strikethrough(done, color: .choreStarTextSecondary)
-                if !done {
-                    Text(hint)
-                        .font(.caption)
-                        .foregroundColor(.choreStarTextSecondary)
-                }
-            }
-            Spacer()
         }
     }
 }
