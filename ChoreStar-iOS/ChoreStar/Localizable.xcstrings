@@ -23142,6 +23142,578 @@
           }
         }
       }
+    },
+    "Picked for %@'s age. Change any of them later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegidas para la edad de %@. Puedes cambiar cualquiera después."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhidas para a idade de %@. Você pode mudar qualquer uma depois."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مختارة لعمر %@. يمكنك تغيير أي منها لاحقًا."
+          }
+        }
+      }
+    },
+    "Each one shows up every day. Rewards are suggestions; set your own anytime." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada una aparece todos los días. Las recompensas son sugerencias; pon las tuyas cuando quieras."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uma aparece todos os dias. As recompensas são sugestões; defina as suas quando quiser."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر كل واحدة يوميًا. المكافآت مجرد اقتراحات، ويمكنك تحديد مكافآتك في أي وقت."
+          }
+        }
+      }
+    },
+    "Adding…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregando…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionando…"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الإضافة…"
+          }
+        }
+      }
+    },
+    "Write my own instead" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefiero escribir las mías"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefiro escrever as minhas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أفضّل كتابة مهامي بنفسي"
+          }
+        }
+      }
+    },
+    "%@'s first chores" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeras tareas de %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiras tarefas de %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أولى مهام %@"
+          }
+        }
+      }
+    },
+    "Add 1 chore" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar 1 tarea"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar 1 tarefa"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مهمة واحدة"
+          }
+        }
+      }
+    },
+    "Add %lld chores" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar %lld tareas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar %lld tarefas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة %lld مهام"
+          }
+        }
+      }
+    },
+    "Couldn't add the chores. Check your connection and try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron agregar las tareas. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível adicionar as tarefas. Verifique sua conexão e tente de novo."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت إضافة المهام. تحقّق من اتصالك وحاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "Set it up once and the chart runs itself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configúralo una vez y la tabla funciona sola"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure uma vez e o quadro funciona sozinho"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضبطه مرة واحدة وسيعمل الجدول تلقائيًا"
+          }
+        }
+      }
+    },
+    "Add a kid" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega un niño"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione uma criança"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف طفلًا"
+          }
+        }
+      }
+    },
+    "Give them chores" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dale tareas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê tarefas a ela"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعطه مهام"
+          }
+        }
+      }
+    },
+    "Give them their own login" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dale su propio acceso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê a ela o próprio acesso"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امنحه تسجيل دخول خاصًا به"
+          }
+        }
+      }
+    },
+    "Let them check one off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja que marque una"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixe que ela marque uma"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دعه يُنجز واحدة"
+          }
+        }
+      }
+    },
+    "Add a routine for the tricky part of the day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega una rutina para la parte difícil del día"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione uma rotina para a parte difícil do dia"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف روتينًا للجزء الصعب من اليوم"
+          }
+        }
+      }
+    },
+    "Three chores picked for %@'s age, ready with one tap. Change any of them later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres tareas elegidas para la edad de %@, listas con un toque. Puedes cambiarlas después."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Três tarefas escolhidas para a idade de %@, prontas com um toque. Você pode mudar depois."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثلاث مهام مختارة لعمر %@، جاهزة بلمسة واحدة. يمكنك تغييرها لاحقًا."
+          }
+        }
+      }
+    },
+    "Pick %@'s first chores" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige las primeras tareas de %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha as primeiras tarefas de %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر أولى مهام %@"
+          }
+        }
+      }
+    },
+    "Or write your own" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O escribe las tuyas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou escreva as suas"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أو اكتب مهامك بنفسك"
+          }
+        }
+      }
+    },
+    "A 4-digit PIN lets %@ sign in on this phone or their own tablet and check off their own chores. No email." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un PIN de 4 dígitos permite que %@ entre en este teléfono o en su propia tableta y marque sus tareas. Sin correo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um PIN de 4 dígitos permite que %@ entre neste celular ou no próprio tablet e marque as próprias tarefas. Sem e-mail."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتيح رمز PIN من 4 أرقام لـ %@ تسجيل الدخول على هذا الهاتف أو جهازه اللوحي وإنجاز مهامه بنفسه. بدون بريد إلكتروني."
+          }
+        }
+      }
+    },
+    "4-digit PIN" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN de 4 dígitos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN de 4 dígitos"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمز PIN من 4 أرقام"
+          }
+        }
+      }
+    },
+    "Set PIN" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar PIN"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir PIN"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين رمز PIN"
+          }
+        }
+      }
+    },
+    "Hand %@ this phone for kid mode, or set up their own tablet with a QR code. Checked-off chores show up for you right away." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dale este teléfono a %@ en modo niño, o configura su propia tableta con un código QR. Verás al instante las tareas que marque."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregue este celular a %@ no modo criança ou configure o próprio tablet com um QR code. As tarefas marcadas aparecem para você na hora."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعطِ %@ هذا الهاتف في وضع الطفل، أو جهّز جهازه اللوحي برمز QR. ستظهر لك المهام المنجزة فورًا."
+          }
+        }
+      }
+    },
+    "Hand %@ this phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dale este teléfono a %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregue este celular a %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعطِ %@ هذا الهاتف"
+          }
+        }
+      }
+    },
+    "Their own tablet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su propia tableta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O próprio tablet"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جهازه اللوحي"
+          }
+        }
+      }
+    },
+    "Mornings and bedtimes go smoother with steps %@ follows on their own. Start from a ready-made one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mañanas y la hora de dormir van mejor con pasos que %@ sigue por su cuenta. Empieza con una lista."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As manhãs e a hora de dormir ficam mais fáceis com passos que %@ segue sozinho. Comece com uma pronta."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصبح الصباحات ووقت النوم أسهل بخطوات يتبعها %@ بنفسه. ابدأ بروتين جاهز."
+          }
+        }
+      }
+    },
+    "Pick a starter routine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una rutina inicial"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma rotina inicial"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر روتينًا جاهزًا"
+          }
+        }
+      }
+    },
+    "Couldn't save the PIN. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el PIN. Inténtalo de nuevo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o PIN. Tente de novo."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ رمز PIN. حاول مرة أخرى."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

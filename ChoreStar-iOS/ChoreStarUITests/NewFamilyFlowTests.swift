@@ -81,8 +81,28 @@ final class NewFamilyFlowTests: XCTestCase {
 
         app.buttons["Add"].tap()
 
-        // Child card should appear once the insert round-trips.
+        // ── Starter chores (December 2026): a new kid goes straight to three
+        // chores picked for their age, where most new families used to stop.
+        let addStarters = app.buttons["starterChores.add"]
+        XCTAssertTrue(addStarters.waitForExistence(timeout: 20), "Starter chores did not follow adding a kid")
+        addStarters.tap()
+
+        // Child card should appear once the inserts round-trip and the sheet closes.
         XCTAssertTrue(app.staticTexts[childName].waitForExistence(timeout: 20), "Child was not created")
+
+        // ── Getting-started card: chores are done, so it points at the kid's
+        // own login, with the PIN set right there, then at handing them the phone.
+        let homeTab = app.tabBars.buttons["Home"]
+        XCTAssertTrue(homeTab.waitForExistence(timeout: 10))
+        homeTab.tap()
+        let pinField = app.secureTextFields["gettingStarted.pin"]
+        var tries = 0
+        while !pinField.exists && tries < 4 { app.swipeUp(); tries += 1 }
+        XCTAssertTrue(pinField.waitForExistence(timeout: 15), "The card should ask for the kid's PIN once chores exist")
+        pinField.tap()
+        pinField.typeText("2468")
+        app.buttons["gettingStarted.setPin"].tap()
+        XCTAssertTrue(app.buttons["gettingStarted.kidMode"].waitForExistence(timeout: 15), "After the PIN, the card should offer handing the kid this phone")
 
         // ── Create a chore through the 3-step wizard ─────────────────────
         let choresTab = app.tabBars.buttons["Chores"]

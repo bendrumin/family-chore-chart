@@ -99,6 +99,7 @@
 		C0DEC0DE0000000000000004 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000003 /* OnboardingView.swift */; };
 		C0DEC0DE0000000000000006 /* AddChoreWizardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000005 /* AddChoreWizardView.swift */; };
 		C0DEC0DE000000000000000A /* StarterRoutinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000009 /* StarterRoutinesView.swift */; };
+		5747C0DE00000000000000B1 /* StarterChoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5747C0DE00000000000000F1 /* StarterChoresView.swift */; };
 		DE4C06F4220C3DDAF16ACBE1 /* ReviewPrompter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE84969912EF41FC2706235 /* ReviewPrompter.swift */; };
 		E36B27BB0D14F23EB4E6E42A /* RewardMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01697ED45FA707F298E64E20 /* RewardMath.swift */; };
 		74F5858BAC8B86E9AF413ABC /* WidgetTicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A0789A34228F3951C5A4F6 /* WidgetTicks.swift */; };
@@ -247,6 +248,7 @@
 		C0DEC0DE0000000000000003 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		C0DEC0DE0000000000000005 /* AddChoreWizardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddChoreWizardView.swift; sourceTree = "<group>"; };
 		C0DEC0DE0000000000000009 /* StarterRoutinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarterRoutinesView.swift; sourceTree = "<group>"; };
+		5747C0DE00000000000000F1 /* StarterChoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarterChoresView.swift; sourceTree = "<group>"; };
 		E2167E66D62CE6E13213A5D3 /* ReviewPrompterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReviewPrompterTests.swift; sourceTree = "<group>"; };
 		F3E6A76FEFEAD3D2355F9030 /* BricolageGrotesque-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "BricolageGrotesque-Bold.ttf"; sourceTree = "<group>"; };
 		FBE84969912EF41FC2706235 /* ReviewPrompter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReviewPrompter.swift; sourceTree = "<group>"; };
@@ -477,6 +479,7 @@
 				C0DEC0DE0000000000000003 /* OnboardingView.swift */,
 				C0DEC0DE0000000000000005 /* AddChoreWizardView.swift */,
 				C0DEC0DE0000000000000009 /* StarterRoutinesView.swift */,
+				5747C0DE00000000000000F1 /* StarterChoresView.swift */,
 				AF062E6C36EB859125D2F801 /* GettingStartedCard.swift */,
 				C0FFEE2600000000000000D2 /* DiscoverCard.swift */,
 				C0FFEE2600000000000000D8 /* PlanLimitsCard.swift */,
@@ -788,6 +791,7 @@
 				C0DEC0DE0000000000000004 /* OnboardingView.swift in Sources */,
 				C0DEC0DE0000000000000006 /* AddChoreWizardView.swift in Sources */,
 				C0DEC0DE000000000000000A /* StarterRoutinesView.swift in Sources */,
+				5747C0DE00000000000000B1 /* StarterChoresView.swift in Sources */,
 				A1234567890ABCDEF12345EB /* StoreKitManager.swift in Sources */,
 				A1234567890ABCDEF12345ED /* DesignSystem.swift in Sources */,
 				A1234567890ABCDEF12345EF /* WidgetBridge.swift in Sources */,

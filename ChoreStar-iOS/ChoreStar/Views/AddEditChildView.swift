@@ -19,6 +19,8 @@ struct AddEditChildView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var showingUpgradePrompt = false
+    /// Set after a new kid is saved: the sheet turns into their starter chores.
+    @State private var starterChild: Child?
     
     private let availableColors = [
         "red", "blue", "green", "orange", "purple", "pink",
@@ -45,6 +47,15 @@ struct AddEditChildView: View {
     
     var body: some View {
         NavigationStack {
+            if let starterChild {
+                StarterChoresView(child: starterChild) { dismiss() }
+            } else {
+                form
+            }
+        }
+    }
+
+    private var form: some View {
             Form {
                 Section("Avatar") {
                     HStack {
@@ -240,7 +251,6 @@ struct AddEditChildView: View {
                     .fontWeight(.semibold)
                 }
             }
-        }
     }
     
     private func saveChild() {
@@ -252,6 +262,7 @@ struct AddEditChildView: View {
         isSaving = true
         errorMessage = nil
         
+        let before = Set(manager.children.map(\.id))
         Task {
             do {
                 if let child = childToEdit {
@@ -285,9 +296,15 @@ struct AddEditChildView: View {
                         avatarFile: avatarFile
                     )
                 }
-                
+
                 await MainActor.run {
-                    dismiss()
+                    // A new kid goes straight to three starter chores, where
+                    // most new families used to stop (StarterChoresView).
+                    if !isEditing, let added = manager.children.first(where: { !before.contains($0.id) }) {
+                        starterChild = added
+                    } else {
+                        dismiss()
+                    }
                 }
             } catch {
                 await MainActor.run {
