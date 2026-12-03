@@ -1,1 +1,1 @@
-Novo na 2.6.5: adicione um filho e três tarefas para a idade dele já ficam prontas, com o PIN definido no Início.
+Novo na 2.6.6: entre com o Google. Um toque, sem senha, e a mesma família se o e-mail for o mesmo.

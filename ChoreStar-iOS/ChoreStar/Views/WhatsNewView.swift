@@ -3,7 +3,7 @@ import SwiftUI
 /// iOS release notes. Bump `latestVersion` and prepend an entry when shipping
 /// user-facing features — the sheet auto-shows once per version on the dashboard.
 enum Changelog {
-    static let latestVersion = "2.6.5"
+    static let latestVersion = "2.6.6"
 
     struct Feature: Identifiable {
         let icon: String
@@ -21,6 +21,18 @@ enum Changelog {
     }
 
     static let entries: [Entry] = [
+        Entry(
+            version: "2.6.6",
+            date: "December 2026",
+            title: "Sign In with Google",
+            features: [
+                Feature(
+                    icon: "🔑",
+                    title: "Continue with Google",
+                    description: "The sign-in screen has Sign in with Google next to Sign in with Apple: one tap, no password to remember. If your ChoreStar account uses the same email as your Google account, it opens your same family."
+                ),
+            ]
+        ),
         Entry(
             version: "2.6.5",
             date: "December 2026",

@@ -1,1 +1,1 @@
-New in 2.6.5: add a kid and three chores picked for their age are ready to go, plus their PIN set right on Home.
+New in 2.6.6: sign in with Google. One tap, no password, and the same family if the email matches.

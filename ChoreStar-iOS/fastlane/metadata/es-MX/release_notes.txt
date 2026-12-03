@@ -1,7 +1,6 @@
-Versión 2.6.5: un comienzo más rápido al agregar a un hijo.
+Versión 2.6.6: inicia sesión con Google.
 
-• Agrega a un hijo y tendrás listas tres tareas elegidas para su edad. Quédate con las que te gusten o escribe las tuyas
-• La tarjeta de configuración en Inicio te deja poner el PIN de tu hijo ahí mismo, y luego pasarle este teléfono o configurar su propia tableta
-• También te sugiere una rutina inicial para el momento más difícil del día
+• Iniciar sesión con Google está junto a Iniciar sesión con Apple: un toque, sin contraseña que recordar
+• Si tu cuenta de ChoreStar usa el mismo correo que tu cuenta de Google, se abre tu misma familia
 
 Escríbenos con tus preguntas o comentarios a hi@chorestar.app

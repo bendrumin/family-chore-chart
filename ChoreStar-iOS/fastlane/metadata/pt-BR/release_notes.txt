@@ -1,7 +1,6 @@
-Versão 2.6.5: um começo mais rápido ao adicionar um filho.
+Versão 2.6.6: entre com o Google.
 
-• Adicione um filho e três tarefas escolhidas para a idade dele já ficam prontas. Fique com as que gostar ou escreva as suas
-• O cartão de configuração no Início permite definir o PIN do seu filho ali mesmo e depois entregar este celular ou configurar o tablet dele
-• Ele também sugere uma rotina inicial para a parte mais difícil do dia
+• Entrar com o Google fica ao lado de Entrar com a Apple: um toque, sem senha para lembrar
+• Se sua conta do ChoreStar usa o mesmo e-mail da sua conta do Google, ela abre a mesma família
 
 Perguntas ou sugestões são bem-vindas em hi@chorestar.app

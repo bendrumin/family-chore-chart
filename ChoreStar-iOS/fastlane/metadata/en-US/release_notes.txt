@@ -1,7 +1,6 @@
-Version 2.6.5: a faster start when you add a kid.
+Version 2.6.6: sign in with Google.
 
-• Add a kid and three chores picked for their age are ready to go. Keep the ones you like, or write your own
-• The setup card on Home lets you set your kid's PIN right there, then hand them this phone or set up their own tablet
-• It also suggests a starter routine for the tricky part of the day
+• Sign in with Google sits next to Sign in with Apple: one tap, no password to remember
+• If your ChoreStar account uses the same email as your Google account, it opens your same family
 
 Questions or feedback are welcome at hi@chorestar.app

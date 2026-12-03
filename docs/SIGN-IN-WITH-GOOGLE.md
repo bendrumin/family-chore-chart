@@ -75,6 +75,21 @@ answers `302` (it is `400 provider is not enabled` before this step).
 It is public (it ships inside every app), so it is committed. A
 `GOOGLE_WEB_CLIENT_ID=` line in `supabase.properties` overrides it locally.
 
+## iOS
+
+- **iOS OAuth client** (Credentials → Create → iOS): bundle ID
+  `com.chorestar.ChoreStar`, team `5ANRA6JZC2`. Client ID
+  `788183806625-0nnoccnmbeq1cj83mt6f1a400dgg1o47.apps.googleusercontent.com`
+  is in `Info.plist` as `GOOGLE_IOS_CLIENT_ID`, with its reversed form
+  `com.googleusercontent.apps.788183806625-0nnoccnmbeq1cj83mt6f1a400dgg1o47`
+  registered as a URL scheme (Google returns there).
+- **Supabase Google → Client IDs** lists both, Web first:
+  `<web client id>,<ios client id>`. iOS tokens are issued to the iOS client
+  and are refused unless it is listed.
+- No Google SDK: `ChoreStar/Logic/GoogleSignIn.swift` runs the OAuth code
+  flow in an ASWebAuthenticationSession with PKCE and a hashed nonce, then
+  `SupabaseManager.signInWithGoogle` does what Sign in with Apple does.
+
 ## How the sign-in works
 
 1. Credential Manager shows Google's account sheet and returns an ID token
