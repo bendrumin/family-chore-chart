@@ -24,7 +24,8 @@ Google Cloud console → **APIs & Services → OAuth consent screen** (Google Au
 Platform → Branding).
 
 - App name `ChoreStar`, support email `hi@chorestar.app`, logo optional
-- Authorized domains: `chorestar.app` and `supabase.co`
+- Authorized domains: `chorestar.app` and `kyzgmhcismrnjlnddyyl.supabase.co` (plain `supabase.co` is refused: it is a public suffix, so the project subdomain is the "top private domain")
+- Home page: `https://chorestar.app`
 - Privacy policy `https://chorestar.app/privacy`, terms `https://chorestar.app/terms`
 - Scopes: only the defaults (`openid`, `email`, `profile`). These need no Google review.
 - Audience: **External**, then **Publish app** (in "Testing" only listed test users can sign in)
