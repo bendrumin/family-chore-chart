@@ -10,6 +10,8 @@ done the button stays hidden (`GOOGLE_WEB_CLIENT_ID` is blank).
 | Supabase project | `kyzgmhcismrnjlnddyyl` |
 | Supabase callback URL | `https://kyzgmhcismrnjlnddyyl.supabase.co/auth/v1/callback` |
 | Debug key SHA-1 (this Mac's `~/.android/debug.keystore`) | `AF:26:FC:CA:5B:87:8C:7E:39:75:2C:CC:53:33:CD:E3:B2:F9:5F:43` |
+| Play app signing key SHA-1 (read from Play's signed APK of build 12; its SHA-256 `EF:A0:9B:A6:…:00:C4` matches Play) | `E7:6C:04:DF:7A:65:D8:44:EB:A5:0B:75:09:D0:01:2C:8A:49:F2:12` |
+| Upload key SHA-1 (CN=ChoreStar, from a local release build) | `65:29:98:BF:D0:59:E0:50:D4:A8:90:D3:C0:6F:87:01:95:C2:32:80` |
 
 Use the Google Cloud project that already backs Firebase (FCM):
 **`chorestar-app`** (project number 788183806625). Firebase has made no OAuth
