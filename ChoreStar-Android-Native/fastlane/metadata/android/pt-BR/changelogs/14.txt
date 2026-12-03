@@ -1,0 +1,1 @@
+Uma tela de login mais limpa com o logo do ChoreStar. O Continuar com o Google também está lá: um toque, sem senha, e a mesma família se o e-mail for o mesmo.

@@ -1,0 +1,1 @@
+A cleaner sign-in screen with the ChoreStar logo. Continue with Google is there too: one tap, no password, and the same family if your email matches.
