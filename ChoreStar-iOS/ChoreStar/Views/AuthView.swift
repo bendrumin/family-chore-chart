@@ -37,7 +37,9 @@ struct AuthView: View {
 
     var body: some View {
         ZStack {
-            themeManager.gradient
+            // Brand colors all year: the first screen a family (or App Review)
+            // sees stays on the indigo-purple brand, not the seasonal theme.
+            Color.choreStarGradient
                 .ignoresSafeArea()
 
             // Scrollable so the keyboard can be dismissed by dragging —
@@ -111,16 +113,11 @@ struct AuthView: View {
 
                 if compact {
                     HStack(spacing: 10) {
-                        Image(systemName: "star.fill")
-                            .font(.system(size: 26))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [.white, Color.choreStarAccent],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
+                        Image("BrandMarkWhite")
+                            .resizable()
+                            .frame(width: 30, height: 30)
+                            .accessibilityHidden(true)
+                            .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
                         Text("ChoreStar")
                             .font(.system(size: compactTitleSize, weight: .bold, design: .rounded))
                             .foregroundColor(.white)
@@ -129,16 +126,11 @@ struct AuthView: View {
                     .accessibilityElement(children: .combine)
                 } else {
                     VStack(spacing: 8) {
-                        Image(systemName: "star.fill")
-                            .font(.system(size: 44))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [.white, Color.choreStarAccent],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+                        Image("BrandMarkWhite")
+                            .resizable()
+                            .frame(width: 56, height: 56)
+                            .accessibilityHidden(true)
+                            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
 
                         Text("ChoreStar")
                             .font(.system(size: titleSize, weight: .bold, design: .rounded))

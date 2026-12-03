@@ -66,7 +66,8 @@ fun AuthScreen(repository: ChoreStarRepository, onKidLogin: () -> Unit = {}, not
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("⭐", style = MaterialTheme.typography.displayMedium)
+        Image(painterResource(R.drawable.ic_brand_mark), contentDescription = null, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
         Text(
             stringResource(R.string.tagline),

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ChoreStar mark (web public/icon.svg): indigo-to-purple tile, white star. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="56dp" android:height="56dp"
+    android:viewportWidth="52" android:viewportHeight="52">
+    <path android:pathData="M14,0h24a14,14 0,0 1,14 14v24a14,14 0,0 1,-14 14h-24a14,14 0,0 1,-14 -14v-24a14,14 0,0 1,14 -14z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="52" android:endY="52"
+                android:startColor="#6366F1" android:endColor="#8B5CF6"/>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFFF" android:pathData="M26,10l4.1,10.7 11.4,0.3 -9,6.6 3.5,10.9 -9.9,-6 -9.9,6 3.5,-10.9 -9,-6.6 11.4,-0.3z"/>
+</vector>
