@@ -1397,6 +1397,46 @@ class SupabaseManager: ObservableObject {
         #endif
     }
 
+    /// Continue with Google: the ID token from GoogleSignIn.requestToken goes
+    /// to Supabase, then ensure-profile makes the family on a first sign-in,
+    /// like Sign in with Apple. Google puts the parent's name in the token, so
+    /// Supabase already has it as a placeholder family name. A Google account
+    /// with the same email as an email/password login opens that same family.
+    func signInWithGoogle(idToken: String, rawNonce: String) async {
+        #if canImport(Supabase)
+        guard let client = client else {
+            await MainActor.run { authErrorMessage = "Sign in isn't available right now. Please try again." }
+            return
+        }
+        do {
+            let session = try await client.auth.signInWithIdToken(
+                credentials: OpenIDConnectCredentials(provider: .google, idToken: idToken, nonce: rawNonce)
+            )
+            let profile = try await ensureProfile(accessToken: session.accessToken, appleAuthorizationCode: nil)
+            await MainActor.run {
+                self.debugUserId = session.user.id.uuidString
+                self.currentUserEmail = session.user.email
+                self.needsFamilyName = profile.needsFamilyName
+                self.authErrorMessage = nil
+                self.isAuthenticated = true
+            }
+            await loadRemoteData()
+        } catch {
+            try? await client.auth.signOut()
+            await MainActor.run {
+                debugLastError = "Google sign-in failed: \(error.localizedDescription)"
+                let friendly = Self.friendlySignInMessage(for: error)
+                authErrorMessage = friendly == "Sign in failed. Please try again."
+                    ? "Google sign-in didn't finish. Please try again."
+                    : friendly
+                isAuthenticated = false
+            }
+        }
+        #else
+        await MainActor.run { authErrorMessage = "Sign in isn't available in this build." }
+        #endif
+    }
+
     private func ensureProfile(accessToken: String, appleAuthorizationCode: String?) async throws -> EnsureProfileResponse {
         guard let url = URL(string: "\(SupabaseManager.appBaseURL)/api/auth/ensure-profile") else {
             throw NSError(domain: "SupabaseManager", code: -1)

@@ -25,9 +25,11 @@
 		C0FFEE25300000000000001B /* RoutineUpgradesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE25300000000000001A /* RoutineUpgradesTests.swift */; };
 		C0FFEE25300000000000001D /* CalendarFeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE25300000000000001C /* CalendarFeedTests.swift */; };
 		075FA47F80C43135491BF7D0 /* BricolageGrotesque-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B4F13A70D0572B415D9BA453 /* BricolageGrotesque-SemiBold.ttf */; };
+		600613C0DE000000000000B1 /* GoogleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600613C0DE000000000000F1 /* GoogleSignIn.swift */; };
 		0F4524AC113D60FBDE4EC9EB /* GettingStartedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B640092ABAE08A3F8B6683E /* GettingStartedProgress.swift */; };
 		2D276E9A649E4E3A8A467B86 /* RewardMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26CECC72C8806FCBDD52EC8E /* RewardMathTests.swift */; };
 		4BC9CD1ED85EC9A0023D42E3 /* AvatarPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 264364C170D7B30CCCE7D4BC /* AvatarPathTests.swift */; };
+		600613C0DE000000000000B2 /* GoogleSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600613C0DE000000000000F2 /* GoogleSignInTests.swift */; };
 		5465FC7C9A13DA94B7DA1566 /* GettingStartedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40866BF8F6A2CDA72E8DF4EA /* GettingStartedTests.swift */; };
 		55244E7FD169632D5C1608C1 /* ReviewPrompterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2167E66D62CE6E13213A5D3 /* ReviewPrompterTests.swift */; };
 		58282D57D5719FD63139F235 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9BF1F9D206F53790FB05FAFB /* OFL.txt */; };
@@ -170,10 +172,12 @@
 		0ABEAE8C46336B8349B35CA4 /* WidgetTickTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetTickTests.swift; sourceTree = "<group>"; };
 		3C89DCA916CCA87272428C5A /* FamilyExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyExport.swift; sourceTree = "<group>"; };
 		B20D901E2C969A49CA5EDEAC /* ExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportView.swift; sourceTree = "<group>"; };
+		600613C0DE000000000000F1 /* GoogleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignIn.swift; sourceTree = "<group>"; };
 		0B640092ABAE08A3F8B6683E /* GettingStartedProgress.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GettingStartedProgress.swift; sourceTree = "<group>"; };
 		21EC2D2F3192BE377244BB2B /* ChoreStarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChoreStarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		264364C170D7B30CCCE7D4BC /* AvatarPathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AvatarPathTests.swift; sourceTree = "<group>"; };
 		26CECC72C8806FCBDD52EC8E /* RewardMathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RewardMathTests.swift; sourceTree = "<group>"; };
+		600613C0DE000000000000F2 /* GoogleSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInTests.swift; sourceTree = "<group>"; };
 		40866BF8F6A2CDA72E8DF4EA /* GettingStartedTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GettingStartedTests.swift; sourceTree = "<group>"; };
 		41B1B8F22E8F148F374C621E /* EntitlementsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EntitlementsTests.swift; sourceTree = "<group>"; };
 		F00D2A5C0000000000000004 /* FamilyJoinTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FamilyJoinTests.swift; sourceTree = "<group>"; };
@@ -334,6 +338,7 @@
 				264364C170D7B30CCCE7D4BC /* AvatarPathTests.swift */,
 				E2167E66D62CE6E13213A5D3 /* ReviewPrompterTests.swift */,
 				40866BF8F6A2CDA72E8DF4EA /* GettingStartedTests.swift */,
+				600613C0DE000000000000F2 /* GoogleSignInTests.swift */,
 				41B1B8F22E8F148F374C621E /* EntitlementsTests.swift */,
 				F00D2A5C0000000000000004 /* FamilyJoinTests.swift */,
 				C0FFEE25300000000000001C /* CalendarFeedTests.swift */,
@@ -524,6 +529,7 @@
 				01697ED45FA707F298E64E20 /* RewardMath.swift */,
 				18A0789A34228F3951C5A4F6 /* WidgetTicks.swift */,
 				0B640092ABAE08A3F8B6683E /* GettingStartedProgress.swift */,
+				600613C0DE000000000000F1 /* GoogleSignIn.swift */,
 				8969C68FE80311EA63473D4B /* Entitlements.swift */,
 				F00D2A5C0000000000000002 /* FamilyJoin.swift */,
 				C0FFEE253000000000000008 /* CalendarFeed.swift */,
@@ -719,6 +725,7 @@
 				4BC9CD1ED85EC9A0023D42E3 /* AvatarPathTests.swift in Sources */,
 				55244E7FD169632D5C1608C1 /* ReviewPrompterTests.swift in Sources */,
 				5465FC7C9A13DA94B7DA1566 /* GettingStartedTests.swift in Sources */,
+				600613C0DE000000000000B2 /* GoogleSignInTests.swift in Sources */,
 				C00255ACF3C010CD1279EE92 /* EntitlementsTests.swift in Sources */,
 				F00D2A5C0000000000000003 /* FamilyJoinTests.swift in Sources */,
 				C0FFEE25300000000000001D /* CalendarFeedTests.swift in Sources */,
@@ -802,6 +809,7 @@
 				74F5858BAC8B86E9AF413ABC /* WidgetTicks.swift in Sources */,
 				DE4C06F4220C3DDAF16ACBE1 /* ReviewPrompter.swift in Sources */,
 				0F4524AC113D60FBDE4EC9EB /* GettingStartedProgress.swift in Sources */,
+				600613C0DE000000000000B1 /* GoogleSignIn.swift in Sources */,
 				65B1C559ED958A291DB7ECB8 /* GettingStartedCard.swift in Sources */,
 				C0FFEE2600000000000000D1 /* DiscoverCard.swift in Sources */,
 				C0FFEE2600000000000000D7 /* PlanLimitsCard.swift in Sources */,

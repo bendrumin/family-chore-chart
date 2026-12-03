@@ -631,10 +631,44 @@ struct SignInWithAppleSection: View {
             .disabled(isLoading)
             .accessibilityIdentifier("auth.appleButton")
 
+            if GoogleSignIn.isConfigured {
+                Button(action: signInWithGoogle) {
+                    HStack(spacing: 10) {
+                        Image("GoogleG")
+                            .resizable()
+                            .frame(width: 18, height: 18)
+                            .accessibilityHidden(true)
+                        Group {
+                            if isSignUp { Text("Sign up with Google") } else { Text("Sign in with Google") }
+                        }
+                        .font(.system(size: 19, weight: .medium))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    // Google's branding: neutral fill and outline, light and dark.
+                    .foregroundColor(colorScheme == .dark ? Color(white: 0.89) : Color(white: 0.12))
+                    .background(colorScheme == .dark ? Color(white: 0.075) : Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(colorScheme == .dark ? Color(white: 0.56) : Color(white: 0.46), lineWidth: 1)
+                    )
+                    .cornerRadius(12)
+                }
+                .buttonStyle(.plain)
+                .disabled(isLoading)
+                .accessibilityIdentifier("auth.googleButton")
+            }
+
             if !isSignUp {
                 // Hide My Email gives a fresh relay address, which would make a
                 // second, empty family for someone who signed up by email.
-                Text("Have a ChoreStar password? Use it below.")
+                Group {
+                    if GoogleSignIn.isConfigured {
+                        Text("Have a ChoreStar password? Use it below, or Google with the same email.")
+                    } else {
+                        Text("Have a ChoreStar password? Use it below.")
+                    }
+                }
                     .font(.caption)
                     .foregroundColor(.choreStarTextSecondary)
                     .multilineTextAlignment(.center)
@@ -681,6 +715,31 @@ struct SignInWithAppleSection: View {
                     if !manager.isAuthenticated {
                         errorMessage = manager.authErrorMessage ?? "Sign in with Apple didn't finish. Please try again."
                     }
+                    isLoading = false
+                }
+            }
+        }
+    }
+
+    private func signInWithGoogle() {
+        errorMessage = nil
+        isLoading = true
+        Task {
+            do {
+                let token = try await GoogleSignIn.requestToken()
+                await manager.signInWithGoogle(idToken: token.idToken, rawNonce: token.rawNonce)
+                await MainActor.run {
+                    if !manager.isAuthenticated {
+                        errorMessage = manager.authErrorMessage ?? "Google sign-in didn't finish. Please try again."
+                    }
+                    isLoading = false
+                }
+            } catch GoogleSignIn.Failure.cancelled {
+                // Closing Google's sheet is a choice, not an error.
+                await MainActor.run { isLoading = false }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Google sign-in didn't finish. Please try again."
                     isLoading = false
                 }
             }
