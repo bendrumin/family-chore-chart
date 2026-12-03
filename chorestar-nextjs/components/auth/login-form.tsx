@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { AppleSignInButton, AuthDivider } from '@/components/auth/apple-sign-in-button'
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button'
 
 export function LoginForm({ next = '/dashboard' }: { next?: string }) {
   const router = useRouter()
@@ -61,9 +62,10 @@ export function LoginForm({ next = '/dashboard' }: { next?: string }) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
         <AppleSignInButton label="Sign in with Apple" />
+        <GoogleSignInButton label="Sign in with Google" />
         {/* Hide My Email gives a new relay address, which would make a second, empty family */}
         <p className="text-center text-xs text-gray-500 dark:text-gray-400">
-          Already set up ChoreStar with an email and password? Use those below.
+          Already set up ChoreStar with an email and password? Use those below, or Google with that same email.
         </p>
       </div>
       <AuthDivider />

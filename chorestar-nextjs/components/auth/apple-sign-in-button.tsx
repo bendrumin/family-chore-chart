@@ -1,50 +1,21 @@
 'use client'
 
-import { useState } from 'react'
-import { toast } from 'sonner'
-import { createClient } from '@/lib/supabase/client'
-import { ATTRIBUTION_COOKIE, getAttribution } from '@/lib/utils/attribution'
+import { useOAuthStart } from '@/components/auth/use-oauth-start'
 
 /**
- * "Continue with Apple" for the web login and signup forms. Supabase sends the
- * browser to Apple, Apple posts back to Supabase, and Supabase lands on
- * /auth/callback, which makes the family on a first sign-in (see
- * lib/auth/signup-profile.ts).
- *
- * The first-touch attribution in localStorage cannot survive that round trip,
- * so it rides a ten-minute cookie the callback reads and deletes.
+ * "Continue with Apple" for the web login and signup forms (the round trip is
+ * in use-oauth-start.ts).
  *
  * Styled per Apple's guidelines: black on light surfaces, white on dark, the
  * Apple logo, no other colors.
  */
 export function AppleSignInButton({ label = 'Continue with Apple' }: { label?: string }) {
-  const [isLoading, setIsLoading] = useState(false)
-
-  const handleClick = async () => {
-    setIsLoading(true)
-    try {
-      const attribution = getAttribution()
-      if (attribution) {
-        const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-        document.cookie = `${ATTRIBUTION_COOKIE}=${encodeURIComponent(JSON.stringify(attribution))}; Max-Age=600; Path=/; SameSite=Lax${secure}`
-      }
-      const { error } = await createClient().auth.signInWithOAuth({
-        provider: 'apple',
-        options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
-      })
-      if (error) throw error
-      // The browser is navigating to Apple; leave the spinner up.
-    } catch (err) {
-      console.error('Apple sign-in failed to start:', err)
-      toast.error('Could not reach Apple. Please try again.')
-      setIsLoading(false)
-    }
-  }
+  const { isLoading, start } = useOAuthStart('apple', 'Apple')
 
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={start}
       disabled={isLoading}
       className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-black px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-white dark:text-black"
     >

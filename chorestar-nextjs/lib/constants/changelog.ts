@@ -11,9 +11,21 @@ export interface ChangelogEntry {
   features: ChangelogFeature[]
 }
 
-export const LATEST_CHANGELOG_VERSION = '2026.11.2'
+export const LATEST_CHANGELOG_VERSION = '2026.12.1'
 
 export const CHANGELOG_DATA: Record<string, ChangelogEntry> = {
+  '2026.12.1': {
+    version: '2026.12.1',
+    date: 'December 2026',
+    title: 'Sign In with Google',
+    features: [
+      {
+        icon: '🔑',
+        title: 'Continue with Google',
+        description: 'The login and signup pages have Continue with Google: one click, no password to remember. If your ChoreStar account uses the same email as your Google account, it opens your same family. It\'s in the Android app too.',
+      },
+    ],
+  },
   '2026.11.2': {
     version: '2026.11.2',
     date: 'November 2026',

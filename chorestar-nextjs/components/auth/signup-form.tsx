@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { AppleSignInButton, AuthDivider } from '@/components/auth/apple-sign-in-button'
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button'
 import { getAttribution } from '@/lib/utils/attribution'
 import { validatePassword } from '@/lib/utils/validation'
 
@@ -83,6 +84,7 @@ export function SignupForm({ next = '/dashboard' }: { next?: string }) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
         <AppleSignInButton label="Sign up with Apple" />
+        <GoogleSignInButton label="Sign up with Google" />
       </div>
       <AuthDivider />
 
