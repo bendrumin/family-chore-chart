@@ -5,6 +5,8 @@ import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { LoggedInHome } from '@/components/home/logged-in-home'
 import { ChoreStarLogo } from '@/components/brand/logo'
+import { HomeHero } from '@/components/home/home-hero'
+import { Check, X } from 'lucide-react'
 import { AppStoreBadge, AndroidBetaBadge, APP_STORE_URL, APP_STORE_REVIEW_URL } from '@/components/home/app-store-badge'
 import { GRADIENT, GRADIENT_TEXT, ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
 import { BLOG_POSTS } from '@/lib/constants/blog-posts'
@@ -32,6 +34,16 @@ const SITE_URL = 'https://chorestar.app'
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
 }
+
+// Premium on the pricing card, grouped so it scans. Every line is a shipped
+// feature (docs/PREMIUM.md); nothing from the old flat list was dropped.
+const PREMIUM_GROUPS = [
+  { title: 'Money', items: ['Spend, Save & Give money jars', 'Automatic weekly allowance & interest on savings', 'Fines, paybacks & screen-time minutes', 'Unlimited savings goals & store rewards'] },
+  { title: 'Siblings', items: ['Chores that rotate between kids', 'Bonus chores: first to finish earns it', 'Family challenges for a shared reward'] },
+  { title: 'Routines', items: ['Picture steps for pre-readers', 'Build routines with AI', 'Gentle finish-by timer & live routine view', '10 more routine templates'] },
+  { title: 'Star Pets', items: ['Pets that grow all the way up, with outfits & a new item every month'] },
+  { title: 'Family', items: ['Family sharing with co-parents', 'Calendar feed for Apple, Google & Outlook', 'Premium themes, analytics & PDF/CSV export', 'Priority email support'] },
+]
 
 const FAQS = [
   {
@@ -184,106 +196,32 @@ export default async function HomePage() {
       <main id="main-content">
       <div className="container mx-auto px-4 py-16">
 
-        {/* Header */}
-        <header className="text-center mb-12">
-          <h1 className="mb-4">
-            <span className="text-6xl font-black inline-flex items-center justify-center gap-2" style={GRADIENT_TEXT}><ChoreStarLogo size={48} /> ChoreStar</span>
-            <span className="mt-4 block text-2xl font-bold text-gray-600 dark:text-gray-300">
-              Turn Household Chores Into Family Wins: the chore chart app kids love
-            </span>
-          </h1>
-          <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-            ⭐ Join {FAMILIES_LABEL} already using ChoreStar
-          </p>
-        </header>
+        <HomeHero />
 
-        {/* Hero Section */}
-        <div className="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-12 mb-16 border border-indigo-100 dark:border-indigo-900">
-          <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-6">
-            Stop Nagging. Start Rewarding.<br/>
-            <span style={GRADIENT_TEXT}>Finally Get Help Around the House</span>
-          </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-4">
-            Tired of reminding your kids to clean their rooms? ChoreStar turns chores into a game that kids actually want to play.
-          </p>
-          <p className="text-lg text-gray-600 dark:text-gray-300 mb-8">
-            ✨ Kids check off chores, earn rewards, collect badges, and build responsibility<br/>
-            🎯 Parents track progress, manage allowances, and finally get the help they need<br/>
-            📱 Works on any device. The native iPhone app is <a href={appStoreLink('home')} target="_blank" rel="noopener noreferrer" className="font-semibold underline text-indigo-600 dark:text-indigo-400">on the App Store</a>, and the <Link href="/android-beta" className="font-semibold underline text-indigo-600 dark:text-indigo-400">Android beta</Link> is open.<br/>
-            🆓 Start with our free plan - track up to 3 kids and 20 chores
-          </p>
-
-          {/* Trust Signals */}
-          <div className="rounded-lg p-4 mb-8 border border-indigo-100 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-900/20">
-            <p className="text-center text-sm text-gray-700 dark:text-gray-300">
-              🔒 <strong>Start Free</strong> • No Credit Card to Try • Upgrade Anytime
-            </p>
-          </div>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-            <Link
-              href="/signup"
-              className="accent-fill accent-fill-hover px-8 py-4 rounded-xl font-bold text-lg text-center shadow-lg hover:shadow-xl hover:scale-105 transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 dark:focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
-            >
-              Start Free Today →
-            </Link>
-            <Link
-              href="/login"
-              className="px-8 py-4 rounded-xl font-semibold text-lg text-center border-2 transition-all border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 dark:focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
-            >
-              Sign In
-            </Link>
-          </div>
-          <p className="text-center text-xs text-gray-500 dark:text-gray-400 mb-8">
-            ✓ Free plan available • ✓ No credit card to start • ✓ Upgrade anytime
-          </p>
-
-          {/* The apps, up here rather than only in the card two thirds down the page. */}
-          <div className="border-t border-gray-100 dark:border-gray-700 pt-6">
-            <p className="text-center text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-              Want it on your phone?
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <AppStoreBadge campaign="home" label="Download the iOS app" />
-              <AndroidBetaBadge label="Sign up to test our Android app" />
-            </div>
-            <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-3">
-              The iPhone and iPad app is on the App Store. The Android app is in beta and we
-              have room for testers.
-            </p>
-          </div>
-        </div>
-
-        {/* How It Works */}
+        {/* How it works */}
         <div className="max-w-4xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-            How It Works
+            How it works
           </h2>
-          <p className="text-center text-gray-600 dark:text-gray-300 mb-12">
-            Up and running in under 2 minutes
-          </p>
+          <div className="mb-10" />
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
                 step: '1',
-                icon: '👨‍👩‍👧‍👦',
-                title: 'Add Your Family',
+                title: 'Add your family',
                 desc: 'Create your account and add each child with their name and avatar. Takes less than 2 minutes.',
               },
               {
                 step: '2',
-                icon: '📋',
-                title: 'Assign Chores',
+                title: 'Assign chores',
                 desc: 'Build daily and weekly routines for each child. Set a reward amount so kids always know what they\'re earning.',
               },
               {
                 step: '3',
-                icon: '🏆',
-                title: 'Kids Earn & Celebrate',
+                title: 'Kids earn and celebrate',
                 desc: 'Kids log in with their PIN, check off chores, and watch their earnings grow. Parents track everything at a glance.',
               },
-            ].map(({ step, icon, title, desc }) => (
+            ].map(({ step, title, desc }) => (
               <div
                 key={step}
                 className="relative bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg text-center border border-indigo-100 dark:border-indigo-900"
@@ -294,8 +232,7 @@ export default async function HomePage() {
                 >
                   {step}
                 </div>
-                <div className="text-4xl mb-4 mt-2">{icon}</div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{title}</h3>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 mt-2">{title}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300">{desc}</p>
               </div>
             ))}
@@ -305,27 +242,27 @@ export default async function HomePage() {
         {/* Problem/Solution */}
         <div className="max-w-4xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-8">
-            Before and After ChoreStar
+            Before and after ChoreStar
           </h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div className="bg-red-50 dark:bg-gray-800 rounded-xl p-6 border-2 border-red-200 dark:border-red-900">
-              <h3 className="text-xl font-bold text-red-700 dark:text-red-400 mb-3">😫 Before ChoreStar</h3>
+              <h3 className="text-xl font-bold text-red-700 dark:text-red-400 mb-3">Before ChoreStar</h3>
               <ul className="space-y-2 text-gray-700 dark:text-gray-300">
-                <li>❌ Constant nagging about chores</li>
-                <li>❌ Arguments over allowance</li>
-                <li>❌ Kids "forget" their responsibilities</li>
-                <li>❌ Paper charts that get lost</li>
-                <li>❌ Unclear expectations</li>
+                <li className="flex items-start gap-2"><X className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500 dark:text-red-400" aria-hidden="true" />Constant nagging about chores</li>
+                <li className="flex items-start gap-2"><X className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500 dark:text-red-400" aria-hidden="true" />Arguments over allowance</li>
+                <li className="flex items-start gap-2"><X className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500 dark:text-red-400" aria-hidden="true" />Kids "forget" their responsibilities</li>
+                <li className="flex items-start gap-2"><X className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500 dark:text-red-400" aria-hidden="true" />Paper charts that get lost</li>
+                <li className="flex items-start gap-2"><X className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500 dark:text-red-400" aria-hidden="true" />Unclear expectations</li>
               </ul>
             </div>
             <div className="bg-green-50 dark:bg-gray-800 rounded-xl p-6 border-2 border-green-200 dark:border-green-900">
-              <h3 className="text-xl font-bold text-green-700 dark:text-green-400 mb-3">🎉 After ChoreStar</h3>
+              <h3 className="text-xl font-bold text-green-700 dark:text-green-400 mb-3">After ChoreStar</h3>
               <ul className="space-y-2 text-gray-700 dark:text-gray-300">
-                <li>✅ Kids check off chores without reminders</li>
-                <li>✅ Fair, automatic allowance tracking</li>
-                <li>✅ Visual progress motivates completion</li>
-                <li>✅ Always accessible on any device</li>
-                <li>✅ Clear expectations = less conflict</li>
+                <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Kids check off chores without reminders</li>
+                <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Fair, automatic allowance tracking</li>
+                <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Visual progress motivates completion</li>
+                <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Always accessible on any device</li>
+                <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Clear expectations = less conflict</li>
               </ul>
             </div>
           </div>
@@ -334,25 +271,24 @@ export default async function HomePage() {
         {/* Benefits */}
         <div className="max-w-6xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-4">
-            Why Parents Love ChoreStar
+            Why parents like ChoreStar
           </h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-12">
-            Built by a parent, for parents who want less stress and more family harmony
+            Built by a parent.
           </p>
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: '⚡', title: 'Set Up in Minutes', desc: 'No complicated setup. Add your kids, assign chores, and you\'re done. Start seeing results today, not next week.' },
-              { icon: '🎮', title: 'Kids Actually Use It', desc: 'Colorful, fun interface that feels like a game. Kids love checking off tasks and watching their earnings grow.' },
-              { icon: '💰', title: 'Fair Allowance Tracking', desc: 'Flat daily rate or per-chore rewards, you choose. Bigger chores can earn more. ChoreStar tallies it all automatically.' },
-              { icon: '📱', title: 'Works Everywhere', desc: 'Works in the browser on any phone, tablet, or computer with no download needed, and everyone stays synced in real time. The native iPhone and iPad app is on the App Store, too.' },
-              { icon: '👨‍👩‍👧‍👦', title: 'Built for Real Families', desc: 'Multiple kids, different chores per child, different reward amounts. ChoreStar handles all of it.' },
-              { icon: '🔒', title: 'Safe & Private', desc: 'Your family data is private. We never share or sell your information.' },
-            ].map(({ icon, title, desc }) => (
+              { title: 'Set up in minutes', desc: 'Add your kids, pick their chores, and you\'re done.' },
+              { title: 'Kids actually use it', desc: 'Big buttons, confetti, a pet that grows. Kids check off their own chores.' },
+              { title: 'Fair allowance', desc: 'Flat daily rate or per-chore rewards, you choose. Bigger chores can earn more. ChoreStar tallies it all automatically.' },
+              { title: 'Works everywhere', desc: 'Any browser, plus the iPhone and iPad app. Everyone sees the same chart.' },
+              { title: 'Built for real families', desc: 'Different chores and rewards for each kid.' },
+              { title: 'Private', desc: 'No ads. We never share or sell your family\'s data.' },
+            ].map(({ title, desc }) => (
               <div
                 key={title}
-                className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border-t-4 border-t-indigo-500 dark:border-t-indigo-400"
+                className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border border-gray-100 dark:border-gray-700"
               >
-                <div className="text-4xl mb-4">{icon}</div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">{title}</h3>
                 <p className="text-gray-600 dark:text-gray-300">{desc}</p>
               </div>
@@ -360,39 +296,61 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Comparison strip */}
-        <div className="max-w-5xl mx-auto mb-16">
-          <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-4">
-            How ChoreStar Compares
+        {/* Comparison vs. typical App Store chore apps */}
+        <div id="compare" className="max-w-4xl mx-auto mb-16">
+          <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
+            How ChoreStar compares
           </h2>
-          <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
-            No hardware to buy. No bank account. No email for your kids.
+          <p className="text-center text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+            Search &ldquo;chore app&rdquo; on the App Store and you&apos;ll find pages of them.
+            Most are a phone-only checklist with a surprise paywall. ChoreStar was built
+            differently.
           </p>
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
-            <table className="w-full min-w-[560px] border-collapse bg-white dark:bg-gray-800 text-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-indigo-100 dark:border-indigo-900 overflow-x-auto">
+            <table className="w-full min-w-[36rem] text-sm">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-700">
-                  <th className="text-left p-4 w-[31%]"><span className="sr-only">Feature</span></th>
-                  <th className="text-center p-4 font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/20">ChoreStar</th>
-                  <th className="text-center p-4 font-bold text-gray-900 dark:text-white">Smart displays</th>
-                  <th className="text-center p-4 font-bold text-gray-900 dark:text-white">Debit-card apps</th>
+                  <th className="text-left p-4 text-gray-500 dark:text-gray-400 font-semibold"><span className="sr-only">Feature</span></th>
+                  <th className="text-left p-4 text-indigo-600 dark:text-indigo-400 font-bold">ChoreStar</th>
+                  <th className="text-left p-4 text-gray-500 dark:text-gray-400 font-semibold">Typical chore app</th>
                 </tr>
               </thead>
-              <tbody>
-                {[
-                  { f: 'Cost to start', a: 'Free', b: 'Buy a device', c: 'Monthly fee' },
-                  { f: 'Hardware required', a: 'No', b: 'Yes', c: 'No' },
-                  { f: 'Bank account / card', a: 'No', b: 'No', c: 'Required' },
-                  { f: 'Kid login, no email', a: 'Yes', b: 'Shared screen', c: 'Kid account' },
-                  { f: 'Routines with timers', a: 'Yes', b: 'Limited', c: 'No' },
-                ].map((r, i) => (
-                  <tr key={r.f} className={i % 2 === 1 ? 'bg-gray-50/50 dark:bg-gray-900/30' : ''}>
-                    <th scope="row" className="text-left p-4 font-medium text-gray-700 dark:text-gray-300">{r.f}</th>
-                    <td className="text-center p-4 font-semibold text-emerald-700 dark:text-emerald-400 bg-indigo-50/40 dark:bg-indigo-900/10">{r.a}</td>
-                    <td className="text-center p-4 text-gray-500 dark:text-gray-400">{r.b}</td>
-                    <td className="text-center p-4 text-gray-500 dark:text-gray-400">{r.c}</td>
-                  </tr>
-                ))}
+              <tbody className="text-gray-700 dark:text-gray-300">
+                <tr className="border-b border-gray-100 dark:border-gray-700/60">
+                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Where it works</td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>Web app plus iPhone &amp; iPad apps (Android in testing), one family account, synced instantly</span></span></td>
+                  <td className="p-4">Phone-only. No web version for the family computer.</td>
+                </tr>
+                <tr className="border-b border-gray-100 dark:border-gray-700/60">
+                  <td className="p-4 font-semibold text-gray-900 dark:text-white">How kids log in</td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>Family code + secret PIN. No email, no account, works on any device</span></span></td>
+                  <td className="p-4">A profile inside the parent&apos;s app, on the parent&apos;s phone.</td>
+                </tr>
+                <tr className="border-b border-gray-100 dark:border-gray-700/60">
+                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Routines</td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>Step-by-step morning &amp; bedtime routines with timers and confetti</span></span></td>
+                  <td className="p-4">A repeating to-do list, at best.</td>
+                </tr>
+                <tr className="border-b border-gray-100 dark:border-gray-700/60">
+                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Allowance</td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>Transparent earnings you pay out your way. No bank linking, no kid debit card</span></span></td>
+                  <td className="p-4">Points with no money meaning, or a full fintech signup.</td>
+                </tr>
+                <tr className="border-b border-gray-100 dark:border-gray-700/60">
+                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Privacy</td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>No ads, no third-party trackers. Kids never enter personal info</span></span></td>
+                  <td className="p-4">&ldquo;Free&rdquo; apps supported by ads and data.</td>
+                </tr>
+                <tr className="border-b border-gray-100 dark:border-gray-700/60">
+                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Hardware or bank card</td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>Neither. Runs on the phones, tablets and computers you already have</span></span></td>
+                  <td className="p-4">Smart displays mean buying a screen; debit-card apps need a bank card and a monthly fee.</td>
+                </tr>
+                <tr>
+                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Pricing</td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>A free plan that stays free: 3 kids, 20 chores, routines &amp; badges included</span></span></td>
+                  <td className="p-4">Free to download, paywall by day two.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -401,7 +359,7 @@ export default async function HomePage() {
               href="/compare"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold border-2 border-indigo-500 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
             >
-              See the full comparison →
+              See the full comparison
             </Link>
           </div>
         </div>
@@ -409,7 +367,7 @@ export default async function HomePage() {
         {/* Seasonal guides: swap these when the season changes */}
         <div className="max-w-6xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-4">
-            Winter Break Guides
+            Winter break guides
           </h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
             Free reads from the ChoreStar blog, no signup required
@@ -419,27 +377,25 @@ export default async function HomePage() {
               href="/blog/winter-break-chores-for-kids"
               className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-indigo-100 dark:border-indigo-900 hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
-              <span className="text-3xl mb-3 block" aria-hidden="true">❄️</span>
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                Winter Break Chores for Kids
+                Winter break chores for kids
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
                 Chores by age, holiday jobs kids can own, and what to do on travel days.
               </p>
-              <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Read guide →</span>
+              <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Read guide</span>
             </Link>
             <Link
               href="/printable-chore-chart"
               className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-indigo-100 dark:border-indigo-900 hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
-              <span className="text-3xl mb-3 block" aria-hidden="true">🖨️</span>
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                Free Printable Chore Chart
+                Free printable chore chart
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
                 Pick an age, edit the chores, print a weekly chart. No account needed.
               </p>
-              <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Make a chart →</span>
+              <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Make a chart</span>
             </Link>
           </div>
         </div>
@@ -447,28 +403,28 @@ export default async function HomePage() {
         {/* Reviews: real App Store reviews only (lib/constants/reviews.ts) */}
         <div className="max-w-6xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-4">
-            What Parents Are Saying
+            What parents say
           </h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
-            From our App Store reviews
+            From App Store reviews
           </p>
           <AppStoreReviews />
         </div>
 
-        {/* Pricing */}
-        <div className="max-w-6xl mx-auto mb-16">
+        {/* Pricing (chorestar.app/pricing redirects here) */}
+        <div id="pricing" className="max-w-6xl mx-auto mb-16 scroll-mt-24">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-4">
-            Choose Your Plan
+            Plans
           </h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-12">
-            Start free and upgrade anytime. No credit card required to try.
+            Start free. Upgrade when you want more.
           </p>
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* Free Plan */}
             <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border-2 border-gray-200 dark:border-gray-700">
               <div className="text-center mb-6">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Free Plan</h3>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Free</h3>
                 <div className="text-4xl font-black text-gray-900 dark:text-white mb-2">$0</div>
                 <p className="text-sm text-gray-500 dark:text-gray-400">Forever free</p>
               </div>
@@ -486,8 +442,8 @@ export default async function HomePage() {
                   'Seasonal themes',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="text-green-500 text-xl">✓</span>
-                    <span className="text-gray-700 dark:text-gray-300" dangerouslySetInnerHTML={{ __html: item.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') }} />
+                    <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />
+                    <span className="text-gray-700 dark:text-gray-300">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -502,57 +458,43 @@ export default async function HomePage() {
 
             {/* Premium Plan */}
             <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl p-8 shadow-2xl border-2 border-indigo-400 relative">
-              <div
-                className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-white px-4 py-1 rounded-full text-sm font-bold"
-                style={ACCENT_SURFACE_STYLE}
-              >
-                BEST VALUE
-              </div>
 
               <div className="text-center mb-6">
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Premium</h3>
                 <div className="text-4xl font-black mb-2" style={GRADIENT_TEXT}>$4.99</div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">per month</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">or $49.99/year (save 17%)</p>
-                <p className="text-sm font-bold text-green-600 dark:text-green-400 mt-2">Both plans start with 7 days free</p>
+                <p className="text-sm font-bold text-green-700 dark:text-green-400 mt-2">Monthly and yearly both start with 7 days free</p>
               </div>
 
-              <ul className="space-y-3 mb-8">
-                {[
-                  '<strong>Everything in Free</strong>',
-                  '<strong>Unlimited</strong> children & chores',
-                  '<strong>New:</strong> Spend, Save & Give money jars',
-                  '<strong>New:</strong> automatic weekly allowance, interest on savings',
-                  '<strong>New:</strong> fines, paybacks & screen-time minutes',
-                  '<strong>New:</strong> chores that rotate between kids',
-                  '<strong>New:</strong> bonus chores, first to finish earns it',
-                  '<strong>New:</strong> family challenges, siblings team up for a shared reward',
-                  '<strong>New:</strong> Star Pets that grow up with your kid, with outfits & a new item every month',
-                  '<strong>New:</strong> family calendar feed for Apple, Google & Outlook calendars',
-                  '<strong>New:</strong> picture routine steps for pre-readers',
-                  '<strong>New:</strong> build routines with AI',
-                  '<strong>New:</strong> gentle finish-by timer & live routine view',
-                  '10 more routine templates',
-                  'Unlimited savings goals & store rewards',
-                  'Family sharing (co-parents)',
-                  'Premium themes, analytics & PDF/CSV export',
-                  'Priority email support',
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <span className="text-xl text-indigo-600 dark:text-indigo-400">✓</span>
-                    <span className="text-gray-700 dark:text-gray-300" dangerouslySetInnerHTML={{ __html: item }} />
-                  </li>
+              <p className="mb-5 flex items-center gap-2 font-semibold text-gray-900 dark:text-white">
+                <Check className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                Everything in Free, with unlimited kids &amp; chores
+              </p>
+              <div className="space-y-5 mb-8">
+                {PREMIUM_GROUPS.map(({ title, items }) => (
+                  <div key={title}>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-2">{title}</h4>
+                    <ul className="space-y-1.5">
+                      {items.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5 text-sm text-gray-700 dark:text-gray-300">
+                          <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
 
               <Link
                 href="/signup"
                 className="accent-fill accent-fill-hover block w-full px-6 py-3 rounded-xl font-bold text-center transition-all shadow-lg hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 dark:focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
               >
-                Start Free, Upgrade Anytime
+                Start free
               </Link>
               <p className="text-center text-xs text-gray-600 dark:text-gray-400 mt-3">
-                💳 Upgrade to Premium anytime from your dashboard
+                Upgrade to Premium anytime from your dashboard
               </p>
             </div>
           </div>
@@ -562,11 +504,9 @@ export default async function HomePage() {
         {/* FAQ */}
         <div className="max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-4">
-            Frequently Asked Questions
+            Questions
           </h2>
-          <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
-            Everything you need to know before getting started
-          </p>
+          <div className="mb-8" />
           <div className="space-y-3">
             {FAQS.map(({ q, a }) => (
               <details
@@ -586,7 +526,7 @@ export default async function HomePage() {
           <p className="text-center mt-6 text-sm text-gray-500 dark:text-gray-400">
             More questions?{' '}
             <Link href="/how-to" className="underline hover:text-indigo-600 transition-colors">
-              Check out our How-To guides →
+              Check out our How-To guides
             </Link>
           </p>
         </div>
@@ -595,19 +535,13 @@ export default async function HomePage() {
         <div id="ios-app" className="max-w-3xl mx-auto mb-16">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-indigo-100 dark:border-indigo-900 overflow-hidden">
             <div className="p-8 text-center">
-              <div className="text-5xl mb-4">🎉</div>
+              <div className="mb-4 flex justify-center"><ChoreStarLogo size={56} /></div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                ChoreStar for iPhone &amp; iPad is Here
+                ChoreStar on your phone
               </h2>
-              <p className="text-gray-600 dark:text-gray-300 mb-2 max-w-lg mx-auto">
-                A fully native iOS app with home screen widgets, routine timers in the
-                Dynamic Island, kid mode with PIN login, seasonal themes, and confetti
-                celebrations, built for families who live on their phones.
-              </p>
-              <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mb-6">
-                Now live on the App Store, free to download. Same family account as the
-                web app, synced instantly: set up chores on your laptop, kids check them
-                off on the iPad.
+              <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-lg mx-auto">
+                Widgets, routine timers in the Dynamic Island and kid mode with a PIN. Same family
+                account as the website.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <AppStoreBadge campaign="home" />
@@ -624,70 +558,7 @@ export default async function HomePage() {
                   Rate ChoreStar on the App Store ★
                 </a>
               </p>
-              <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                On Android? The native app is built and in testing.{' '}
-                <Link href="/android-beta" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                  Ask for a beta spot
-                </Link>{' '}
-                and we&apos;ll send you a Google Play link. ChoreStar also runs in Chrome on any
-                Android phone with the same family account.
-              </p>
             </div>
-          </div>
-        </div>
-
-        {/* Comparison vs. typical App Store chore apps */}
-        <div id="compare" className="max-w-4xl mx-auto mb-16">
-          <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-            Dozens of Chore Apps. Here&apos;s the Difference.
-          </h2>
-          <p className="text-center text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-            Search &ldquo;chore app&rdquo; on the App Store and you&apos;ll find pages of them.
-            Most are a phone-only checklist with a surprise paywall. ChoreStar was built
-            differently.
-          </p>
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-indigo-100 dark:border-indigo-900 overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-700">
-                  <th className="text-left p-4 text-gray-500 dark:text-gray-400 font-semibold"><span className="sr-only">Feature</span></th>
-                  <th className="text-left p-4 text-indigo-600 dark:text-indigo-400 font-bold">ChoreStar</th>
-                  <th className="text-left p-4 text-gray-500 dark:text-gray-400 font-semibold">Typical chore app</th>
-                </tr>
-              </thead>
-              <tbody className="text-gray-700 dark:text-gray-300">
-                <tr className="border-b border-gray-100 dark:border-gray-700/60">
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Where it works</td>
-                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20">✅ Full web app + native iPhone &amp; iPad app. One account, synced instantly</td>
-                  <td className="p-4">Phone-only. No web version for the family computer.</td>
-                </tr>
-                <tr className="border-b border-gray-100 dark:border-gray-700/60">
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">How kids log in</td>
-                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20">✅ Family code + secret PIN. No email, no account, works on any device</td>
-                  <td className="p-4">A profile inside the parent&apos;s app, on the parent&apos;s phone.</td>
-                </tr>
-                <tr className="border-b border-gray-100 dark:border-gray-700/60">
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Routines</td>
-                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20">✅ Step-by-step morning &amp; bedtime routines with timers and confetti</td>
-                  <td className="p-4">A repeating to-do list, at best.</td>
-                </tr>
-                <tr className="border-b border-gray-100 dark:border-gray-700/60">
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Allowance</td>
-                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20">✅ Transparent earnings you pay out your way. No bank linking, no kid debit card</td>
-                  <td className="p-4">Points with no money meaning, or a full fintech signup.</td>
-                </tr>
-                <tr className="border-b border-gray-100 dark:border-gray-700/60">
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Privacy</td>
-                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20">✅ No ads, no third-party trackers. Kids never enter personal info</td>
-                  <td className="p-4">&ldquo;Free&rdquo; apps supported by ads and data.</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">Pricing</td>
-                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20">✅ A free plan that stays free: 3 kids, 20 chores, routines &amp; badges included</td>
-                  <td className="p-4">Free to download, paywall by day two.</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
         </div>
 
@@ -695,7 +566,7 @@ export default async function HomePage() {
             page Google crawls most, so new and older posts get found. */}
         <div id="guides" className="max-w-5xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-            Guides for Parents
+            Guides for parents
           </h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
             Practical help for chores, routines and allowance, from a parent who builds ChoreStar.
@@ -707,7 +578,6 @@ export default async function HomePage() {
                 href={`/blog/${post.slug}`}
                 className="group block rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 transition-colors hover:border-indigo-300 dark:hover:border-indigo-600"
               >
-                <div className="text-2xl mb-2" aria-hidden="true">{post.emoji}</div>
                 <div className="font-semibold leading-snug text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                   {post.title}
                 </div>
@@ -717,11 +587,11 @@ export default async function HomePage() {
           </div>
           <p className="text-center mt-6 text-sm text-gray-600 dark:text-gray-400">
             <Link href="/blog" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-              All articles →
+              All articles
             </Link>
             <span className="mx-2" aria-hidden="true">·</span>
             <Link href="/blog/best-free-chore-apps-for-kids" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-              The best free chore apps for kids →
+              The best free chore apps for kids
             </Link>
           </p>
         </div>
@@ -732,7 +602,7 @@ export default async function HomePage() {
           style={ACCENT_SURFACE_STYLE}
         >
           <h2 className="text-3xl font-bold mb-4">
-            Start Your Family on ChoreStar
+            Start your family on ChoreStar
           </h2>
           <p className="text-xl mb-8">
             Join {FAMILIES_LABEL} already using ChoreStar
@@ -741,11 +611,8 @@ export default async function HomePage() {
             href="/signup"
             className="inline-block px-12 py-5 bg-white dark:bg-gray-800 rounded-xl font-bold text-xl hover:scale-105 transition-all shadow-lg hover:shadow-xl text-indigo-600 dark:text-indigo-400"
           >
-            Start Free Today →
+            Start free
           </Link>
-          <p className="mt-6 text-sm">
-            ✓ Set up in 2 minutes  •  ✓ Free plan available  •  ✓ No credit card required
-          </p>
         </div>
 
         <SiteFooter />

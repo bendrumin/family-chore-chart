@@ -119,9 +119,8 @@ export function SiteFooter() {
           <div>
             <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Trust</h4>
             <ul className="space-y-2.5">
-              <li className="text-sm text-gray-400">🔒 Your data is private</li>
-              <li className="text-sm text-gray-400">🚫 We never sell data</li>
-              <li className="text-sm text-gray-400">✅ COPPA-friendly</li>
+              <li className="text-sm text-gray-400">No ads. We never sell data.</li>
+              <li className="text-sm text-gray-400">COPPA-friendly</li>
               <li>
                 <Link href="/privacy" className="text-sm hover:text-white transition-colors">
                   Privacy Policy
@@ -148,7 +147,7 @@ export function SiteFooter() {
         {/* Bottom bar */}
         <div className="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-400">
-            © {currentYear} ChoreStar. Made with ❤️ for families everywhere.
+            © {currentYear} ChoreStar.
             {' '}Chore icons by{' '}
             <a href="https://openmoji.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-300 transition-colors">
               OpenMoji

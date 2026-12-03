@@ -34,6 +34,11 @@
   ],
   "redirects": [
     {
+      "source": "/pricing",
+      "destination": "/#pricing",
+      "statusCode": 301
+    },
+    {
       "source": "/compare/best-free-chore-app",
       "destination": "/blog/best-free-chore-apps-for-kids",
       "statusCode": 301

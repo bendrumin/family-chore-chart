@@ -42,7 +42,7 @@ export default function KidLoginPage() {
           </p>
           <p className="text-sm text-white/90 mb-6">
             {t('login.linkHint')}<br />
-            <code className="bg-white/20 px-2 py-1 rounded">chorestar.app/kid-login/abc123</code>
+            <code className="bg-white/20 px-2 py-1 rounded">chorestar.app/kid-login/abc12345</code>
           </p>
         </motion.div>
 
