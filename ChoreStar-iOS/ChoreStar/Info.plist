@@ -16,10 +16,29 @@
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(APP_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.chorestar.ChoreStar</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>chorestar</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.chorestar.google-signin</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.788183806625-0nnoccnmbeq1cj83mt6f1a400dgg1o47</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(APP_BUILD)</string>
-	<key>NSCameraUsageDescription</key>
-	<string>ChoreStar uses the camera so you can take a profile photo for your child&apos;s avatar. Photos are stored privately for your family and can be removed at any time.</string>
+	<key>GOOGLE_IOS_CLIENT_ID</key>
+	<string>788183806625-0nnoccnmbeq1cj83mt6f1a400dgg1o47.apps.googleusercontent.com</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
@@ -43,19 +62,10 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>ChoreStar uses the camera so you can take a profile photo for your child's avatar. Photos are stored privately for your family and can be removed at any time.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>com.chorestar.ChoreStar</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>chorestar</string>
-			</array>
-		</dict>
-	</array>
 	<key>SUPABASE_ANON_KEY</key>
 	<string>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5emdtaGNpc21ybmpsbmRkeXlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMwNDUxOTMsImV4cCI6MjA2ODYyMTE5M30.WejJ7dZjVeHP4wN990woeld4GBqT8GAHB1HDvJjv_K4</string>
 	<key>SUPABASE_URL</key>
