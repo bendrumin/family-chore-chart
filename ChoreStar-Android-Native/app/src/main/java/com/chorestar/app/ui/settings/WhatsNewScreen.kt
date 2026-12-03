@@ -25,8 +25,11 @@ data class ChangelogFeature(val icon: String, val title: String, val description
 data class ChangelogEntry(val version: String, val date: String, val title: String, val features: List<ChangelogFeature>)
 
 object Changelog {
-    const val LATEST = "2026.11.2"
+    const val LATEST = "2026.12.1"
     val entries = listOf(
+        ChangelogEntry("2026.12.1", "December 2026", "Continue with Google", listOf(
+            ChangelogFeature("🔑", "Sign In with Google", "The sign-in screen has Continue with Google: one tap, no password to remember. If your ChoreStar account uses the same email as your Google account, it opens your same family."),
+        )),
         ChangelogEntry("2026.11.2", "November 2026", "Star Pets, and Kids on Their Own Devices", listOf(
             ChangelogFeature("🐶", "Meet Star Pets", "Each kid adopts a pet that grows every time they finish a chore or a routine. Every family gets a pup that grows to its kid stage; Premium adds the kitty, bunny, dino, panda and owl, outfits, a new prize every month, and growing all the way up. Kids adopt theirs in kid mode, and you'll find everyone's pet on Home. Settings > Star Pets turns a pet off for any kid."),
             ChangelogFeature("🙋", "Kids Can Ask for a Star Pet", "When a kid taps a pet they don't have yet, they can ask you for it. You get a notification and see \"Maya wants the owl\" in Needs Your OK, with Not now if it isn't the right time."),
