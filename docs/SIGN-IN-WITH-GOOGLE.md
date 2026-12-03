@@ -11,8 +11,12 @@ done the button stays hidden (`GOOGLE_WEB_CLIENT_ID` is blank).
 | Supabase callback URL | `https://kyzgmhcismrnjlnddyyl.supabase.co/auth/v1/callback` |
 | Debug key SHA-1 (this Mac's `~/.android/debug.keystore`) | `AF:26:FC:CA:5B:87:8C:7E:39:75:2C:CC:53:33:CD:E3:B2:F9:5F:43` |
 
-Use the Google Cloud project that already backs Firebase (FCM) and the Play
-service account, so everything stays in one place.
+Use the Google Cloud project that already backs Firebase (FCM):
+**`chorestar-app`** (project number 788183806625). Firebase has made no OAuth
+clients for it (Firebase Auth isn't used), so steps 2 and 3 create them by
+hand. The debug SHA-1 is already on the Firebase Android app
+`1:788183806625:android:04e1ee40687e23218076e0`, which doesn't by itself
+make a Google sign-in client.
 
 ## 1. OAuth consent screen
 
