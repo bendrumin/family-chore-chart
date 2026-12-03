@@ -71,7 +71,7 @@ export default function ChoreRewardSystemPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">6 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Teaching Kids Money With Chore Rewards
+              Teaching kids money with chore rewards
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Should kids earn allowance for chores? And if so, how do you set it up so it actually teaches them
@@ -80,7 +80,7 @@ export default function ChoreRewardSystemPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Allowance Debate</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The allowance debate</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Parents disagree on whether allowance should be tied to chores at all. Some say it teaches a work-for-pay
               mindset. Others worry it means kids will refuse to help unless paid. The truth is somewhere in the
@@ -91,7 +91,7 @@ export default function ChoreRewardSystemPage() {
               them anytime in Settings → Family, so you&apos;re not locked into a decision.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Two Reward Modes</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Two reward modes</h2>
 
             <h3 className="text-xl font-bold text-gray-900 dark:text-white">Flat Daily Rate</h3>
             <p className="text-gray-700 dark:text-gray-300">
@@ -104,7 +104,7 @@ export default function ChoreRewardSystemPage() {
               because the reward is tied to the day, not the individual task.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Per-Chore Rewards</h3>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Per-chore rewards</h3>
             <p className="text-gray-700 dark:text-gray-300">
               For older kids who understand the concept of effort-based pay, Per-Chore mode lets you set a unique
               reward amount on each individual chore. Vacuuming the living room might be worth 25 cents while making
@@ -151,7 +151,7 @@ export default function ChoreRewardSystemPage() {
               look forward to.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Making Earnings Visible</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Making earnings visible</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The most important thing about any reward system is that kids can see their progress. In ChoreStar,
               earnings are tracked on the parent dashboard with weekly stats and per-child comparisons. Each chore card
@@ -162,7 +162,7 @@ export default function ChoreRewardSystemPage() {
               families around the world can track earnings in their local currency.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What Age to Start?</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What age to start?</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Kids as young as 3-4 can start with the Flat Daily Rate. At that age, the &ldquo;earning&rdquo; is mostly
               symbolic. They&apos;re learning that doing tasks leads to good things. By 7-8, most kids are ready to
@@ -175,7 +175,7 @@ export default function ChoreRewardSystemPage() {
               point. Kids learn that money adds up gradually through consistent effort, not from a single big windfall.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Setting It Up</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Setting it up</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Go to Settings → Family in ChoreStar. You&apos;ll see your current reward mode (Flat Daily Rate is the
               default). To switch to Per-Chore mode, toggle the setting, then go to each chore and set its reward
@@ -198,7 +198,7 @@ export default function ChoreRewardSystemPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
               >
-                Get Started Free →
+                Start free
               </Link>
             </div>
           </div>

@@ -75,7 +75,7 @@ export default function ChoreStarIos27Page() {
               <span className="text-xs text-gray-500 dark:text-gray-400">3 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Ready for iOS 27 and the New iPhones
+              Ready for iOS 27 and the new iPhones
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               iOS 27 shipped today, alongside the iPhone 18 Pro, the 18 Pro Max, and the
@@ -85,7 +85,7 @@ export default function ChoreStarIos27Page() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Tested Before You Updated</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Tested before you updated</h2>
             <p className="text-gray-700 dark:text-gray-300">
               We test ChoreStar on new iOS versions before they reach your phone, on
               Apple&apos;s own simulators. The current release, <strong>2.2.1</strong> (out
@@ -100,7 +100,7 @@ export default function ChoreStarIos27Page() {
               account, so nothing depends on the old phone.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">About That Folding One</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">About that folding one</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The iPhone Duo is brand new, and we will be straight with you: Apple has not
               yet shipped a Duo simulator for developers, so we have not run ChoreStar on
@@ -116,7 +116,7 @@ export default function ChoreStarIos27Page() {
               on the fold.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What iOS 27 Makes Possible</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What iOS 27 makes possible</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The interesting part of iOS 27 for a family app is under the hood. Our
               holiday update is being built on it:

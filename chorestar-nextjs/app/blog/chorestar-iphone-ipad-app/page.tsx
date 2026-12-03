@@ -78,7 +78,7 @@ export default function ChoreStarIosAppPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">6 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              ChoreStar for iPhone &amp; iPad Is Here: The Chore App Your Kid Can Run Themselves
+              ChoreStar for iPhone &amp; iPad is here: The chore app your kid can run themselves
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               After months of building (and eight rounds with App Review), the native ChoreStar
@@ -95,7 +95,7 @@ export default function ChoreStarIosAppPage() {
               </p>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Your Kid Is the User, Not a Profile</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Your kid is the user, not a profile</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Search &ldquo;chore app&rdquo; on the App Store and you&apos;ll find dozens of apps
               where the <em>parent</em> is the operator: the parent&apos;s phone, the parent&apos;s
@@ -105,7 +105,7 @@ export default function ChoreStarIosAppPage() {
               open the app on the family iPad, tap their own avatar, and run their own day.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Routines That Actually Get Followed</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Routines that actually get followed</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Morning and bedtime are where family friction lives, so routines are the heart of the
               app, not a repeating to-do list. Build a morning routine once (get dressed, brush
@@ -116,7 +116,7 @@ export default function ChoreStarIosAppPage() {
               brush your teeth?!&rdquo; into something kids race to finish on their own.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Allowance Without a Debit Card</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Allowance without a debit card</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Plenty of apps want to give your nine-year-old a Visa card and a bank login. ChoreStar
               deliberately doesn&apos;t. Chores carry reward amounts (per-chore or a daily rate,
@@ -125,7 +125,7 @@ export default function ChoreStarIosAppPage() {
               The trust-building of allowance, no fintech onboarding required.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Web App and iOS App Are One Account, Synced Instantly</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The web app and iOS app are one account, synced instantly</h2>
             <p className="text-gray-700 dark:text-gray-300">
               This is the part almost no chore app on the App Store offers: ChoreStar is a
               <strong> full web app and a native iOS app on the same family account</strong>. Set up
@@ -140,7 +140,7 @@ export default function ChoreStarIosAppPage() {
               , so a household with an iPhone parent and an Android kid runs one family, not two.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Built for iOS, Not Ported to It</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Built for iOS, not ported to it</h2>
             <ul className="list-disc pl-6 text-gray-700 dark:text-gray-300 space-y-2">
               <li><strong>Home screen widgets</strong>, today&apos;s progress at a glance, no app launch needed</li>
               <li><strong>Routine timers in the Dynamic Island</strong> and on the Lock Screen</li>
@@ -149,7 +149,7 @@ export default function ChoreStarIosAppPage() {
               <li><strong>Achievement badges</strong> for streaks, perfect days, and perfect weeks</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Private by Design</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Private by design</h2>
             <p className="text-gray-700 dark:text-gray-300">
               No ads. No third-party analytics or trackers. Kids never enter personal information.
               The PIN login exists precisely so children don&apos;t need accounts. Family data is
@@ -157,7 +157,7 @@ export default function ChoreStarIosAppPage() {
               the app&apos;s privacy label.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Free to Start, Honest About Pricing</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Free to start, honest about pricing</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The free plan is free forever: up to 3 kids and 20 chores, with routines and badges
               included. Premium ($4.99/month or $49.99/year) adds unlimited children, chores,
@@ -166,7 +166,7 @@ export default function ChoreStarIosAppPage() {
             </p>
 
             <div className="not-prose my-10 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-gray-800 p-8 text-center shadow-lg themed-border">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Try It This Week</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Try it this week</h2>
               <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-md mx-auto">
                 Set up your family in about two minutes. Add a child, pick a starter routine, and
                 hand over the iPad tomorrow morning.
@@ -178,7 +178,7 @@ export default function ChoreStarIosAppPage() {
                   href="/signup"
                   className="inline-block px-6 py-3 rounded-xl font-bold border-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 themed-text hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors themed-surface-hover"
                 >
-                  Or start on the web →
+                  Or start on the web
                 </Link>
               </div>
             </div>

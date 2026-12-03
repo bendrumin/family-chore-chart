@@ -154,7 +154,7 @@ export default function SummerChoresPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">7 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Summer Chores for Kids: Outdoor Jobs by Age
+              Summer chores for kids: Outdoor jobs by age
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Summer break does not have to mean zero structure, or a daily nagging battle. The trick is picking
@@ -163,7 +163,7 @@ export default function SummerChoresPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Why Summer Chores Are Different</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Why summer chores are different</h2>
             <p className="text-gray-700 dark:text-gray-300">
               During the school year, chores often happen in the margins, before the bus, after homework, before bed.
               Summer flips the schedule. Kids have more free time, parents are juggling camps and work, and without
@@ -175,7 +175,7 @@ export default function SummerChoresPage() {
               Outdoor jobs have visible results, which matters a lot for kids who need to see that their effort counted.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Summer Chore Ideas by Age</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Summer chore ideas by age</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Aim for 2–4 daily tasks and one bigger weekly job. Keep each task concrete. &ldquo;Water the front flower
               pots&rdquo; beats &ldquo;help in the yard.&rdquo;
@@ -202,7 +202,7 @@ export default function SummerChoresPage() {
               ))}
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The ChoreStar Summer Suggestions</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The ChoreStar summer suggestions</h2>
             <p className="text-gray-700 dark:text-gray-300">
               ChoreStar&apos;s smart suggestion engine boosts summer-friendly chores from June through August, watering
               plants, cleaning the pool, BBQ prep, beach cleanup, mowing the lawn, and washing the car. They are
@@ -214,7 +214,7 @@ export default function SummerChoresPage() {
               but kids notice when the app feels seasonal too.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Screen-Time Swaps That Actually Work</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Screen-time swaps that actually work</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Summer screen-time battles are real. Tie device time to completed chores and skip the hourly argument.
               The rule should be simple enough that a kid can explain it back to you:
@@ -230,7 +230,7 @@ export default function SummerChoresPage() {
               tablet) cuts down on &ldquo;Did I do enough yet?&rdquo; questions.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Build a Simple Summer Morning Routine</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Build a simple summer morning routine</h2>
             <p className="text-gray-700 dark:text-gray-300">
               You do not need a military schedule. A five-step morning routine works for a lot of families:
             </p>
@@ -247,7 +247,7 @@ export default function SummerChoresPage() {
               complete without you repeating every step.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to Keep Summer Chores From Becoming a Fight</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to keep summer chores from becoming a fight</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Keep outdoor chores short and specific. Give a time limit: &ldquo;10 minutes of yard pickup&rdquo; beats an
               open-ended project. Rotate the boring jobs. Nobody wants to take out trash every single day all summer.
@@ -270,7 +270,7 @@ export default function SummerChoresPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
               >
-                Get Started Free →
+                Start free
               </Link>
             </div>
           </div>

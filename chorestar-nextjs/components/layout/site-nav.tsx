@@ -132,7 +132,7 @@ export function SiteNav() {
                   Compare
                 </Link>
                 <Link href="/how-to" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                  How-To
+                  How-to
                 </Link>
                 <Link href="/blog" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                   Blog
@@ -147,7 +147,7 @@ export function SiteNav() {
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white/20 hover:bg-white/30 dark:bg-[var(--primary-fill)] dark:hover:bg-[var(--primary-fill-hover)] dark:text-[var(--primary-foreground)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/60 dark:focus-visible:ring-[var(--primary)]"
               >
-                Dashboard →
+                Dashboard
               </Link>
             )}
             {isLoggedIn === false && (
@@ -203,7 +203,7 @@ export function SiteNav() {
             <div className="flex-1 py-3 px-3 space-y-1 overflow-y-auto">
               <NavLink href="/" icon={<Home className="w-5 h-5 shrink-0" />} label="Home" onClick={() => setIsNavOpen(false)} />
               <NavLink href="/dashboard" icon={<LayoutDashboard className="w-5 h-5 shrink-0" />} label="Dashboard" onClick={() => setIsNavOpen(false)} />
-              <NavLink href="/how-to" icon={<BookOpen className="w-5 h-5 shrink-0" />} label="How-To Guides" onClick={() => setIsNavOpen(false)} />
+              <NavLink href="/how-to" icon={<BookOpen className="w-5 h-5 shrink-0" />} label="How-to guides" onClick={() => setIsNavOpen(false)} />
               <NavLink href="/blog" icon={<BookOpen className="w-5 h-5 shrink-0" />} label="Blog" onClick={() => setIsNavOpen(false)} />
               <NavLink href="/partners" icon={<Handshake className="w-5 h-5 shrink-0" />} label="Partners" onClick={() => setIsNavOpen(false)} />
 

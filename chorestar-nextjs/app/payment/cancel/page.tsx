@@ -22,7 +22,7 @@ export default function PaymentCancelPage() {
         </div>
 
         <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-3">
-          Payment Cancelled
+          Payment cancelled
         </h1>
 
         <p className="text-gray-600 dark:text-gray-400 mb-8">

@@ -111,9 +111,6 @@ export default function SkylightAlternativePage() {
 
         <article>
           <header className="mb-10">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">
-              Skylight alternative
-            </p>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
               A Skylight-style chore chart, without buying the wall device
             </h1>
@@ -205,7 +202,7 @@ export default function SkylightAlternativePage() {
                 Set up your family in under two minutes on the phone or tablet you&apos;re holding right now.
               </p>
               <Link href="/signup" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-lg bg-white text-indigo-600 hover:bg-indigo-50 transition-colors shadow-lg">
-                Start Free Today →
+                Start free
               </Link>
             </section>
           </div>

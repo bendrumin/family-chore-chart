@@ -92,7 +92,7 @@ export default function AcceptInvitePage() {
         {/* Header */}
         <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-8 text-center">
           <Users className="w-12 h-12 mb-3 mx-auto text-white" />
-          <h1 className="text-2xl font-bold text-white">Family Invite</h1>
+          <h1 className="text-2xl font-bold text-white">Family invite</h1>
           <p className="text-indigo-200 text-sm mt-1">ChoreStar</p>
         </div>
 
@@ -134,7 +134,7 @@ export default function AcceptInvitePage() {
                     className="w-full text-white py-3 rounded-lg font-semibold disabled:opacity-60 transition-all hover:opacity-90"
                     style={{ background: 'linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%)' }}
                   >
-                    {accepting ? 'Joining...' : '✓ Accept Invitation'}
+                    {accepting ? 'Joining...' : 'Accept invitation'}
                   </button>
                   <Link
                     href="/dashboard"

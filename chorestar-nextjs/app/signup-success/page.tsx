@@ -105,7 +105,7 @@ export default function SignupSuccessPage() {
         </motion.div>
 
         <h1 className="text-3xl font-black text-gray-900 dark:text-white text-center mb-3">
-          Check Your Email!
+          Check your email!
         </h1>
 
         <p className="text-gray-600 dark:text-gray-400 text-center mb-6">
@@ -145,13 +145,13 @@ export default function SignupSuccessPage() {
 
         <details className="mb-6">
           <summary className="cursor-pointer text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white mb-2">
-            Don&apos;t see the email? Click here 👇
+            Don&apos;t see the email?
           </summary>
           <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mt-2 space-y-2 text-sm text-gray-600 dark:text-gray-400">
-            <p>✓ Check your spam or junk folder</p>
-            <p>✓ Wait a few minutes - it may be delayed</p>
-            <p>✓ Make sure you entered the correct email</p>
-            <p>✓ Add noreply@chorestar.app to your contacts</p>
+            <p>Check your spam or junk folder</p>
+            <p>Wait a few minutes - it may be delayed</p>
+            <p>Make sure you entered the correct email</p>
+            <p>Add noreply@chorestar.app to your contacts</p>
           </div>
         </details>
 

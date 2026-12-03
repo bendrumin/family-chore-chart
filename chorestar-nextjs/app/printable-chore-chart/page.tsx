@@ -112,9 +112,6 @@ export default function PrintableChoreChartPage() {
 
       <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl">
         <header className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">
-            Free, no signup
-          </p>
           <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
             Free printable chore chart for kids
           </h1>

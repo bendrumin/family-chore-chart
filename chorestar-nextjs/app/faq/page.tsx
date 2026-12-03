@@ -42,7 +42,7 @@ export default function FaqPage() {
       <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl">
         <header className="mb-10">
           <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-3">
-            Frequently Asked Questions
+            Frequently asked questions
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-300">
             Plain answers about setup, rewards, kid login, and billing. Anything

@@ -101,7 +101,7 @@ const choresByAge = [
       '♻️ Take out recycling',
       '📖 Do homework independently',
     ],
-    tip: 'This is the sweet spot for switching to Per-Chore rewards. Kids understand that loading the dishwasher (25¢) is harder than making their bed (5¢). The reward amounts in ChoreStar range from 3¢ to 50¢.',
+    tip: 'This is the sweet spot for switching to Per-chore rewards. Kids understand that loading the dishwasher (25¢) is harder than making their bed (5¢). The reward amounts in ChoreStar range from 3¢ to 50¢.',
   },
   {
     range: 'Ages 11-14',
@@ -164,7 +164,7 @@ export default function AgeAppropriateChoresPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">8 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Age-Appropriate Chores for Every Age
+              Age-appropriate chores for every age
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Not sure what to assign your 5-year-old vs your 12-year-old? Here&apos;s a practical breakdown based on
@@ -173,7 +173,7 @@ export default function AgeAppropriateChoresPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Golden Rule: Start Simple, Add Gradually</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The golden rule: Start simple, add gradually</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The biggest mistake parents make is assigning too many chores too fast. A 4-year-old who&apos;s never done
               chores shouldn&apos;t start with 10 tasks. They should start with 2-3, get comfortable, and build from
@@ -182,7 +182,7 @@ export default function AgeAppropriateChoresPage() {
               75%, it starts suggesting slightly harder tasks.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Chores by Age Group</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Chores by age group</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Every chore below comes directly from ChoreStar&apos;s built-in suggestion engine, which organizes 85+
               chores across 8 categories: Self-Care, Tidying, Kitchen, Laundry, Pets, Outdoor, Household, and Learning.
@@ -210,7 +210,7 @@ export default function AgeAppropriateChoresPage() {
               ))}
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Seasonal Chores</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Seasonal chores</h2>
             <p className="text-gray-700 dark:text-gray-300">
               ChoreStar&apos;s suggestion engine also accounts for the time of year. It won&apos;t suggest &ldquo;rake leaves&rdquo;
               in April or &ldquo;water plants&rdquo; in December. Here&apos;s how seasonal chores break down: spring (March–May)
@@ -223,7 +223,7 @@ export default function AgeAppropriateChoresPage() {
               year (September through May) and automatically deprioritized during summer months.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The 8 Chore Categories</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The 8 chore categories</h2>
             <p className="text-gray-700 dark:text-gray-300">
               A well-rounded chore list shouldn&apos;t be all cleaning. ChoreStar organizes chores into 8 categories,
               and the suggestion engine deliberately diversifies across them: Self-Care (🪥) for hygiene and
@@ -239,7 +239,7 @@ export default function AgeAppropriateChoresPage() {
               across categories gives kids more badges to work toward.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How ChoreStar Suggests Chores</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How ChoreStar suggests chores</h2>
             <p className="text-gray-700 dark:text-gray-300">
               ChoreStar&apos;s Smart Suggestions feature spares you the blank page.
               It generates 5 age-appropriate, seasonal chore ideas tailored to each child,
@@ -260,7 +260,7 @@ export default function AgeAppropriateChoresPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
               >
-                Get Started Free →
+                Start free
               </Link>
             </div>
           </div>

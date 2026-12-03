@@ -70,7 +70,7 @@ export default function KidsChoreAppNoEmailPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">5 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Kids Chore App With No Email Required
+              Kids chore app with no email required
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Most chore apps make everyone create an account. That doesn&apos;t work when your users are 6 years old.
@@ -78,7 +78,7 @@ export default function KidsChoreAppNoEmailPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Problem With Kids and Accounts</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The problem with kids and accounts</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Your 7-year-old doesn&apos;t have an email address. And you probably don&apos;t want to create one just so they
               can check off &ldquo;brush teeth&rdquo; on a chore chart. Most family apps either require every user to have a
@@ -90,7 +90,7 @@ export default function KidsChoreAppNoEmailPage() {
               access without needing an email, password, or any personal information at all.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How Kid Login Works</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How kid login works</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The setup takes about 60 seconds. Here&apos;s the flow:
             </p>
@@ -115,7 +115,7 @@ export default function KidsChoreAppNoEmailPage() {
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What Kids See</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What kids see</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The kid dashboard is intentionally simple. When your child logs in, they see a greeting (&ldquo;Hi, Emma! 👋
               Ready for your routines?&rdquo;), their avatar, and a grid of their active routines. Each routine card has
@@ -127,7 +127,7 @@ export default function KidsChoreAppNoEmailPage() {
               is by design. The fewer distractions, the more likely they are to just tap &ldquo;Start&rdquo; and get going.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Security Without Complexity</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Security without complexity</h2>
             <p className="text-gray-700 dark:text-gray-300">
               We take PIN security seriously despite the simplicity of the interface. The PIN is hashed using SHA-256
               with a unique random salt per child, the same approach used for passwords, just with a shorter input.
@@ -141,7 +141,7 @@ export default function KidsChoreAppNoEmailPage() {
               child&apos;s edit modal.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Privacy by Design</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Privacy by design</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Children don&apos;t create accounts, provide an email address, or submit personal information to ChoreStar
               directly. Any information about children (names, ages, avatars) is entered and controlled solely by the
@@ -153,7 +153,7 @@ export default function KidsChoreAppNoEmailPage() {
               personal data to check off &ldquo;make bed.&rdquo;
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Practical Setup</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The practical setup</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The most popular setup we see is parents bookmarking the family link on a shared family tablet.
               Kids walk up, tap the bookmark, punch in their PIN, and they&apos;re running their morning routine in seconds.
@@ -172,7 +172,7 @@ export default function KidsChoreAppNoEmailPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
               >
-                Get Started Free →
+                Start free
               </Link>
             </div>
           </div>

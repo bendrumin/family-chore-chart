@@ -63,7 +63,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/how-to" className="text-sm hover:text-white transition-colors">
-                  How-To Guides
+                  How-to guides
                 </Link>
               </li>
               <li>

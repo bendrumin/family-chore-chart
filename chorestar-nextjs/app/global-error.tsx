@@ -40,7 +40,6 @@ export default function GlobalError({
             padding: '2rem',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>💥</div>
 
             <h1 style={{
               fontSize: '1.5rem',
@@ -48,7 +47,7 @@ export default function GlobalError({
               color: isDark ? '#f9fafb' : '#111827',
               marginBottom: '0.5rem'
             }}>
-              Critical Error
+              Critical error
             </h1>
 
             <p style={{

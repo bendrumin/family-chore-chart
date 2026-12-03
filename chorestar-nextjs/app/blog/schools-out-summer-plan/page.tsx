@@ -123,7 +123,7 @@ export default function SchoolsOutSummerPlanPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">6 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              School&apos;s Out: Now What? A Simple Summer Plan for the First Two Weeks
+              School&apos;s out: Now what? A simple summer plan for the first two weeks
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               The last day of school hits and suddenly nobody knows what day it is. You do not need a Pinterest-perfect
@@ -132,7 +132,7 @@ export default function SchoolsOutSummerPlanPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Week One: Survive the Transition</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Week one: Survive the transition</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The first week of summer is not for new chore charts and ambitious projects. Kids are tired from the
               school year. Parents are tired too. Your job is to prevent the schedule from dissolving into endless
@@ -164,7 +164,7 @@ export default function SchoolsOutSummerPlanPage() {
               grabbing a device.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">A Light Daily Rhythm (Not a Camp Schedule)</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">A light daily rhythm (not a camp schedule)</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Think anchors, not appointments. Kids feel safer when they know the shape of the day even if the details
               change.
@@ -189,7 +189,7 @@ export default function SchoolsOutSummerPlanPage() {
               ))}
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Boredom Is Normal (And Useful)</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Boredom is normal (and useful)</h2>
             <p className="text-gray-700 dark:text-gray-300">
               &ldquo;I&apos;m bored&rdquo; on day two does not mean you failed. Boredom is where kids learn to entertain
               themselves, if adults do not rush in with a screen every time. A few tricks:
@@ -200,7 +200,7 @@ export default function SchoolsOutSummerPlanPage() {
               ))}
             </ul>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Week Two: Add Structure (Gently)</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Week two: Add structure (gently)</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Once everyone has adjusted, layer in responsibility. Not a 40-item chore list. Start with{' '}
               <strong>2–4 short daily tasks</strong> and one bigger weekly job (yard cleanup, car wash, room reset).
@@ -222,7 +222,7 @@ export default function SchoolsOutSummerPlanPage() {
               for building step-by-step habits that stick.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What Not to Do in Week One</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What not to do in week one</h2>
             <ul className="space-y-2 text-gray-700 dark:text-gray-300 list-disc list-inside">
               <li>Launch a complicated reward system and three new apps</li>
               <li>Compare your summer to other families on social media</li>
@@ -230,7 +230,7 @@ export default function SchoolsOutSummerPlanPage() {
               <li>Abandon all rules because &ldquo;it&apos;s summer.&rdquo; Kids need some predictability</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">When ChoreStar Fits In</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">When ChoreStar fits in</h2>
             <p className="text-gray-700 dark:text-gray-300">
               You do not need an app on day one. When you are ready for week two, ChoreStar gives you a chore tracker,
               step-by-step routines kids can run themselves, and kid login with a PIN, no email account for the kids.
@@ -254,13 +254,13 @@ export default function SchoolsOutSummerPlanPage() {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
                 >
-                  Get Started Free →
+                  Start free
                 </Link>
                 <Link
                   href="/blog/summer-chores-for-kids"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-indigo-600 dark:text-indigo-400 themed-text border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors themed-border themed-surface-hover"
                 >
-                  Summer chore list →
+                  Summer chore list
                 </Link>
               </div>
             </div>

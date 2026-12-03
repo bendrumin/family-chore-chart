@@ -25,10 +25,10 @@ export const metadata: Metadata = {
 }
 
 const FEATURES = [
-  ['🏠', 'The whole app, natively', 'Chores, routines with timers, the week board, stats and the reward store, built for Android rather than wrapped from the web.'],
-  ['🔐', 'Kid login with a PIN', 'Your kids sign in with a family code and a four digit PIN. No email address, no password to forget.'],
-  ['🔔', 'Alerts that arrive', 'A nudge when a chore needs approving, and a daily reminder you can set to any time.'],
-  ['🎨', 'Your colours', 'Every theme and accent from the web app, matched to Android light and dark mode.'],
+  ['The whole app, natively', 'Chores, routines with timers, the week board, stats and the reward store, built for Android rather than wrapped from the web.'],
+  ['Kid login with a PIN', 'Your kids sign in with a family code and a four digit PIN. No email address, no password to forget.'],
+  ['Alerts that arrive', 'A nudge when a chore needs approving, and a daily reminder you can set to any time.'],
+  ['Your colours', 'Every theme and accent from the web app, matched to Android light and dark mode.'],
 ]
 
 /**
@@ -57,7 +57,6 @@ export default function AndroidBetaPage() {
       <SiteNav />
       <main className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
         <div className="text-center mb-10">
-          <div className="text-5xl mb-4">🤖</div>
           <h1 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-3">
             Join the ChoreStar Android beta
           </h1>
@@ -76,9 +75,8 @@ export default function AndroidBetaPage() {
             What you get
           </h2>
           <div className="grid sm:grid-cols-2 gap-4">
-            {FEATURES.map(([icon, title, body]) => (
+            {FEATURES.map(([title, body]) => (
               <div key={title} className="bg-white/70 dark:bg-gray-800/70 rounded-xl border border-gray-100 dark:border-gray-700 p-5">
-                <div className="text-2xl mb-2">{icon}</div>
                 <h3 className="font-bold text-gray-900 dark:text-white mb-1">{title}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{body}</p>
               </div>

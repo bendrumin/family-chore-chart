@@ -132,7 +132,7 @@ export default function WinterBreakChoresPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">6 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Winter Break Chores for Kids: A Simple Daily Plan for the Holidays
+              Winter break chores for kids: A simple daily plan for the holidays
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Winter break is two weeks of everyone home, relatives in and out, and a kitchen that never quite gets
@@ -264,13 +264,13 @@ export default function WinterBreakChoresPage() {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                   style={{ color: 'var(--primary-foreground)' }}
                 >
-                  Get Started Free →
+                  Start free
                 </Link>
                 <Link
                   href="/printable-chore-chart"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-indigo-600 dark:text-indigo-400 themed-text border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors themed-border themed-surface-hover"
                 >
-                  Printable chart →
+                  Printable chart
                 </Link>
               </div>
             </div>

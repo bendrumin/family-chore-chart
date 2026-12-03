@@ -30,7 +30,7 @@ export default function TermsPage() {
       <SiteNav />
 
       <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl">
-        <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2">Terms of Use</h1>
+        <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2">Terms of use</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-10">Last updated: {LAST_UPDATED}</p>
 
         <div className="prose prose-gray dark:prose-invert max-w-none space-y-8">
@@ -219,8 +219,8 @@ export default function TermsPage() {
               Questions about these Terms?
             </p>
             <ul className="list-none mt-3 space-y-1 text-gray-700 dark:text-gray-300">
-              <li>📧 <a href="mailto:hi@chorestar.app" className="text-indigo-600 hover:underline">hi@chorestar.app</a></li>
-              <li>🌐 <a href="https://chorestar.app" className="text-indigo-600 hover:underline">chorestar.app</a></li>
+              <li><a href="mailto:hi@chorestar.app" className="text-indigo-600 hover:underline">hi@chorestar.app</a></li>
+              <li><a href="https://chorestar.app" className="text-indigo-600 hover:underline">chorestar.app</a></li>
             </ul>
           </Section>
 

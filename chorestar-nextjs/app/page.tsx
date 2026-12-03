@@ -526,7 +526,7 @@ export default async function HomePage() {
           <p className="text-center mt-6 text-sm text-gray-500 dark:text-gray-400">
             More questions?{' '}
             <Link href="/how-to" className="underline hover:text-indigo-600 transition-colors">
-              Check out our How-To guides
+              Check out our How-to guides
             </Link>
           </p>
         </div>

@@ -155,7 +155,7 @@ export default function SpringCleaningChoresPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">7 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Spring Cleaning Chores for Kids, by Age
+              Spring cleaning chores for kids, by age
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Spring is the easiest season to make chores feel useful. The yard needs help, the garage needs a reset,
@@ -164,7 +164,7 @@ export default function SpringCleaningChoresPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Why Spring Cleanup Works So Well for Kids</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Why spring cleanup works so well for kids</h2>
             <p className="text-gray-700 dark:text-gray-300">
               A lot of indoor chores are invisible by dinner. The counter gets messy again. The laundry basket fills back
               up. Outdoor spring chores are different: a pile of sticks disappears, a flower bed looks brighter, and a
@@ -176,7 +176,7 @@ export default function SpringCleaningChoresPage() {
               pretty good Earth Day lesson without turning it into homework.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Spring Chore Ideas by Age</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Spring chore ideas by age</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The best spring cleaning chore list is not one giant Saturday project. It is a handful of specific jobs
               kids can finish in 5-20 minutes. Here are good starting points by age:
@@ -203,7 +203,7 @@ export default function SpringCleaningChoresPage() {
               ))}
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The New ChoreStar Spring Cleanup Suggestions</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The new ChoreStar spring cleanup suggestions</h2>
             <p className="text-gray-700 dark:text-gray-300">
               We added more pre-built spring and Earth Day-friendly chores to ChoreStar&apos;s suggestion engine so families
               do not have to start from a blank page. New suggestions include dog poop cleanup, pick up litter, pull
@@ -216,7 +216,7 @@ export default function SpringCleaningChoresPage() {
               also get a seasonal boost, so they show up when they are most useful.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Earth Day Chores That Can Become Habits</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Earth Day chores that can become habits</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Earth Day is a great excuse to do one big cleanup, but the real win is turning a few of those jobs into
               recurring habits. Try these as one-time family activities first, then add the ones that fit your home as
@@ -228,7 +228,7 @@ export default function SpringCleaningChoresPage() {
               ))}
             </ul>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to Keep Yard Work From Becoming a Battle</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to keep yard work from becoming a battle</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Keep outdoor chores small and concrete. &ldquo;Clean the yard&rdquo; is too vague. &ldquo;Pick up sticks from the front
               lawn for 10 minutes&rdquo; is something a kid can understand and finish. If the job has any safety concerns,
@@ -240,7 +240,7 @@ export default function SpringCleaningChoresPage() {
               after it is done make it easier to repeat next week.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">A Simple Spring Cleanup Routine</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">A simple spring cleanup routine</h2>
             <p className="text-gray-700 dark:text-gray-300">
               If your family likes routines, create a Saturday Spring Reset with five steps: pick up outdoor toys, gather
               sticks, water plants, sweep the porch, and take out trash or recycling. Kids can run through the routine
@@ -258,7 +258,7 @@ export default function SpringCleaningChoresPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
               >
-                Get Started Free →
+                Start free
               </Link>
             </div>
           </div>

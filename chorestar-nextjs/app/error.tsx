@@ -23,20 +23,6 @@ export default function Error({
         animate={{ scale: 1, opacity: 1 }}
         className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 text-center"
       >
-        <motion.div
-          animate={{
-            rotate: [0, 10, -10, 10, 0],
-          }}
-          transition={{
-            duration: 0.5,
-            repeat: Infinity,
-            repeatDelay: 3,
-          }}
-          className="text-6xl mb-4"
-        >
-          😅
-        </motion.div>
-
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           Something went wrong
         </h1>

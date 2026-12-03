@@ -110,7 +110,7 @@ export default function SplitChoresFairlyPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">1. Rotate the Jobs Nobody Wants</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">1. Rotate the jobs nobody wants</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Some chores are just worse than others. Dishes, trash, scooping the litter box.
               Assigning them permanently to one kid feels like a punishment, and splitting
@@ -124,7 +124,7 @@ export default function SplitChoresFairlyPage() {
               whose week it is, which is exactly the part a parent should not have to do.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">2. Post Bonus Jobs for Whoever Is Fastest</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">2. Post bonus jobs for whoever is fastest</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Not every job needs an owner. Washing the car, sweeping the garage, or helping
               with groceries can be offered to everyone at once: first kid to finish earns
@@ -137,7 +137,7 @@ export default function SplitChoresFairlyPage() {
               youngest kid never wins and stops trying.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">3. Let Each Kid Save for Their Own Thing</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">3. Let each kid save for their own thing</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Fair does not mean identical. Two kids doing the same chores will want
               completely different things for it, and that is the point. When each kid has
@@ -151,7 +151,7 @@ export default function SplitChoresFairlyPage() {
               trash goes round to everyone who can carry the bag.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How ChoreStar Does It Now</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How ChoreStar does it now</h2>
             <p className="text-gray-700 dark:text-gray-300">
               This week&apos;s update builds all three into ChoreStar Premium:
             </p>
@@ -194,7 +194,7 @@ export default function SplitChoresFairlyPage() {
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick Answers</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick answers</h2>
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">How often should chores rotate?</h3>
             <p className="text-gray-700 dark:text-gray-300">
               Weekly for most families. Daily rotation is fair in theory and impossible to

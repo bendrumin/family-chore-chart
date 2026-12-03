@@ -111,9 +111,6 @@ export default function GreenlightAlternativePage() {
 
         <article>
           <header className="mb-10">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">
-              Greenlight alternative
-            </p>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
               A Greenlight alternative for chores, without the debit card
             </h1>
@@ -202,7 +199,7 @@ export default function GreenlightAlternativePage() {
                 Free for up to 3 kids and 20 chores. No bank account, no credit card to start.
               </p>
               <Link href="/signup" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-lg bg-white text-indigo-600 hover:bg-indigo-50 transition-colors shadow-lg">
-                Start Free Today →
+                Start free
               </Link>
             </section>
           </div>

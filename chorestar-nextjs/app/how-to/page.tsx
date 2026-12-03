@@ -21,7 +21,6 @@ interface TutorialStep {
 }
 
 interface Tutorial {
-  emoji: string
   title: string
   slug: string
   intro: string
@@ -32,8 +31,7 @@ interface Tutorial {
 
 const tutorials: Tutorial[] = [
   {
-    emoji: '🏖️',
-    title: 'Vacation Mode',
+    title: 'Vacation mode',
     slug: 'vacation-mode',
     accent: '#0ea5e9',
     intro:
@@ -47,8 +45,7 @@ const tutorials: Tutorial[] = [
     tip: 'It ends on its own after the last date, so nobody has to remember to turn it off.',
   },
   {
-    emoji: '👧',
-    title: 'Adding Your First Child',
+    title: 'Adding your first child',
     slug: 'add-child',
     accent: '#8b5cf6',
     intro:
@@ -63,8 +60,7 @@ const tutorials: Tutorial[] = [
     tip: 'Every child gets their own avatar, their own PIN, and their own little corner of the app.',
   },
   {
-    emoji: '☀️',
-    title: 'Creating a Morning Routine',
+    title: 'Creating a morning routine',
     slug: 'create-routine',
     accent: '#f59e0b',
     intro:
@@ -79,8 +75,7 @@ const tutorials: Tutorial[] = [
     tip: 'Bedtime works exactly the same way. Choose the Bedtime Routine template instead.',
   },
   {
-    emoji: '🔑',
-    title: 'Kid Login Setup',
+    title: 'Kid login setup',
     slug: 'kid-login',
     accent: '#3b82f6',
     intro:
@@ -95,8 +90,7 @@ const tutorials: Tutorial[] = [
     tip: "Kids see only their own routines. No confusing menus, no sibling mix-ups.",
   },
   {
-    emoji: '🎉',
-    title: "Running a Routine (Kid's Perspective)",
+    title: "Running a routine (the kid's view)",
     slug: 'run-routine',
     accent: '#ec4899',
     intro:
@@ -111,8 +105,7 @@ const tutorials: Tutorial[] = [
     tip: 'That little burst of positive reinforcement goes a long way toward building habits that actually stick.',
   },
   {
-    emoji: '🖼️',
-    title: 'Picture Routines for Pre-Readers & ADHD-Friendly Routines',
+    title: 'Picture routines for pre-readers and ADHD-friendly routines',
     slug: 'picture-routines',
     accent: '#d946ef',
     intro:
@@ -127,8 +120,7 @@ const tutorials: Tutorial[] = [
     tip: 'Keep steps to one action each ("Shoes on", not "Shoes and coat") and about six steps for little ones. Short wins build momentum.',
   },
   {
-    emoji: '⚙️',
-    title: 'Family Settings & the Share Link',
+    title: 'Family settings and the share link',
     slug: 'family-settings',
     accent: '#10b981',
     intro:
@@ -143,8 +135,7 @@ const tutorials: Tutorial[] = [
     tip: "Every child gets their own unique PIN. This is how ChoreStar tells kids apart at login.",
   },
   {
-    emoji: '💰',
-    title: 'Seeing & Paying Out Allowance',
+    title: 'Seeing and paying out allowance',
     slug: 'allowance-payout',
     accent: '#f97316',
     intro:
@@ -159,8 +150,7 @@ const tutorials: Tutorial[] = [
     tip: 'On iOS the same balance shows on each child\'s card in the Family tab, under their chip on Home, and on their detail page next to the Pay out button.',
   },
   {
-    emoji: '🎯',
-    title: "Kids' Goals & the Reward Store",
+    title: "Kids' goals and the reward store",
     slug: 'goals-store',
     accent: '#06b6d4',
     intro:
@@ -175,8 +165,7 @@ const tutorials: Tutorial[] = [
     tip: 'Starter store items are one tap to add, and every title and price stays editable. The free plan includes one goal per child and a small store.',
   },
   {
-    emoji: '✅',
-    title: 'Approve Chores First',
+    title: 'Approve chores first',
     slug: 'approval-mode',
     accent: '#14b8a6',
     intro:
@@ -191,8 +180,7 @@ const tutorials: Tutorial[] = [
     tip: 'Photo chores always go through review, even when the approval toggle is off, because a photo is meant to be looked at.',
   },
   {
-    emoji: '📅',
-    title: 'Chores on Their Own Days',
+    title: 'Chores on their own days',
     slug: 'chore-days',
     accent: '#6366f1',
     intro:
@@ -219,7 +207,7 @@ export default function HowToPage() {
         {/* Header */}
         <header className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3">
-            📖 How-To Guides
+            How-to guides
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             Step-by-step walkthroughs to get the most out of ChoreStar.
@@ -236,7 +224,7 @@ export default function HowToPage() {
                 href={`#${t.slug}`}
                 className="px-3 py-1.5 bg-indigo-50 dark:bg-gray-700 text-indigo-700 dark:text-indigo-300 rounded-full text-xs font-medium hover:bg-indigo-100 dark:hover:bg-gray-600 transition-colors themed-surface themed-surface-hover themed-text"
               >
-                {t.emoji} {t.title}
+                {t.title}
               </a>
             ))}
           </div>
@@ -249,7 +237,6 @@ export default function HowToPage() {
               <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700">
                 {/* Section Header — compact with accent color strip */}
                 <div className="flex items-center gap-3 px-5 py-3.5" style={{ borderBottom: `3px solid ${tutorial.accent}` }}>
-                  <span className="text-2xl">{tutorial.emoji}</span>
                   <div className="flex-1">
                     <h2 className="text-lg font-bold text-gray-900 dark:text-white">{tutorial.title}</h2>
                   </div>
@@ -292,7 +279,7 @@ export default function HowToPage() {
 
                   {/* Tip */}
                   <div className="mt-3 flex items-start gap-2 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-700/30">
-                    <span className="text-sm flex-shrink-0">💡</span>
+                    <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Tip</span>
                     <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
                       {tutorial.tip}
                     </p>
@@ -306,7 +293,7 @@ export default function HowToPage() {
         {/* CTA */}
         <div className="mt-12 rounded-2xl shadow-2xl p-10 text-center text-white" style={ACCENT_SURFACE_STYLE}>
           <h3 className="text-2xl font-bold mb-3">
-            Set Up Your Family in Minutes
+            Set up your family in minutes
           </h3>
           <p className="text-lg mb-6">
             Free to try, no credit card needed.
@@ -316,7 +303,7 @@ export default function HowToPage() {
               href="/signup"
               className="px-8 py-3 bg-white dark:bg-gray-800 rounded-xl font-bold text-base hover:scale-105 transition-all shadow-lg hover:shadow-xl text-indigo-600 dark:text-indigo-400 themed-text"
             >
-              Start Free Today →
+              Start free
             </Link>
             <Link
               href="/login"
@@ -325,9 +312,6 @@ export default function HowToPage() {
               Sign In
             </Link>
           </div>
-          <p className="mt-4 text-xs">
-            ✓ Free plan available  •  ✓ No credit card to start  •  ✓ {FAMILIES_LABEL}
-          </p>
         </div>
 
         <SiteFooter />

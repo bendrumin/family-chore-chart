@@ -41,7 +41,7 @@ export default async function SignupPage({
       tag="Free to start"
       title="Create your family"
       subtitle="Start tracking chores today. It's free!"
-      footer={<>🔒 Your data is secure and encrypted</>}
+      footer={<>Your data is encrypted and never sold.</>}
     >
       <SignupForm next={redirectTo} />
     </AuthShell>

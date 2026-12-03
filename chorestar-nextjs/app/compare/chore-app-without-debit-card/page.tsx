@@ -112,9 +112,6 @@ export default function ChoreAppNoDebitCardPage() {
 
         <article>
           <header className="mb-10">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">
-              No debit card required
-            </p>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
               A kids chore &amp; allowance app with no debit card
             </h1>
@@ -206,7 +203,7 @@ export default function ChoreAppNoDebitCardPage() {
                 Track chores and allowance in minutes, free for up to 3 kids and 20 chores.
               </p>
               <Link href="/signup" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-lg bg-white text-indigo-600 hover:bg-indigo-50 transition-colors shadow-lg">
-                Start Free Today →
+                Start free
               </Link>
             </section>
           </div>

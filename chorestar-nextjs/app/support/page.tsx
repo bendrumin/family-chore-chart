@@ -77,7 +77,7 @@ export default function SupportPage() {
       <SiteNav />
 
       <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl">
-        <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2">Support &amp; Help</h1>
+        <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2">Support &amp; help</h1>
         <p className="text-lg text-gray-600 dark:text-gray-300 mb-10">
           We&apos;re here to help you and your family get the most out of ChoreStar.
         </p>
@@ -109,12 +109,12 @@ export default function SupportPage() {
         <div className="grid sm:grid-cols-2 gap-4 mb-12">
           <Link href="/how-to" className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 hover:shadow-lg transition-all">
             <BookOpen className="w-6 h-6 text-indigo-600 dark:text-indigo-400 mb-3" />
-            <h3 className="font-bold text-gray-900 dark:text-white mb-1">How-To Guides</h3>
+            <h3 className="font-bold text-gray-900 dark:text-white mb-1">How-to guides</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">Step-by-step tutorials for setting up chores, routines, and kid login.</p>
           </Link>
           <Link href="/privacy" className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 hover:shadow-lg transition-all">
             <ShieldCheck className="w-6 h-6 text-indigo-600 dark:text-indigo-400 mb-3" />
-            <h3 className="font-bold text-gray-900 dark:text-white mb-1">Privacy Policy</h3>
+            <h3 className="font-bold text-gray-900 dark:text-white mb-1">Privacy policy</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">How we protect your family&apos;s data. We never sell it or run ads.</p>
           </Link>
         </div>

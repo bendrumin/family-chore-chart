@@ -42,7 +42,7 @@ export function IosAppBanner() {
           </span>{' '}
           Same family, on your phone.{' '}
           <Link href="/android-beta" className="font-semibold text-indigo-600 dark:text-indigo-400 underline whitespace-nowrap">
-            Ask for a spot →
+            Ask for a spot
           </Link>
         </p>
       ) : platform === 'ios' ? (
@@ -56,7 +56,7 @@ export function IosAppBanner() {
             rel="noopener noreferrer"
             className="font-semibold text-indigo-600 dark:text-indigo-400 underline whitespace-nowrap"
           >
-            Get it on the App Store →
+            Get it on the App Store
           </a>
         </p>
       ) : (

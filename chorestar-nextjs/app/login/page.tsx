@@ -29,7 +29,7 @@ export default async function LoginPage({
     <AuthShell
       title="Welcome back"
       subtitle="Sign in to your family dashboard"
-      footer={<>🔒 Your data is secure and encrypted</>}
+      footer={<>Your data is encrypted and never sold.</>}
     >
       <LoginForm next={redirectTo} />
     </AuthShell>

@@ -113,7 +113,7 @@ export default function SpendSaveGiveJarsPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">1. Split Every Dollar into Three Jars</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">1. Split every dollar into three jars</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Spend is for now. Save is for something bigger. Give is for someone else. Pick a
               split, say 70/20/10, and every bit of money that comes in gets divided the moment
@@ -125,7 +125,7 @@ export default function SpendSaveGiveJarsPage() {
               classmate&apos;s fundraiser, coins in the jar at the bakery.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">2. Pay on the Same Day Every Week</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">2. Pay on the same day every week</h2>
             <p className="text-gray-700 dark:text-gray-300">
               A weekly allowance teaches more than the amount does. A fixed payday means the kid
               can plan: three more days and I can get it. Half to one dollar per year of age is a
@@ -133,14 +133,14 @@ export default function SpendSaveGiveJarsPage() {
               week&apos;s chores, around 80%, so one missed Tuesday doesn&apos;t cost the whole week.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">3. Pay a Little Interest on Savings</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">3. Pay a little interest on savings</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Compound interest is abstract until your own ten dollars turns into ten dollars and
               twenty cents. Pay a small weekly percentage on the Save jar, 1 or 2 percent, and cap
               it so a big birthday check doesn&apos;t bankrupt you. Waiting now visibly pays.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">4. Handle Fines and Paybacks Out Loud</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">4. Handle fines and paybacks out loud</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Real money comes with real costs. If a kid breaks a window or wants a phone with a
               monthly bill, it is fair for some of that to come out of their money. Two rules keep
@@ -148,7 +148,7 @@ export default function SpendSaveGiveJarsPage() {
               have unless you both agreed to a payback plan.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What ChoreStar Does Now</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What ChoreStar does now</h2>
             <p className="text-gray-700 dark:text-gray-300">
               This week&apos;s update puts all of it into ChoreStar Premium:
             </p>
@@ -195,7 +195,7 @@ export default function SpendSaveGiveJarsPage() {
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick Answers</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick answers</h2>
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">What split should we start with?</h3>
             <p className="text-gray-700 dark:text-gray-300">
               70/20/10. Move toward 50/40/10 when they are saving for something big.

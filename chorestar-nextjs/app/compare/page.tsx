@@ -79,22 +79,18 @@ const breadcrumbJsonLd = {
 
 const differentiators = [
   {
-    icon: '📱',
     title: 'No hardware to buy',
     desc: 'Smart-display chore charts (like Skylight) start with a wall device. ChoreStar runs on the phones, tablets, and computers your family already has. Nothing to mount, nothing to ship.',
   },
   {
-    icon: '🚫💳',
     title: 'No bank account or debit card',
     desc: 'Kids debit-card apps require KYC, a linked bank, and a card for your child. ChoreStar tracks allowance virtually so you stay in control of real money, no card for a 7-year-old.',
   },
   {
-    icon: '🔑',
     title: 'No email for kids',
     desc: 'Children log in with a family code and a 4-digit PIN. No email, no personal account, no data collection on your kids, a genuinely COPPA-friendly design.',
   },
   {
-    icon: '🎯',
     title: 'Step-by-step routines',
     desc: 'Build morning, bedtime, and afterschool routines kids run one step at a time, with optional timers, a progress bar, and a confetti celebration at the finish.',
   },
@@ -113,9 +109,6 @@ export default function ComparePage() {
       <main id="main-content" className="container mx-auto px-4 py-12 max-w-5xl">
         {/* Hero */}
         <header className="text-center max-w-3xl mx-auto mb-12">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">
-            Compare
-          </p>
           <h1 className="text-3xl md:text-5xl font-black text-gray-900 dark:text-white mb-5">
             The chore app with no hardware, no bank account, and no email for kids
           </h1>
@@ -222,12 +215,11 @@ export default function ComparePage() {
             independently, without you buying hardware or handing a child a bank card.
           </p>
           <div className="grid md:grid-cols-2 gap-6">
-            {differentiators.map(({ icon, title, desc }) => (
+            {differentiators.map(({ title, desc }) => (
               <div
                 key={title}
                 className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm"
               >
-                <div className="text-3xl mb-3">{icon}</div>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{title}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{desc}</p>
               </div>
@@ -281,9 +273,6 @@ export default function ComparePage() {
                     {page.title}
                   </h3>
                   <p className="text-sm text-gray-600 dark:text-gray-300">{page.description}</p>
-                  <span className="inline-block mt-3 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-                    Read more →
-                  </span>
                 </Link>
               ))}
               <Link
@@ -297,9 +286,6 @@ export default function ComparePage() {
                   Twelve apps, every pricing page checked. Three are genuinely free, and two
                   that rank for &quot;free&quot; have no free plan at all.
                 </p>
-                <span className="inline-block mt-3 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-                  Read more →
-                </span>
               </Link>
             </div>
           </section>
@@ -339,7 +325,7 @@ export default function ComparePage() {
             href="/signup"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-lg bg-white text-indigo-600 hover:bg-indigo-50 transition-colors shadow-lg"
           >
-            Start Free Today →
+            Start free
           </Link>
         </section>
       </main>

@@ -105,7 +105,7 @@ export default function BestFreeChoreAppsPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">10 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Best Free Chore Apps for Kids in 2026
+              Best free chore apps for kids in 2026
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Search for a free chore app and most lists you find were written by one of
@@ -128,7 +128,7 @@ export default function BestFreeChoreAppsPage() {
               </p>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What Counts as Free Here</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What counts as free here</h2>
             <p className="text-gray-700 dark:text-gray-300">
               A free plan means your family can use the app next year without paying. A
               14-day trial does not qualify, no matter how the app describes itself. Three
@@ -137,7 +137,7 @@ export default function BestFreeChoreAppsPage() {
               stop wondering about them.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Completely Free Ones</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The completely free ones</h2>
 
             <h3 className="text-xl font-bold text-gray-900 dark:text-white">
               Tasklio <span className="font-normal text-gray-500 dark:text-gray-400 text-base">(web only)</span>
@@ -194,7 +194,7 @@ export default function BestFreeChoreAppsPage() {
               one reviewer found no way to uncheck a chore ticked by accident.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Free Plans With Limits</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Free plans with limits</h2>
 
             <h3 className="text-xl font-bold text-gray-900 dark:text-white">
               ChoreStar <span className="font-normal text-gray-500 dark:text-gray-400 text-base">(web, iPhone, iPad, Android in beta; ours)</span>
@@ -268,7 +268,7 @@ export default function BestFreeChoreAppsPage() {
               that in mind.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Two More Worth a Look</h3>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Two more worth a look</h3>
             <p className="text-gray-700 dark:text-gray-300">
               <ExternalLink href="https://kidchore.com">Kid Chore</ExternalLink> (iOS,
               Android) gives each kid a 6-character code that a parent can revoke any
@@ -281,7 +281,7 @@ export default function BestFreeChoreAppsPage() {
               Free covers one child; the family plan is $4.99 a month.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Ranked for &quot;Free&quot;, Without a Free Plan</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Ranked for &quot;Free&quot;, without a free plan</h2>
             <p className="text-gray-700 dark:text-gray-300">
               <ExternalLink href="https://kidkarma.app">KidKarma</ExternalLink> (iOS,
               Android) offers a 14-day trial and asks for a payment method up front. Plans
@@ -298,7 +298,7 @@ export default function BestFreeChoreAppsPage() {
               account. Same verdict. Worth a look, and the word free does not apply.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">If You Want Real Money Involved</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">If you want real money involved</h2>
             <p className="text-gray-700 dark:text-gray-300">
               <ExternalLink href="https://busykid.com">BusyKid</ExternalLink> and{' '}
               <ExternalLink href="https://greenlight.com">Greenlight</ExternalLink> move
@@ -311,7 +311,7 @@ export default function BestFreeChoreAppsPage() {
               You hand over allowance however you like.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Table</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The table</h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 sm:hidden">
               The table scrolls sideways on a phone.
             </p>
@@ -418,7 +418,7 @@ export default function BestFreeChoreAppsPage() {
               All prices and limits as stated by each app on September 15, 2026.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to Pick</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to pick</h2>
             <ul className="list-disc pl-6 text-gray-700 dark:text-gray-300 space-y-2">
               <li>
                 <strong>You want zero dollars, ever, with unlimited kids:</strong>{' '}

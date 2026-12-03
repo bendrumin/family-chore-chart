@@ -96,7 +96,7 @@ export default function WhyGamifyingChoresWorksPage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">9 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Why Gamifying Chores Actually Works
+              Why gamifying chores actually works
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Your kid will spend 30 minutes trying to beat a video game level but won&apos;t spend 2 minutes making their bed. The difference is design.
@@ -104,7 +104,7 @@ export default function WhyGamifyingChoresWorksPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What Games Get Right</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What games get right</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Games are engineered to keep you playing. They use clear goals, immediate feedback, visible progress,
               and rewards at just the right intervals. None of this is accidental. It&apos;s decades of design research
@@ -121,7 +121,7 @@ export default function WhyGamifyingChoresWorksPage() {
               like they&apos;re earning, progressing, and unlocking.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What the Research Says</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What the research says</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Psychologists have studied this for decades, and the short version is that the kind of reward
               matters more than whether there is one.
@@ -146,7 +146,7 @@ export default function WhyGamifyingChoresWorksPage() {
               </li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to Gamify Chores at Home</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to gamify chores at home</h2>
             <p className="text-gray-700 dark:text-gray-300">
               You don&apos;t need an app to start. These work on a fridge chart too:
             </p>
@@ -163,12 +163,12 @@ export default function WhyGamifyingChoresWorksPage() {
               <Link href="/blog/age-appropriate-chores-by-age" className="text-indigo-600 dark:text-indigo-400 themed-text hover:underline">age-appropriate chores</Link>.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How ChoreStar Gamifies Chores</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How ChoreStar gamifies chores</h2>
             <p className="text-gray-700 dark:text-gray-300">
               ChoreStar uses five gamification layers, each targeting a different motivational trigger:
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">1. Achievement Badges</h3>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">1. Achievement badges</h3>
             <p className="text-gray-700 dark:text-gray-300">
               ChoreStar has 10 achievements across four rarity tiers, Common, Rare, Epic, and Legendary. Kids start
               with &ldquo;First Steps&rdquo; (👶) for completing their first chore, then work up to &ldquo;Super Star&rdquo; (🌟) for
@@ -191,14 +191,14 @@ export default function WhyGamifyingChoresWorksPage() {
               to lose it.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">3. Celebration Moments</h3>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">3. Celebration moments</h3>
             <p className="text-gray-700 dark:text-gray-300">
               When a kid completes a routine, ChoreStar throws a party. Confetti bursts
               from both sides of the screen (50-200 particles depending on the achievement type), a celebration screen
               shows points earned and steps completed, and there are different confetti styles for different moments:
               gold particles for achievements, red-orange for streak milestones, and purple for perfect weeks.
             </p>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">4. Visible Progress</h3>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">4. Visible progress</h3>
             <p className="text-gray-700 dark:text-gray-300">
               The parent dashboard shows a 7-day completion grid for each child, a visual streak of what&apos;s been
               done this week. Kids see a progress bar during routines that fills as they complete each step. Weekly
@@ -206,7 +206,7 @@ export default function WhyGamifyingChoresWorksPage() {
               visible.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">5. Earnings That Feel Real</h3>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">5. Earnings that feel real</h3>
             <p className="text-gray-700 dark:text-gray-300">
               Points and badges are great, but actual money (or the promise of it) hits different. ChoreStar lets
               parents set up flat daily rewards or per-chore rewards so kids see their earnings grow as they complete
@@ -214,7 +214,7 @@ export default function WhyGamifyingChoresWorksPage() {
               pops up as a celebration when kids complete every chore every day for a full week.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">6. Team Challenges and a Pet That Grows</h3>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">6. Team challenges and a pet that grows</h3>
             <p className="text-gray-700 dark:text-gray-300">
               Two newer layers target the problems every chore system runs into. <strong>Family
               challenges</strong> give siblings one shared goal (&ldquo;50 chores this week for pizza night&rdquo;), so
@@ -228,7 +228,7 @@ export default function WhyGamifyingChoresWorksPage() {
               covers turning earnings into a lesson.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Does It Actually Work?</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Does it actually work?</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Here&apos;s what parents have said in their App Store reviews:
             </p>
@@ -241,7 +241,7 @@ export default function WhyGamifyingChoresWorksPage() {
               are racing to complete their routines.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Line Between Motivation and Manipulation</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The line between motivation and manipulation</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Gamification gets a bad rap when it&apos;s used to manipulate people into endless scrolling or impulsive
               purchases. ChoreStar is different because the underlying behavior (doing chores, building routines,
@@ -253,7 +253,7 @@ export default function WhyGamifyingChoresWorksPage() {
               let the intrinsic satisfaction of a clean room and earned allowance take over.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick Answers</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick answers</h2>
             {FAQS.map(({ q, a }) => (
               <div key={q}>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">{q}</h3>
@@ -272,7 +272,7 @@ export default function WhyGamifyingChoresWorksPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
               >
-                Get Started Free →
+                Start free
               </Link>
             </div>
           </div>

@@ -112,7 +112,7 @@ export default function KeepKidsMotivatedPage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">1. Give Progress Somewhere to Go</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">1. Give progress somewhere to go</h2>
             <p className="text-gray-700 dark:text-gray-300">
               A checkmark records a chore. It doesn&apos;t build toward anything. Kids keep going
               when today&apos;s work visibly adds to something bigger: a savings goal filling up, a
@@ -120,7 +120,7 @@ export default function KeepKidsMotivatedPage() {
               and months, so there is always a next milestone in sight.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">2. Never Take Progress Away</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">2. Never take progress away</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Streaks are great until they break. If one missed Tuesday wipes out a month of work,
               a kid learns that the system punishes them, and quits. Let streaks reset, but keep
@@ -128,7 +128,7 @@ export default function KeepKidsMotivatedPage() {
               chore is missed is the extreme version of this, and it turns a reward into guilt.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">3. Add Something New on a Schedule</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">3. Add something new on a schedule</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Novelty wears off, so add more of it on purpose. A new reward in the store each month,
               a seasonal goal, a fresh routine for the new school term. Small and predictable beats
@@ -136,21 +136,21 @@ export default function KeepKidsMotivatedPage() {
               gives a kid a reason to check in.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">4. Let Them Own Something</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">4. Let them own something</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Kids work harder for things they chose. Let them pick the goal they save for, the
               order of their morning routine, the name of the thing that grows. Ownership is what
               turns your system into theirs.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">5. Team Up Sometimes</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">5. Team up sometimes</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Siblings competing burns out fast and someone always loses. Siblings working toward
               one shared reward (fifty chores this week for pizza night) brings back the energy of
               week one without a scoreboard.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What ChoreStar Does Now: Star Pets</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What ChoreStar does now: Star Pets</h2>
             <p className="text-gray-700 dark:text-gray-300">
               We built all five of those into one thing. Each kid adopts a Star Pet on their own
               kid login, picks from six (a pup, a kitty, a bunny, a dino, a panda or an owl) and
@@ -197,7 +197,7 @@ export default function KeepKidsMotivatedPage() {
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick Answers</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Quick answers</h2>
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">How long does a chore chart usually last?</h3>
             <p className="text-gray-700 dark:text-gray-300">
               Four to eight weeks before the novelty is gone. What happens after that depends on

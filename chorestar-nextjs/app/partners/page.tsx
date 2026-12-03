@@ -144,9 +144,6 @@ export default function PartnersPage() {
 
           {/* Hero */}
           <header className="text-center mb-16">
-            <p className="text-sm font-semibold uppercase tracking-wider mb-4 text-indigo-600 dark:text-indigo-400">
-              Partner Program
-            </p>
             <h1 className="text-5xl md:text-6xl font-black mb-6">
               <span style={GRADIENT_TEXT}>Promote ChoreStar</span>
             </h1>
@@ -178,7 +175,7 @@ export default function PartnersPage() {
           {/* Best-fit partners */}
           <section className="max-w-4xl mx-auto mb-16">
             <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-              Who Should Promote ChoreStar?
+              Who should promote ChoreStar?
             </h2>
             <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
               ChoreStar is easiest to recommend to audiences already looking for calmer mornings, allowance tracking, and kid-friendly responsibility tools.
@@ -225,7 +222,7 @@ export default function PartnersPage() {
           {/* Talking Points */}
           <section className="max-w-4xl mx-auto mb-16">
             <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-              Key Talking Points
+              Key talking points
             </h2>
             <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
               Use these when writing about or promoting ChoreStar
@@ -243,7 +240,7 @@ export default function PartnersPage() {
           {/* Brand Assets */}
           <section className="max-w-4xl mx-auto mb-16">
             <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-              Brand Assets
+              Brand assets
             </h2>
             <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
               Logo, colors, and name usage
@@ -282,7 +279,7 @@ export default function PartnersPage() {
 
               {/* Colors */}
               <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-indigo-100 dark:border-indigo-900">
-                <h3 className="font-bold text-gray-900 dark:text-white mb-4">Brand Colors</h3>
+                <h3 className="font-bold text-gray-900 dark:text-white mb-4">Brand colors</h3>
                 <div className="space-y-3">
                   {BRAND_COLORS.map(({ name, hex, usage }) => (
                     <div key={hex} className="flex items-center gap-3">
@@ -308,7 +305,7 @@ export default function PartnersPage() {
 
             {/* Name usage */}
             <div className="mt-8 bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-indigo-100 dark:border-indigo-900">
-              <h3 className="font-bold text-gray-900 dark:text-white mb-4">Name &amp; Copy Guidelines</h3>
+              <h3 className="font-bold text-gray-900 dark:text-white mb-4">Name &amp; copy guidelines</h3>
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <h4 className="text-sm font-semibold text-green-700 dark:text-green-400 mb-2">Do</h4>
@@ -335,7 +332,7 @@ export default function PartnersPage() {
           {/* Approved Copy */}
           <section className="max-w-4xl mx-auto mb-16">
             <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-              Ready-to-Use Copy
+              Ready-to-use copy
             </h2>
             <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
               Feel free to adapt these for your audience
@@ -353,7 +350,7 @@ export default function PartnersPage() {
           {/* Reviews: real App Store reviews only (lib/constants/reviews.ts) */}
           <section className="max-w-4xl mx-auto mb-16">
             <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-              What Parents Say
+              What parents say
             </h2>
             <p className="text-center text-gray-600 dark:text-gray-300 mb-10">
               Real App Store reviews. Quote them word for word, credited to the App Store
@@ -368,7 +365,7 @@ export default function PartnersPage() {
               style={ACCENT_SURFACE_STYLE}
             >
               <h2 className="text-3xl font-bold text-center mb-3">
-                Interested in Partnering?
+                Interested in partnering?
               </h2>
               <p className="text-center text-lg mb-8">
                 Tell us a bit about yourself and how you&apos;d like to promote ChoreStar. We respond within 24 hours.

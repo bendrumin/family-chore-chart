@@ -71,7 +71,7 @@ export default function MorningRoutinePage() {
               <span className="text-xs text-gray-500 dark:text-gray-400">6 min read</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">
-              Morning Routine for Kids That Sticks
+              Morning routine for kids that sticks
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               If mornings in your house feel like herding cats, you&apos;re not alone. Here&apos;s how to build a routine your kids will actually follow, on their own.
@@ -79,7 +79,7 @@ export default function MorningRoutinePage() {
           </header>
 
           <div className="prose prose-gray dark:prose-invert max-w-none space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Morning Problem Every Parent Knows</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The morning problem every parent knows</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Parents spend an average of 20+ minutes a day nagging kids about tasks. Mornings are the worst. There&apos;s a
               hard deadline (school), multiple steps to get through, and kids who&apos;d rather do literally anything else. The
@@ -90,7 +90,7 @@ export default function MorningRoutinePage() {
               the morning into clear, ordered steps so they always know what comes next.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What a Good Morning Routine Looks Like</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What a good morning routine looks like</h2>
             <p className="text-gray-700 dark:text-gray-300">
               We&apos;ve found that the most effective morning routines for kids have 6-8 steps, each with a realistic time
               estimate. Here&apos;s the morning routine template that families on ChoreStar use most:
@@ -130,7 +130,7 @@ export default function MorningRoutinePage() {
               breakfast, then the grab-and-go tasks. Each step is small enough that a 5-year-old can handle it alone.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Why One Step at a Time Works</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Why one step at a time works</h2>
             <p className="text-gray-700 dark:text-gray-300">
               Handing a kid a list of 8 things is overwhelming. But showing them one step at a time (with a big,
               friendly &ldquo;Done!&rdquo; button) turns it into something manageable. They see what they need to do right now,
@@ -143,7 +143,7 @@ export default function MorningRoutinePage() {
               dressed. When the last step is done, they get a confetti celebration and points earned.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Timers Keep Kids on Track</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Timers keep kids on track</h2>
             <p className="text-gray-700 dark:text-gray-300">
               The biggest morning time sink is usually breakfast (10 minutes can easily become 25) and getting dressed
               (which can become a negotiation about outfit choices). Per-step timers create gentle guardrails
@@ -155,7 +155,7 @@ export default function MorningRoutinePage() {
               you can adjust them after the first week once you see what&apos;s realistic for your family.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The Power of the Celebration</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">The power of the celebration</h2>
             <p className="text-gray-700 dark:text-gray-300">
               When a kid completes all the steps, they get confetti, a celebration
               screen, and points earned. ChoreStar fires confetti particles from both sides of the screen in the routine&apos;s
@@ -168,7 +168,7 @@ export default function MorningRoutinePage() {
               goes a long way toward building habits that actually stick.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Beyond Morning: Bedtime and After School</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Beyond morning: Bedtime and after school</h2>
             <p className="text-gray-700 dark:text-gray-300">
               ChoreStar supports four routine types: Morning, Bedtime, After School, and Custom. The bedtime template
               includes 7 steps (put away toys, take a bath, brush teeth, put on pajamas, read a bedtime story, hugs &
@@ -180,7 +180,7 @@ export default function MorningRoutinePage() {
               schedule. Drag and drop makes it easy to rearrange.
             </p>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to Set It Up in ChoreStar</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">How to set it up in ChoreStar</h2>
             <p className="text-gray-700 dark:text-gray-300">
               From your dashboard, tap the Routines tab, then &ldquo;Add Routine.&rdquo; Select the Morning Routine template.
               Review the pre-loaded steps, adjust anything that doesn&apos;t match your family&apos;s morning, and tap Create
@@ -203,7 +203,7 @@ export default function MorningRoutinePage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold accent-fill accent-fill-hover transition-colors"
                 style={{ color: 'var(--primary-foreground)' }}
               >
-                Get Started Free →
+                Start free
               </Link>
             </div>
           </div>
