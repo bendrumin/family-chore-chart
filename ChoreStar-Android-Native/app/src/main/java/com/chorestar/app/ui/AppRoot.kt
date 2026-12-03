@@ -92,7 +92,12 @@ fun AppRoot(repository: ChoreStarRepository) {
     when (status) {
         is SessionStatus.Authenticated ->
             if (recovery) ResetPasswordScreen(repository, onDone = { app.passwordRecovery.value = false })
-            else MainTabs(repository)
+            else {
+                MainTabs(repository)
+                // After a first Continue with Google whose family name is a guess (iOS NameFamilySheet).
+                val needsName by repository.needsFamilyName.collectAsStateWithLifecycle()
+                if (needsName) com.chorestar.app.ui.auth.NameFamilyDialog(repository)
+            }
         is SessionStatus.Initializing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         else -> AuthScreen(repository, onKidLogin = { kidLogin = true }, notice = authNotice)
     }

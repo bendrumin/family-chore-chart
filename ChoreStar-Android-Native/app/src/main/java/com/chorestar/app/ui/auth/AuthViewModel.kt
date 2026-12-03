@@ -3,7 +3,9 @@ package com.chorestar.app.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chorestar.app.R
+import android.content.Context
 import com.chorestar.app.data.ChoreStarRepository
+import com.chorestar.app.data.GoogleSignIn
 import com.chorestar.app.ui.UiText
 import com.chorestar.app.ui.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +37,30 @@ class AuthViewModel(private val repository: ChoreStarRepository) : ViewModel() {
             },
             onFailure = { fail(it.message?.let(UiText::Raw) ?: uiText(R.string.auth_could_not_create)) },
         )
+    }
+
+    /**
+     * Continue with Google. [activityContext] hosts Google's account sheet.
+     * [familyName] is passed only from the Create account tab, so a new family
+     * keeps the name the parent typed instead of their Google name.
+     */
+    fun signInWithGoogle(activityContext: Context, familyName: String?) = run {
+        when (val outcome = GoogleSignIn.requestToken(activityContext)) {
+            is GoogleSignIn.Outcome.Success ->
+                runCatching { repository.signInWithGoogle(outcome.token, familyName) }
+                    .onFailure { fail(googleFailure(it)) }
+            GoogleSignIn.Outcome.Cancelled -> Unit
+            GoogleSignIn.Outcome.NoAccount -> fail(uiText(R.string.auth_google_no_account))
+            is GoogleSignIn.Outcome.Failed -> fail(uiText(R.string.auth_google_failed))
+        }
+    }
+
+    private fun googleFailure(t: Throwable): UiText {
+        val m = t.message.orEmpty()
+        return when {
+            m.contains("Unable to resolve host", true) || m.contains("timeout", true) -> uiText(R.string.error_no_connection)
+            else -> uiText(R.string.auth_google_failed)
+        }
     }
 
     fun forgotPassword(email: String) = run {

@@ -28,7 +28,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import com.chorestar.app.data.GoogleSignIn
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -49,6 +59,7 @@ fun AuthScreen(repository: ChoreStarRepository, onKidLogin: () -> Unit = {}, not
     var password by remember { mutableStateOf("") }
     var familyName by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf(AuthMode.SignIn) }
+    val context = LocalContext.current
 
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -74,6 +85,30 @@ fun AuthScreen(repository: ChoreStarRepository, onKidLogin: () -> Unit = {}, not
             }
         }
         Spacer(Modifier.height(16.dp))
+
+        if (GoogleSignIn.isConfigured) {
+            // One tap, no password: the family is made on the first sign-in, named from
+            // the box below when the Create account tab has it filled in.
+            OutlinedButton(
+                onClick = { vm.signInWithGoogle(context, familyName.takeIf { mode == AuthMode.SignUp }) },
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("auth-google"),
+            ) {
+                Image(painterResource(R.drawable.ic_google_g), contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.auth_continue_google))
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                HorizontalDivider(Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.auth_or_email),
+                    Modifier.padding(horizontal = 12.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                HorizontalDivider(Modifier.weight(1f))
+            }
+        }
 
         if (mode == AuthMode.SignUp) {
             OutlinedTextField(

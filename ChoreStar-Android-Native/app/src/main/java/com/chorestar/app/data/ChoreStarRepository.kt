@@ -49,7 +49,9 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import io.github.jan.supabase.auth.user.UserSession
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.jsonObject
@@ -84,6 +86,50 @@ class ChoreStarRepository(
             this.email = email.trim()
             this.password = password
         }
+    }
+
+    /** A first Google sign-in named the family from the Google profile; AppRoot asks for a real name. */
+    private val _needsFamilyName = MutableStateFlow(false)
+    val needsFamilyName: StateFlow<Boolean> = _needsFamilyName
+    fun dismissFamilyNamePrompt() { _needsFamilyName.value = false }
+
+    /**
+     * Continue with Google. The ID token is traded for a session at Supabase
+     * directly, then POST /api/auth/ensure-profile makes the family (kid login
+     * code, signup_source android_app/google) on a first sign-in and leaves a
+     * returning one alone. Only then is the session imported, so the app never
+     * opens on a signed-in parent with no profiles row. [familyName] is what
+     * the Create account tab had typed, if anything.
+     */
+    suspend fun signInWithGoogle(token: GoogleSignIn.Token, familyName: String?) {
+        val tokenResponse = web.post("${BuildConfig.SUPABASE_URL}/auth/v1/token?grant_type=id_token") {
+            contentType(ContentType.Application.Json)
+            header("apikey", BuildConfig.SUPABASE_ANON_KEY)
+            setBody(IdTokenBody(provider = "google", idToken = token.idToken, nonce = token.rawNonce))
+        }
+        val tokenText = tokenResponse.bodyAsText()
+        if (tokenResponse.status.value !in 200..299) throw GoogleSignInError(authErrorMessage(tokenText))
+        val session = SupabaseModule.json.decodeFromString(UserSession.serializer(), tokenText)
+
+        val profileResponse = web.post("${BuildConfig.WEB_API_BASE}/api/auth/ensure-profile") {
+            contentType(ContentType.Application.Json)
+            header("Authorization", "Bearer ${session.accessToken}")
+            setBody(EnsureProfileBody(familyName?.trim()?.ifBlank { null }))
+        }
+        val profileText = profileResponse.bodyAsText()
+        if (profileResponse.status.value !in 200..299) throw GoogleSignInError(errorMessage(profileText))
+        val profile = SupabaseModule.json.decodeFromString(EnsureProfileResponse.serializer(), profileText)
+
+        supabase.auth.importSession(session)
+        _needsFamilyName.value = profile.needsFamilyName
+    }
+
+    suspend fun saveFamilyName(name: String) {
+        val trimmed = name.trim().take(100)
+        val uid = currentUserId ?: return
+        if (trimmed.isEmpty()) return
+        supabase.from("profiles").update({ set("family_name", trimmed) }) { filter { eq("id", uid) } }
+        _needsFamilyName.value = false
     }
 
     /**
@@ -750,6 +796,18 @@ class ChoreStarRepository(
 
     private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
 
+    /** GoTrue errors come back as {msg} or {error_description}. */
+    private fun authErrorMessage(body: String): String? = runCatching {
+        val o = SupabaseModule.json.parseToJsonElement(body).jsonObject
+        (o["msg"] ?: o["error_description"] ?: o["error"])?.jsonPrimitive?.content
+    }.getOrNull()
+
+    @Serializable
+    private data class IdTokenBody(val provider: String, @SerialName("id_token") val idToken: String, val nonce: String)
+
+    @Serializable
+    private data class EnsureProfileBody(val familyName: String? = null)
+
     @Serializable
     private data class SignupBody(val email: String, val password: String, val familyName: String)
 
@@ -852,3 +910,6 @@ class ChoreStarRepository(
     @Serializable
     private data class SuggestItem(val name: String, val category: String = "", val icon: String = "📝", val rewardCents: Int = 0, val reason: String = "")
 }
+
+/** Google sign-in reached Supabase or our server and was refused; message is theirs when they gave one. */
+class GoogleSignInError(message: String?) : Exception(message)

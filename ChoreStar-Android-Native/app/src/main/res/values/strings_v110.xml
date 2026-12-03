@@ -4,4 +4,11 @@
     <string name="kidqr_title_any">Kids\' own login</string>
     <string name="yearly_body_play">%1$s a year instead of %2$s a month. Same Premium, billed once a year by Google Play.</string>
     <string name="kid_profile_paused">This profile is paused. Ask a grown-up to turn Premium back on.</string>
+    <string name="auth_continue_google">Continue with Google</string>
+    <string name="auth_or_email">or use email</string>
+    <string name="auth_google_failed">Google sign-in didn\'t finish. Please try again.</string>
+    <string name="auth_google_no_account">Add a Google account to this phone in Settings, or use email below.</string>
+    <string name="name_family_title">Name your family</string>
+    <string name="name_family_body">This shows at the top of your dashboard.</string>
+    <string name="name_family_failed">Couldn\'t save. Check your connection, or skip for now.</string>
 </resources>

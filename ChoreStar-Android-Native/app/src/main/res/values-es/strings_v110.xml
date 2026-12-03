@@ -4,4 +4,11 @@
     <string name="kidqr_title_any">Acceso propio para niños</string>
     <string name="yearly_body_play">%1$s al año en lugar de %2$s al mes. El mismo Premium, cobrado una vez al año por Google Play.</string>
     <string name="kid_profile_paused">Este perfil está en pausa. Pídele a un adulto que vuelva a activar Premium.</string>
+    <string name="auth_continue_google">Continuar con Google</string>
+    <string name="auth_or_email">o usa tu correo</string>
+    <string name="auth_google_failed">No se completó el inicio de sesión con Google. Inténtalo de nuevo.</string>
+    <string name="auth_google_no_account">Agrega una cuenta de Google a este teléfono en Ajustes, o usa tu correo abajo.</string>
+    <string name="name_family_title">Ponle nombre a tu familia</string>
+    <string name="name_family_body">Aparece en la parte superior de tu panel.</string>
+    <string name="name_family_failed">No se pudo guardar. Revisa tu conexión u omítelo por ahora.</string>
 </resources>

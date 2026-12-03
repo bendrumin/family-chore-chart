@@ -24,6 +24,9 @@ val supabaseProps = Properties().apply {
     val local = rootProject.file("supabase.properties")
     if (local.exists()) local.inputStream().use { load(it) }
 }
+// Filled in once the Google Cloud Web client exists; see docs/SIGN-IN-WITH-GOOGLE.md.
+val GOOGLE_WEB_CLIENT_ID = ""
+
 fun supabaseValue(key: String): String {
     supabaseProps.getProperty(key)?.let { return it }
     val plist = rootProject.file("../ChoreStar-iOS/ChoreStar/Info.plist")
@@ -79,6 +82,10 @@ android {
         buildConfigField("String", "SUPABASE_URL", "\"${supabaseValue("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${supabaseValue("SUPABASE_ANON_KEY")}\"")
         buildConfigField("String", "WEB_API_BASE", "\"${supabaseValue("WEB_API_BASE")}\"")
+        // The Google Cloud *Web* OAuth client ID (public, not a secret): Credential
+        // Manager asks for a token addressed to it, and Supabase's Google provider
+        // lists it. Blank hides "Continue with Google" (docs/SIGN-IN-WITH-GOOGLE.md).
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${supabaseProps.getProperty("GOOGLE_WEB_CLIENT_ID") ?: GOOGLE_WEB_CLIENT_ID}\"")
     }
 
     buildTypes {
@@ -136,6 +143,10 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-ktor3:3.3.0")
 
     implementation("com.android.billingclient:billing-ktx:9.1.0")
+    // Continue with Google: Credential Manager's bottom sheet hands back a Google ID token.
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     // The kid login QR code (Settings > Family Sharing), drawn on the device.
     implementation("com.google.zxing:core:3.5.3")
