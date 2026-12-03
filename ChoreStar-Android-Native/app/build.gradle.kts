@@ -24,8 +24,8 @@ val supabaseProps = Properties().apply {
     val local = rootProject.file("supabase.properties")
     if (local.exists()) local.inputStream().use { load(it) }
 }
-// Filled in once the Google Cloud Web client exists; see docs/SIGN-IN-WITH-GOOGLE.md.
-val GOOGLE_WEB_CLIENT_ID = ""
+// The chorestar-app Cloud project's Web OAuth client (public); see docs/SIGN-IN-WITH-GOOGLE.md.
+val GOOGLE_WEB_CLIENT_ID = "788183806625-1ib04u6av7ei3askqo1af10kmhbtq8kd.apps.googleusercontent.com"
 
 fun supabaseValue(key: String): String {
     supabaseProps.getProperty(key)?.let { return it }
