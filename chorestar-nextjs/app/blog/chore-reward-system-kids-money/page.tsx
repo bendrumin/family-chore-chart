@@ -4,6 +4,7 @@ import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Teaching Kids Money With Chore Rewards',
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/chore-reward-system-kids-money',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Teaching Kids Money With Chore Rewards',
     description: 'How to set up allowance tracking that teaches financial responsibility.',

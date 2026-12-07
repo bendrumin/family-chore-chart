@@ -9,6 +9,7 @@ import {
   isPositive,
   isNegative,
 } from '@/lib/constants/comparison'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Compare: Chore Apps, Displays & Kids Cards',
@@ -32,6 +33,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/compare',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'ChoreStar vs the Alternatives',
     description: 'No hardware, no bank account, no email for kids. See how ChoreStar compares.',

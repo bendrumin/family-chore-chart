@@ -4,6 +4,7 @@ import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: "School's Out: A Simple Summer Plan",
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/schools-out-summer-plan',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: "School's Out: Now What?",
     description: 'A simple summer plan for the first two weeks. Sleep, screens, rhythm, and when to add chores.',

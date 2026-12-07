@@ -4,6 +4,7 @@ import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Summer Chores for Kids: Outdoor Jobs by Age',
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/summer-chores-for-kids',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Summer Chores for Kids',
     description: 'Outdoor jobs, pool prep, and daily summer chores that give kids structure without killing the fun.',

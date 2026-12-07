@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { SignupForm } from '@/components/auth/signup-form'
 import { AuthShell } from '@/components/auth/auth-shell'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Create Your Free Account',
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Create Your Free ChoreStar Account',
     description: 'Sign up for ChoreStar and start tracking chores, allowances, and rewards for your family today.',

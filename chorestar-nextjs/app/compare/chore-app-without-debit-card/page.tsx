@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { OtherComparisons } from '@/components/compare/other-comparisons'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Kids Chore & Allowance App, No Debit Card',
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/compare/chore-app-without-debit-card',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'A Kids Chore & Allowance App With No Debit Card',
     description: 'No bank account, no card for your kid. Free to start.',

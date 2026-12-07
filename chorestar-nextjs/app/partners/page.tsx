@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/site-footer'
 import { GRADIENT, GRADIENT_TEXT, ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
 import { AppStoreReviews } from '@/components/home/app-store-reviews'
 import { STATS, FAMILIES_LABEL } from '@/lib/constants/stats'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Affiliate & Partner Program for Creators',
@@ -28,6 +29,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/partners',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'ChoreStar Affiliate & Partner Program',
     description: 'Partner with ChoreStar to promote a free-to-start chore chart app parents can use instantly on any device.',

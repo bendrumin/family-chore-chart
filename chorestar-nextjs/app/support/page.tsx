@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Support & Help | ChoreStar',
     description: 'Get help with ChoreStar. Contact support, how-to guides, and answers to common questions.',

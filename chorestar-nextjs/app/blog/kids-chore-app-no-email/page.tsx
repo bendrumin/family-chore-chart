@@ -4,6 +4,7 @@ import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Kids Chore App With No Email Required',
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/kids-chore-app-no-email',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Kids Chore App With No Email Required',
     description: 'How ChoreStar lets kids log in with just a family code and a 4-digit PIN.',

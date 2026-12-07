@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'How-To Guides & Tutorials',
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/how-to',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'How-To Guides & Tutorials | ChoreStar',
     description: 'Step-by-step guides for setting up and using ChoreStar with your family.',

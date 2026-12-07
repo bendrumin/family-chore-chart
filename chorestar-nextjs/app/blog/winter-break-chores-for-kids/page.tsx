@@ -4,6 +4,7 @@ import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 const URL = 'https://chorestar.app/blog/winter-break-chores-for-kids'
 const PUBLISHED = '2026-11-26'
@@ -31,6 +32,8 @@ export const metadata: Metadata = {
     url: URL,
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Winter Break Chores for Kids',
     description: 'Chores by age, holiday jobs kids can own, and what to do on travel days.',

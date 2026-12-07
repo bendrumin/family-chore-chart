@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import { AppStoreBadge } from '@/components/home/app-store-badge'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 const TITLE = 'Spend, Save, Give: Teaching Kids Money with Jars and a Weekly Allowance'
 // Search-result title and description: short enough not to be cut off. TITLE
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: URL,
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  twitter: { site: X_HANDLE, creator: X_HANDLE, card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
   alternates: { canonical: URL },
 }
 

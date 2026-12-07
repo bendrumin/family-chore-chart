@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { PrintableChartBuilder } from '@/components/printable/printable-chart-builder'
+import { X_HANDLE } from '@/lib/constants/social'
 
 const URL = 'https://chorestar.app/printable-chore-chart'
 
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
     url: URL,
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Free Printable Chore Chart for Kids',
     description: 'Pick an age, edit the chores, download a PDF. No account needed.',

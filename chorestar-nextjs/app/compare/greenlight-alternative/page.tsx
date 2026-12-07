@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { OtherComparisons } from '@/components/compare/other-comparisons'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Best Greenlight Alternative for Chores',
@@ -24,6 +25,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/compare/greenlight-alternative',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'The Best Greenlight Alternative for Chores',
     description: 'No debit card, no bank link, no monthly fee. Free to start.',

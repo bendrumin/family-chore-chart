@@ -6,6 +6,7 @@ import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import { AppStoreBadge, AndroidBetaBadge } from '@/components/home/app-store-badge'
 import { appStoreLink } from '@/lib/utils/app-store-link'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Chore App for iPhone & iPad Kids Can Run',
@@ -31,6 +32,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/chorestar-iphone-ipad-app',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Chore App for iPhone & iPad Kids Can Run',
     description:

@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import { GRADIENT_TEXT } from '@/lib/constants/brand'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Morning Routine for Kids That Sticks',
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/morning-routine-for-kids',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Morning Routine for Kids That Sticks',
     description: 'A step-by-step guide to creating morning routines kids follow independently.',

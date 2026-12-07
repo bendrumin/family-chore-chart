@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import { AppStoreReviews } from '@/components/home/app-store-reviews'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Why Gamifying Chores Actually Works',
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/why-gamifying-chores-works',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Why Gamifying Chores Actually Works',
     description: 'Achievements, streaks, confetti, and progress bars tap into psychology that makes kids want to level up.',

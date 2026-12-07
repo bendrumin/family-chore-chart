@@ -1,6 +1,7 @@
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Terms of Use | ChoreStar',
     description: 'The terms that govern your use of ChoreStar, including subscription and auto-renewal terms.',

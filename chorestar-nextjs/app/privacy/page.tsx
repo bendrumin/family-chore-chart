@@ -1,6 +1,7 @@
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Privacy Policy | ChoreStar',
     description: 'Learn how ChoreStar collects, uses, and protects your family\'s data.',

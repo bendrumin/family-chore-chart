@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: {
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
     siteName: 'ChoreStar',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'ChoreStar Blog',
     description: 'Practical tips for parents on chore charts, routines, and raising responsible kids.',

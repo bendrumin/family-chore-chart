@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { OtherComparisons } from '@/components/compare/other-comparisons'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Best Skylight Chore Chart Alternative',
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/compare/skylight-alternative',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'The Best Skylight Chore Chart Alternative',
     description: 'A chore chart without buying a $160+ device, free to start.',

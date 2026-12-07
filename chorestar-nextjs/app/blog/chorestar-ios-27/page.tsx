@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/layout/site-footer'
 import { BlogPostExtras } from '@/components/blog/blog-post-extras'
 import { AppStoreBadge } from '@/components/home/app-store-badge'
 import type { Metadata } from 'next'
+import { X_HANDLE } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Ready for iOS 27 and the New iPhones',
@@ -28,6 +29,8 @@ export const metadata: Metadata = {
     url: 'https://chorestar.app/blog/chorestar-ios-27',
   },
   twitter: {
+    site: X_HANDLE,
+    creator: X_HANDLE,
     card: 'summary_large_image',
     title: 'Ready for iOS 27 and the New iPhones',
     description:
