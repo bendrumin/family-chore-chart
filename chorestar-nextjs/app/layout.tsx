@@ -13,6 +13,7 @@ import { ReducedMotionProvider } from '@/components/providers/reduced-motion-pro
 import { DarkModeProvider } from '@/components/providers/dark-mode-provider'
 import { THEME_INIT_SCRIPT } from '@/lib/utils/theme-mode'
 import { FAMILIES_LABEL } from '@/lib/constants/stats'
+import { X_HANDLE } from '@/lib/constants/social'
 
 // docs/DESIGN.md: Fraunces for headings, Lexend for body, labels and buttons.
 //
@@ -111,8 +112,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@chorestar',
-    creator: '@chorestar',
+    site: X_HANDLE,
+    creator: X_HANDLE,
     title: 'ChoreStar: Chore Chart App & Allowance Tracker',
     description: `Free chore chart app that gamifies household tasks. Kids earn rewards, unlock achievements, and build responsibility. Join ${FAMILIES_LABEL}.`,
     images: ['/og-image.png'],

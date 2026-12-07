@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { GRADIENT_TEXT } from '@/lib/constants/brand'
 import { ChoreStarLogo } from '@/components/brand/logo'
+import { X_HANDLE, X_URL } from '@/lib/constants/social'
 
 const FOOTER_GUIDES: [string, string][] = [
   ['/printable-chore-chart', 'Free Printable Chore Chart'],
@@ -157,6 +158,9 @@ export function SiteFooter() {
           <div className="flex items-center gap-4">
             <a href="mailto:hi@chorestar.app" className="text-xs text-gray-400 hover:text-gray-300 transition-colors">
               hi@chorestar.app
+            </a>
+            <a href={X_URL} target="_blank" rel="noopener noreferrer me" className="text-xs text-gray-400 hover:text-gray-300 transition-colors">
+              {X_HANDLE} on X
             </a>
           </div>
         </div>

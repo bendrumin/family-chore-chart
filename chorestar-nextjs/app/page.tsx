@@ -13,6 +13,7 @@ import { BLOG_POSTS } from '@/lib/constants/blog-posts'
 import { AppStoreReviews } from '@/components/home/app-store-reviews'
 import { appStoreLink } from '@/lib/utils/app-store-link'
 import { FAMILIES_LABEL } from '@/lib/constants/stats'
+import { X_URL } from '@/lib/constants/social'
 
 /** Homepage guides: the two newest posts plus evergreen ones still waiting on Google. */
 const HOME_GUIDE_SLUGS = [
@@ -82,7 +83,7 @@ const organizationLd = {
   name: 'ChoreStar',
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
-  sameAs: ['https://twitter.com/chorestar', APP_STORE_URL],
+  sameAs: [X_URL, APP_STORE_URL],
   contactPoint: {
     '@type': 'ContactPoint',
     email: 'hi@chorestar.app',

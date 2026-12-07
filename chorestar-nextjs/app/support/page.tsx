@@ -3,6 +3,7 @@ import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { Mail, BookOpen, ShieldCheck, MessageCircle } from 'lucide-react'
 import type { Metadata } from 'next'
+import { X_HANDLE, X_URL } from '@/lib/constants/social'
 
 export const metadata: Metadata = {
   title: 'Support & Help',
@@ -141,7 +142,8 @@ export default function SupportPage() {
         <p className="mt-10 text-center text-sm text-gray-500 dark:text-gray-400">
           Still stuck? Email{' '}
           <a href="mailto:hi@chorestar.app" className="underline hover:text-indigo-600 transition-colors">hi@chorestar.app</a>
-          {' '}and a real person (a parent, like you) will help.
+          {' '}and a real person (a parent, like you) will help. News and tips are on X at{' '}
+          <a href={X_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">{X_HANDLE}</a>.
         </p>
       </main>
 
