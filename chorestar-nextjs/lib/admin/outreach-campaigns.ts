@@ -311,17 +311,25 @@ chorestar.app`
         .slice(0, 25)
     },
     subject() {
-      return 'Stuck on the first step? — from ChoreStar'
+      return 'Your first chore chart takes two minutes'
     },
     text(user) {
       const hi = greeting(user)
+      // Most of these families signed up in the iPhone app, so the steps say
+      // "Open ChoreStar" rather than linking to the web dashboard.
       return `${hi}
 
-I'm Ben, I build ChoreStar. You created an account and haven't added a kid yet. That's the step most people pause on.
+I'm Ben, and I make ChoreStar. Thanks for signing up.
 
-From there it is about two minutes: one child, two or three chores they already do. chorestar.app/dashboard
+I noticed you haven't added a kid yet. That's where most people pause, so here's the quick version:
 
-If something got in the way, reply and tell me. I read every one of these.
+1. Open ChoreStar and tap Add child. A first name and an avatar are enough.
+2. Add two or three chores they already do, like making their bed or feeding the dog.
+3. Set a 4-digit PIN for them, and they can log in on their own. No email needed.
+
+That's all it takes to get started. Routines, allowance and Star Pets can wait until you want them.
+
+If something got in the way or it wasn't what you expected, just reply. I read every one.
 
 Ben
 chorestar.app`
