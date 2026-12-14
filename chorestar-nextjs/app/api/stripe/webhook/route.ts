@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { onPlanChange } from '@/lib/billing/plan-limits'
 import { keepPremiumReason, otherRailsActive } from '@/lib/billing/keep-premium'
-import { stripe } from '@/lib/stripe'
+import { stripe, stripeEnv } from '@/lib/stripe'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 import type Stripe from 'stripe'
 import { tierForCheckout } from '@/lib/utils/subscription'
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400 })
   }
 
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+  const webhookSecret = stripeEnv('STRIPE_WEBHOOK_SECRET')
   if (!webhookSecret) {
     console.error('STRIPE_WEBHOOK_SECRET is not configured')
     return NextResponse.json({ error: 'Webhook not configured' }, { status: 500 })
