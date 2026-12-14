@@ -3,6 +3,7 @@ import type Stripe from 'stripe'
 import { FROM } from '@/lib/admin/outreach-send'
 import { getAdminEmails } from '@/lib/admin/is-admin'
 import { checkRateLimit, recordAttempt } from '@/lib/utils/rate-limit'
+import { renderAlertEmail, renderAlertText, type AlertEmail } from '@/lib/billing/alert-email'
 
 /**
  * Web checkout failed on every attempt from February to December 2026 (the
@@ -29,10 +30,68 @@ function describe(err: unknown): string {
   return String(err)
 }
 
-async function emailFounder(subject: string, text: string): Promise<boolean> {
+const STRIPE_LOGS = 'https://dashboard.stripe.com/logs'
+const STRIPE_PRICES = 'https://dashboard.stripe.com/prices'
+const VERCEL_LOGS = 'https://vercel.com/ben-siegels-projects-81682bcc/family-chore-chart/logs'
+
+/** The founder is in Central time; alerts read in local time with the zone shown. */
+function when(d = new Date()): string {
+  return d.toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' }) + ' CT'
+}
+
+/** The failure alert's content, separate from sending so it can be previewed. */
+export function failureAlert(
+  route: 'checkout' | 'portal',
+  detail: { planType?: string; userId?: string; error: unknown },
+  at = new Date()
+): AlertEmail {
+  const what = route === 'checkout' ? 'checkout' : 'the billing portal'
+  return {
+    badge: route === 'checkout' ? 'Checkout failing' : 'Billing portal failing',
+    tone: 'red',
+    title: route === 'checkout' ? 'A family could not start checkout' : 'A family could not open billing',
+    lead: `Stripe returned an error when a family tried to open ${what}. They saw the "try again or email us" message, so nobody was charged.`,
+    rows: [
+      { label: 'Error', value: describe(detail.error), code: true },
+      ...(detail.planType ? [{ label: 'Plan', value: detail.planType === 'annual' ? 'Yearly' : detail.planType === 'monthly' ? 'Monthly' : detail.planType }] : []),
+      ...(detail.userId ? [{ label: 'Family ID', value: detail.userId, code: true }] : []),
+      { label: 'When', value: when(at) },
+    ],
+    buttons: [
+      { label: 'Open Stripe logs', href: STRIPE_LOGS },
+      { label: 'Vercel logs', href: VERCEL_LOGS },
+    ],
+    footer: `You get at most one of these an hour for /api/stripe/${route}. Later failures in the same hour are only in the Vercel logs.`,
+  }
+}
+
+/** The daily health check's email content. */
+export function healthAlert(problems: string[], at = new Date()): AlertEmail {
+  return {
+    badge: 'Daily billing check',
+    tone: 'amber',
+    title: 'Web checkout is broken',
+    lead: `This morning's check found ${problems.length === 1 ? 'a problem' : `${problems.length} problems`} with Stripe. Families on the web can't start a trial or subscribe until ${problems.length === 1 ? "it's" : "they're"} fixed. The iPhone and Android apps aren't affected.`,
+    bullets: problems,
+    rows: [{ label: 'Checked', value: when(at) }],
+    buttons: [
+      { label: 'Open Stripe prices', href: STRIPE_PRICES },
+      { label: 'Vercel logs', href: VERCEL_LOGS },
+    ],
+    footer: 'This check runs every morning and emails only when something is wrong. To re-run it, call /api/cron/billing-health?dry=1 with the cron secret.',
+  }
+}
+
+async function emailFounder(subject: string, alert: AlertEmail): Promise<boolean> {
   const to = getAdminEmails()[0]
   if (!process.env.RESEND_API_KEY || !to) return false
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: FROM, to, subject, text })
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    from: FROM,
+    to,
+    subject,
+    html: renderAlertEmail(alert),
+    text: renderAlertText(alert),
+  })
   if (error) console.error('[billing-alert] email failed:', error)
   return !error
 }
@@ -51,19 +110,7 @@ export async function alertBillingFailure(
     const { allowed } = await checkRateLimit(key, ALERT_LIMIT)
     if (!allowed) return
     await recordAttempt(key, ALERT_LIMIT)
-    await emailFounder(
-      `ChoreStar: Stripe ${route} is failing`,
-      [
-        `A family just got an error from /api/stripe/${route}.`,
-        '',
-        `Error: ${describe(detail.error)}`,
-        detail.planType ? `Plan: ${detail.planType}` : '',
-        detail.userId ? `Family: ${detail.userId}` : '',
-        `Time: ${new Date().toISOString()}`,
-        '',
-        'Further failures in the next hour will not send another email. Check Vercel logs for every occurrence.',
-      ].filter((l) => l !== '').join('\n')
-    )
+    await emailFounder(`ChoreStar: Stripe ${route} is failing`, failureAlert(route, detail))
   } catch (err) {
     console.error('[billing-alert] could not send alert:', err)
   }
@@ -103,14 +150,5 @@ export async function checkBillingHealth(input: BillingHealthInput): Promise<str
 }
 
 export async function emailBillingHealth(problems: string[]): Promise<boolean> {
-  return emailFounder(
-    'ChoreStar: web checkout is broken',
-    [
-      'The daily billing check found problems. Families on the web cannot start a trial or subscribe until these are fixed:',
-      '',
-      ...problems.map((p) => `- ${p}`),
-      '',
-      'Re-run: GET /api/cron/billing-health?dry=1 with the cron secret.',
-    ].join('\n')
-  )
+  return emailFounder('ChoreStar: web checkout is broken', healthAlert(problems))
 }
