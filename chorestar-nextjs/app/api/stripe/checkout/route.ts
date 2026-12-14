@@ -3,8 +3,12 @@ import { createClient } from '@/lib/supabase/server'
 import { stripe, STRIPE_PRICE_IDS } from '@/lib/stripe'
 import type { PlanType } from '@/lib/utils/stripe'
 import { trialDaysFor } from '@/lib/billing/trial'
+import { alertBillingFailure, CHECKOUT_ERROR_MESSAGE } from '@/lib/billing/checkout-alert'
 
 export async function POST(request: Request) {
+  // Kept outside the try so a failure alert can say who and which plan.
+  let userId: string | undefined
+  let plan: string | undefined
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -13,7 +17,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    userId = user.id
     const { planType } = (await request.json()) as { planType: PlanType }
+    plan = planType
 
     if (!planType || !['monthly', 'annual'].includes(planType)) {
       return NextResponse.json({ error: 'Invalid plan type' }, { status: 400 })
@@ -21,10 +27,8 @@ export async function POST(request: Request) {
 
     const priceId = STRIPE_PRICE_IDS[planType]
     if (!priceId) {
-      return NextResponse.json(
-        { error: 'This plan is not configured yet. Please contact support.' },
-        { status: 503 }
-      )
+      await alertBillingFailure('checkout', { planType, userId, error: `STRIPE_PRICE_${planType.toUpperCase()} is not set` })
+      return NextResponse.json({ error: CHECKOUT_ERROR_MESSAGE }, { status: 503 })
     }
 
     const { data: profile } = await supabase
@@ -77,13 +81,15 @@ export async function POST(request: Request) {
     })
 
     if (!session.url) {
-      return NextResponse.json({ error: 'Failed to create checkout session' }, { status: 500 })
+      await alertBillingFailure('checkout', { planType, userId, error: 'Stripe returned a session with no URL' })
+      return NextResponse.json({ error: CHECKOUT_ERROR_MESSAGE }, { status: 500 })
     }
 
     return NextResponse.json({ url: session.url })
   } catch (error) {
     console.error('Stripe checkout error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    await alertBillingFailure('checkout', { planType: plan, userId, error })
+    return NextResponse.json({ error: CHECKOUT_ERROR_MESSAGE }, { status: 500 })
   }
 }
 

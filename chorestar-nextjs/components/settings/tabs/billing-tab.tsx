@@ -75,7 +75,7 @@ export function BillingTab() {
       window.location.href = checkoutUrl
     } catch (error: any) {
       console.error('Upgrade error:', error)
-      toast.error(error.message || 'Failed to start upgrade process. Please try again.')
+      toast.error(error.message || 'Failed to start upgrade process. Please try again.', { duration: 10000 })
       setUpgradingPlan(null)
     }
   }
@@ -86,7 +86,7 @@ export function BillingTab() {
       window.location.href = portalUrl
     } catch (error: any) {
       console.error('Portal error:', error)
-      toast.error(error.message || 'Failed to open billing portal.')
+      toast.error(error.message || 'Failed to open billing portal.', { duration: 10000 })
     }
   }
 

@@ -5,34 +5,38 @@ export const PLAN_PRICES = {
   annual: { amount: 49.99, label: 'Annual' },
 } as const
 
-export async function createCheckoutSession(planType: PlanType): Promise<string> {
-  const response = await fetch('/api/stripe/checkout', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ planType }),
-  })
+const CHECKOUT_FALLBACK =
+  "We couldn't open checkout just now. Please try again in a few minutes, or email hi@chorestar.app."
+const PORTAL_FALLBACK =
+  "We couldn't open billing just now. Please try again in a few minutes, or email hi@chorestar.app."
 
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to create checkout session')
+/**
+ * POSTs to a billing route and returns the Stripe URL it hands back. The
+ * route's own message (already written for families) is shown when there is
+ * one; a network failure, an HTML error page, or a response with no URL gets
+ * the fallback rather than a raw error.
+ */
+async function postForUrl(path: string, body: unknown, fallback: string): Promise<string> {
+  let response: Response
+  try {
+    response = await fetch(path, {
+      method: 'POST',
+      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    })
+  } catch {
+    throw new Error(fallback)
   }
+  const data = (await response.json().catch(() => null)) as { url?: string; error?: string } | null
+  if (!response.ok || !data?.url) throw new Error(data?.error || fallback)
+  return data.url
+}
 
-  const { url } = await response.json()
-  return url
+export async function createCheckoutSession(planType: PlanType): Promise<string> {
+  return postForUrl('/api/stripe/checkout', { planType }, CHECKOUT_FALLBACK)
 }
 
 export async function createPortalSession(): Promise<string> {
-  const response = await fetch('/api/stripe/portal', {
-    method: 'POST',
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to open billing portal')
-  }
-
-  const { url } = await response.json()
-  return url
+  return postForUrl('/api/stripe/portal', undefined, PORTAL_FALLBACK)
 }
 
 export function formatPlanPrice(planType: PlanType): string {
