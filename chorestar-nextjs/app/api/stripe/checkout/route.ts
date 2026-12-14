@@ -50,7 +50,9 @@ export async function POST(request: Request) {
       client_reference_id: user.id,
       mode: isRecurring ? 'subscription' : 'payment',
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      // trial= only changes the success screen's wording (no charge today), so a
+      // hand-edited URL changes nothing that matters.
+      success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}${trialDays ? `&trial=${trialDays}` : ''}`,
       cancel_url: `${origin}/payment/cancel`,
       metadata: {
         userId: user.id,

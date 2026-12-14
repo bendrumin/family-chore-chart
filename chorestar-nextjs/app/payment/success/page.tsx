@@ -27,6 +27,12 @@ export default function PaymentSuccessPage() {
 function PaymentSuccessContent() {
   const searchParams = useSearchParams()
   const sessionId = searchParams.get('session_id')
+  // Set by /api/stripe/checkout when the plan started on a free trial: nothing
+  // was charged today, so the screen must not say a payment went through.
+  const trialDays = Number(searchParams.get('trial')) || 0
+  const trialEnds = trialDays
+    ? new Date(Date.now() + trialDays * 86_400_000).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+    : null
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
 
   useEffect(() => {
@@ -45,7 +51,7 @@ function PaymentSuccessContent() {
       }}>
         <div className="text-center text-white">
           <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4" />
-          <p className="text-lg font-semibold">Confirming your payment...</p>
+          <p className="text-lg font-semibold">{trialDays ? 'Starting your free trial...' : 'Confirming your payment...'}</p>
         </div>
       </div>
     )
@@ -82,17 +88,24 @@ function PaymentSuccessContent() {
         </motion.div>
 
         <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-3">
-          Welcome to Premium!
+          {trialDays ? 'Your free trial has started' : 'Welcome to Premium!'}
         </h1>
 
-        <p className="text-gray-600 dark:text-gray-400 mb-6">
-          Your payment was successful. You now have access to all premium features including unlimited children, chores, and more.
-        </p>
+        {trialDays ? (
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            You have {trialDays} days of Premium for free: unlimited kids and chores, Star Pets, money jars and everything else.
+            Nothing is charged until {trialEnds}. To stop before then, cancel in Settings &gt; Billing and you won&apos;t pay anything.
+          </p>
+        ) : (
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            Your payment went through. You now have every Premium feature, including unlimited kids and chores.
+          </p>
+        )}
 
         <div className="rounded-xl p-4 mb-8 bg-emerald-500/10 border border-emerald-500/30">
           <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold">
             <Crown className="w-5 h-5" />
-            <span>Premium features are now active</span>
+            <span>{trialDays ? `Premium is on, free until ${trialEnds}` : 'Premium features are now active'}</span>
           </div>
         </div>
 
