@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { FloatingSparkles } from '@/components/kid/floating-sparkles';
@@ -8,12 +8,32 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useKidT } from '@/lib/i18n/kid';
+import { forgetFamilyCode, kidLoginPath, rememberedFamilyCode } from '@/lib/kid/remembered-family';
 
 export default function KidLoginPage() {
   const [familyCode, setFamilyCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const t = useKidT();
+  // Hidden until we know there is no remembered family to jump to, so a
+  // sibling on a shared tablet never sees the code form flash past.
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('change')) {
+      forgetFamilyCode();
+      setReady(true);
+      return;
+    }
+    const code = rememberedFamilyCode();
+    if (code) {
+      const message = params.get('message');
+      router.replace(kidLoginPath(code) + (message ? `?message=${encodeURIComponent(message)}` : ''));
+      return;
+    }
+    setReady(true);
+  }, [router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +45,8 @@ export default function KidLoginPage() {
     setError(null);
     router.push(`/kid-login/${encodeURIComponent(code)}`);
   };
+
+  if (!ready) return <div className="min-h-screen kid-mode-bg" aria-hidden />;
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 kid-mode-bg">

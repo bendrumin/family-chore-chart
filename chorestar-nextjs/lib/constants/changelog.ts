@@ -11,9 +11,31 @@ export interface ChangelogEntry {
   features: ChangelogFeature[]
 }
 
-export const LATEST_CHANGELOG_VERSION = '2026.12.2'
+export const LATEST_CHANGELOG_VERSION = '2026.12.3'
 
 export const CHANGELOG_DATA: Record<string, ChangelogEntry> = {
+  '2026.12.3': {
+    version: '2026.12.3',
+    date: 'December 2026',
+    title: 'Kid Login, Always One Tap Away',
+    features: [
+      {
+        icon: '📱',
+        title: 'A Kid Login Button on Your Dashboard',
+        description: 'The top of your dashboard now has a Kid login button, and it stays there after setup. It shows your family code, a QR code to scan on your kid\'s tablet, a link to copy, and Open kid login on this device for handing over the one you\'re holding.',
+      },
+      {
+        icon: '🔗',
+        title: 'Easier to Find Everywhere',
+        description: 'Kid login is also in the menu, at the top of chorestar.app, and on the sign-in page, so nobody has to type the address.',
+      },
+      {
+        icon: '👋',
+        title: 'Shared Tablets Remember Your Family',
+        description: 'Once a kid signs in on a device, it remembers your family code: when they log out, the next kid goes straight to the PIN pad. Saving kid login to the Home Screen now opens kid login, and longer PINs (5 or 6 digits) no longer get checked before they\'re finished.',
+      },
+    ],
+  },
   '2026.12.2': {
     version: '2026.12.2',
     date: 'December 2026',

@@ -41,6 +41,7 @@ const en = {
   'pin.clear': 'Clear',
   'pin.deleteDigit': 'Delete last digit',
   'pin.checking': 'Checking... ✨',
+  'pin.go': 'Go!',
   'pin.differentFamily': '← Different family? Enter code',
 
   // Kid dashboard
@@ -330,6 +331,7 @@ const es: Record<KidKey, string> = {
   'pin.clear': 'Borrar',
   'pin.deleteDigit': 'Borrar el último número',
   'pin.checking': 'Comprobando... ✨',
+  'pin.go': '¡Vamos!',
   'pin.differentFamily': '← ¿Otra familia? Escribe el código',
 
   'dash.hi': '¡Hola, {name}! 👋',
@@ -603,6 +605,7 @@ const pt: Record<KidKey, string> = {
   'pin.clear': 'Limpar',
   'pin.deleteDigit': 'Apagar o último número',
   'pin.checking': 'Verificando... ✨',
+  'pin.go': 'Vamos!',
   'pin.differentFamily': '← Outra família? Digite o código',
 
   'dash.hi': 'Oi, {name}! 👋',
@@ -876,6 +879,7 @@ const ar: Record<KidKey, string> = {
   'pin.clear': 'مسح',
   'pin.deleteDigit': 'مسح آخر رقم',
   'pin.checking': 'جارٍ التحقق... ✨',
+  'pin.go': 'هيا!',
   'pin.differentFamily': '→ عائلة أخرى؟ اكتب الرمز',
 
   'dash.hi': 'أهلاً يا {name}! 👋',

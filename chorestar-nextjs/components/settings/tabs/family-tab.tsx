@@ -442,7 +442,7 @@ export function FamilyTab({ onClose }: FamilyTabProps) {
             </div>
           ) : kidLoginError ? (
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Kid login link is not available yet. Please ensure the database migration for kid login codes has been applied.
+              Your kid login link couldn&apos;t load. Close Settings and open it again to retry, or email hi@chorestar.app if it keeps happening.
             </p>
           ) : (
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

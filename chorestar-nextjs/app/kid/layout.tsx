@@ -7,6 +7,7 @@ import { KidThemeLoader } from '@/components/kid/kid-theme'
 // linked URLs get indexed — the crawler never sees a noindex. Set it here.
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
+  manifest: '/kid-manifest.json',
 }
 
 export default function KidLayout({ children }: { children: React.ReactNode }) {

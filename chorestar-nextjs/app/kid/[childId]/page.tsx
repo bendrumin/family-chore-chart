@@ -18,6 +18,7 @@ import { useKidWallet } from '@/lib/hooks/use-kid-wallet';
 import { ROUTINE_ICONS, type RoutineIconKey } from '@/lib/constants/routine-icons';
 import { useKidT, useKidTemplateString } from '@/lib/i18n/kid';
 import { isOnVacation, type VacationWindow } from '@/lib/utils/schedule';
+import { kidLoginPath } from '@/lib/kid/remembered-family';
 
 interface ChildData {
   id: string;
@@ -111,8 +112,14 @@ export default function KidDashboardPage({ params }: { params: Promise<{ childId
   }, [childId, router]);
 
   const handleLogout = () => {
+    let familyCode: string | null = null;
+    try {
+      familyCode = JSON.parse(localStorage.getItem('kidMode') ?? '{}').familyCode ?? null;
+    } catch {
+      // Unreadable session: the bare page falls back to the remembered code.
+    }
     localStorage.removeItem('kidMode');
-    router.push('/kid-login');
+    router.push(kidLoginPath(familyCode));
   };
 
   const handlePlayRoutine = (routineId: string) => {

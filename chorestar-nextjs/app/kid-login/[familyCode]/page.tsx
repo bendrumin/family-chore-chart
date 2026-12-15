@@ -8,6 +8,7 @@ import { Delete } from 'lucide-react';
 import { useVerifyChildPin } from '@/lib/hooks/useChildPin';
 import { useSound } from '@/lib/hooks/useSound';
 import { useKidT } from '@/lib/i18n/kid';
+import { rememberFamilyCode } from '@/lib/kid/remembered-family';
 
 export default function KidLoginWithFamilyPage({
   params,
@@ -58,6 +59,7 @@ export default function KidLoginWithFamilyPage({
           expiresIn: 8 * 60 * 60 * 1000,
         };
         localStorage.setItem('kidMode', JSON.stringify(sessionData));
+        rememberFamilyCode(familyCode);
         router.push(`/kid/${result.child.id}`);
       }
     } catch (err: any) {
@@ -69,13 +71,22 @@ export default function KidLoginWithFamilyPage({
     }
   };
 
+  // PINs are 4-6 digits, so a 4-digit entry may not be finished: it waits
+  // for Go!, like the iOS and Android apps. Six digits can only be complete.
   useEffect(() => {
-    if (pin.length >= 4 && pin.length <= 6) {
+    if (pin.length === 6) {
       const pinToVerify = pin;
       const timer = setTimeout(() => verifyPin(pinToVerify), 300);
       return () => clearTimeout(timer);
     }
   }, [pin]);
+
+  const handleGo = () => {
+    if (pin.length >= 4 && !verifyMutation.isPending) {
+      playClick();
+      void verifyPin(pin);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 kid-mode-bg">
@@ -105,7 +116,7 @@ export default function KidLoginWithFamilyPage({
           transition={{ duration: 0.5 }}
           className="flex justify-center gap-4 mb-12"
         >
-          {[0, 1, 2, 3].map((index) => (
+          {Array.from({ length: Math.max(4, pin.length) }, (_, index) => index).map((index) => (
             <motion.div
               key={index}
               initial={{ scale: 0 }}
@@ -135,14 +146,32 @@ export default function KidLoginWithFamilyPage({
         </div>
 
         <div className="grid grid-cols-3 gap-4">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleClear}
-            className="kid-button aspect-square rounded-2xl bg-red-500 text-white text-xl font-bold shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center"
-          >
-            {t('pin.clear')}
-          </motion.button>
+          {/* Clear turns into Go! once the PIN could be complete, so it sits
+              where a kid's thumb already is (below the pad it can scroll off). */}
+          {pin.length >= 4 ? (
+            <motion.button
+              key="go"
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleGo}
+              disabled={verifyMutation.isPending}
+              data-testid="kid-pin-go"
+              className="kid-button aspect-square rounded-2xl bg-green-500 text-white text-2xl font-black shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center disabled:opacity-60"
+            >
+              {t('pin.go')}
+            </motion.button>
+          ) : (
+            <motion.button
+              key="clear"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleClear}
+              className="kid-button aspect-square rounded-2xl bg-red-500 text-white text-xl font-bold shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center"
+            >
+              {t('pin.clear')}
+            </motion.button>
+          )}
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -179,7 +208,7 @@ export default function KidLoginWithFamilyPage({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          onClick={() => router.push('/kid-login')}
+          onClick={() => router.push('/kid-login?change=1')}
           className="mt-8 text-white/70 hover:text-white text-sm font-semibold mx-auto block"
         >
           {t('pin.differentFamily')}
