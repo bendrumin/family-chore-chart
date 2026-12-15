@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { createClient, createServiceRoleClient } from '@/lib/supabase/server'
+import { createServiceRoleClient } from '@/lib/supabase/server'
+import { getParentUserId } from '@/lib/utils/parent-auth'
 import { isFamilyPremium } from '@/lib/routines/server'
 import { ROUTINE_STEP_PHOTO_BUCKET } from '@/lib/routines/step-photos'
 import { copyTargets, MAX_COPY_TARGETS, planRoutineCopy, type SourceRoutine } from '@/lib/routines/copy'
@@ -15,16 +16,21 @@ const bodySchema = z.object({
  *
  * Copies a routine, its steps and (on Premium) its step pictures to other
  * kids in the same family. Each copy is independent. See lib/routines/copy.ts.
+ * Web sends the session cookie, the native apps a Bearer token, so every
+ * query runs on the service role with the owner check written out.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ routineId: string }> }) {
   try {
     const { routineId } = await params
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const userId = await getParentUserId(request)
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const parsed = bodySchema.safeParse(await request.json().catch(() => null))
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid input' }, { status: 400 })
+
+    const supabase = createServiceRoleClient()
+    const admin = supabase
+    const user = { id: userId }
 
     // The source must be one of this parent's own kids' routines.
     const { data: source } = await supabase
@@ -53,7 +59,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ rou
     const skippedNames = targets.filter((id) => already.has(id)).map((id) => names.get(id) ?? '')
 
     const premium = await isFamilyPremium(user.id)
-    const admin = createServiceRoleClient()
     const copied: { childId: string; routineId: string }[] = []
     let photosDropped = 0
 
