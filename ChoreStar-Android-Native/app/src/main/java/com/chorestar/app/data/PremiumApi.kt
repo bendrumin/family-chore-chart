@@ -105,6 +105,9 @@ data class FeedChild(val id: String, val name: String = "")
 data class CalendarFeed(val childId: String? = null, val https: String, val webcal: String, val google: String? = null, val createdAt: String? = null, val lastFetchedAt: String? = null)
 
 @Serializable
+data class RoutineCopyResponse(val kidNames: List<String> = emptyList(), val skippedNames: List<String> = emptyList(), val photosDropped: Int = 0)
+
+@Serializable
 data class CalendarFeedsResponse(val premium: Boolean = false, val children: List<FeedChild> = emptyList(), val feeds: List<CalendarFeed> = emptyList())
 
 /**
@@ -158,6 +161,12 @@ class PremiumApi(private val web: HttpClient, private val token: () -> String?) 
             put("routineType", routineType?.let { JsonPrimitive(it) } ?: JsonNull)
         })
         return json.decodeFromString(DraftResponse.serializer(), ok(web.post("$base/api/ai/build-routine") { contentType(ContentType.Application.Json); header("Authorization", "Bearer ${bearer()}"); setBody(body) }))
+    }
+
+    /** POST /api/routines/[id]/copy: steps, timers, reward and (Premium) step pictures. */
+    suspend fun copyRoutine(routineId: String, childIds: List<String>): RoutineCopyResponse {
+        val body = JsonObject(mapOf("childIds" to kotlinx.serialization.json.JsonArray(childIds.map { JsonPrimitive(it.lowercase()) })))
+        return json.decodeFromString(RoutineCopyResponse.serializer(), ok(web.post("$base/api/routines/${routineId.lowercase()}/copy") { contentType(ContentType.Application.Json); header("Authorization", "Bearer ${bearer()}"); setBody(body) }))
     }
 
     suspend fun calendarFeeds(): CalendarFeedsResponse =

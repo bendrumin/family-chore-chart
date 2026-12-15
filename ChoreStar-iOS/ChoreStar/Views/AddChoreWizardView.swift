@@ -508,42 +508,33 @@ struct AddChoreWizardView: View {
         }
     }
 
-    /// Share this chore with other kids: weekly turns or a bonus race. Premium;
-    /// a free family picking it sees the paywall instead.
+    /// Other kids: "Every kid does it" (free, an ordinary copy each), or a
+    /// shared chore with weekly turns or a bonus race (Premium; a free family
+    /// picking one sees the paywall instead). Same four options as the web.
     private var shareSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "person.2.fill")
                     .foregroundColor(shareMode == "none" ? .choreStarTextSecondary : .choreStarAccent)
-                Text("Share with other kids")
+                Text("Other kids")
                     .font(.headline)
-                if !manager.isPremium {
-                    Image(systemName: "crown.fill")
-                        .font(.caption)
-                        .foregroundColor(.choreStarAccent)
-                        .accessibilityLabel("Premium")
-                }
             }
-            Picker("Share with other kids", selection: $shareMode) {
-                Text("Just this kid").tag("none")
-                Text("Take turns").tag("rotate")
-                Text("Bonus").tag("grab")
+            VStack(spacing: 0) {
+                shareOption("none", title: String(localized: "Just this kid"), premium: false)
+                Divider()
+                shareOption("each", title: String(localized: "Every kid does it"), premium: false)
+                Divider()
+                shareOption("rotate", title: String(localized: "Take turns weekly"), premium: true)
+                Divider()
+                shareOption("grab", title: String(localized: "Bonus"), premium: true)
             }
-            .pickerStyle(.segmented)
-            .onChange(of: shareMode) { _, mode in
-                guard mode != "none" else { return }
-                if !manager.isPremium {
-                    shareMode = "none"
-                    showingPaywall = true
-                } else if shareWith.isEmpty {
-                    shareWith = Set(manager.children.map(\.id))
-                }
-            }
-            Text(shareMode == "rotate"
-                 ? "One kid each week, switching every Sunday. Each kid keeps what they earn on their turn."
-                 : shareMode == "grab"
-                    ? "Every kid you pick sees it; the first to finish it that day earns the reward."
-                    : "Rotate a chore between kids, or post a bonus chore the fastest kid earns.")
+            Text(shareMode == "each"
+                 ? String(localized: "Each kid gets their own copy to check off.")
+                 : shareMode == "rotate"
+                    ? String(localized: "One kid each week, switching every Sunday. Each kid keeps what they earn on their turn.")
+                    : shareMode == "grab"
+                        ? String(localized: "Every kid you pick sees it; the first to finish it that day earns the reward.")
+                        : String(localized: "Give every kid their own copy, rotate it weekly, or post a bonus chore the fastest kid earns."))
                 .font(.caption)
                 .foregroundColor(.choreStarTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -554,7 +545,9 @@ struct AddChoreWizardView: View {
                         get: { isThisKid || shareWith.contains(child.id) },
                         set: { on in if on { shareWith.insert(child.id) } else { shareWith.remove(child.id) } }
                     )) {
-                        Text(isThisKid ? "\(child.name) (first)" : child.name)
+                        Text(isThisKid
+                             ? (shareMode == "rotate" ? String(localized: "\(child.name) (first)") : String(localized: "\(child.name) (this kid)"))
+                             : child.name)
                     }
                     .disabled(isThisKid)
                 }
@@ -566,6 +559,38 @@ struct AddChoreWizardView: View {
         .sheet(isPresented: $showingPaywall) {
             PaywallView(source: "shared_chores")
         }
+    }
+
+    private func shareOption(_ mode: String, title: String, premium: Bool) -> some View {
+        let locked = premium && !manager.isPremium
+        let selected = shareMode == mode
+        return Button {
+            if locked {
+                showingPaywall = true
+                return
+            }
+            shareMode = mode
+            if mode != "none", shareWith.isEmpty { shareWith = Set(manager.children.map(\.id)) }
+            Haptics.light()
+        } label: {
+            HStack {
+                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                    .foregroundColor(selected ? .choreStarAccent : .choreStarTextSecondary)
+                Text(title)
+                    .foregroundColor(.choreStarTextPrimary)
+                Spacer()
+                if locked {
+                    Image(systemName: "crown.fill")
+                        .font(.caption)
+                        .foregroundColor(.choreStarAccent)
+                        .accessibilityLabel("Premium")
+                }
+            }
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: - Actions
@@ -585,6 +610,30 @@ struct AddChoreWizardView: View {
 
     private func saveChore() {
         guard let childId = selectedChild else { return }
+
+        if shareMode == "each" {
+            // One plain copy per kid, in one statement, so the free-plan cap
+            // takes all of it or none.
+            let ids = [childId] + manager.children.map(\.id).filter { $0 != childId && shareWith.contains($0) }
+            let template = CopyToKids.ChoreTemplate(
+                name: name, rewardCents: rewardCents, category: category, icon: selectedIcon, color: selectedColor,
+                notes: notes.isEmpty ? nil : notes, daysOfWeek: daysOfWeek, requiresPhoto: requiresPhoto
+            )
+            isSaving = true
+            errorMessage = nil
+            Task {
+                let outcome = await manager.copyChores([template], to: ids)
+                await MainActor.run {
+                    isSaving = false
+                    switch outcome {
+                    case .done: dismiss()
+                    case .limit: showingUpgradePrompt = true
+                    case .failed(let text): errorMessage = text
+                    }
+                }
+            }
+            return
+        }
 
         if shareMode != "none" {
             // This kid first: they take the first turn of a rotation.

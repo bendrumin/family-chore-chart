@@ -96,7 +96,11 @@ data class NewRoutineCompletion(
 )
 
 /** A step as the builder edits it. */
-data class EditableStep(val title: String, val icon: String, val durationMinutes: Int?, val imagePath: String? = null, val previewUrl: String? = null)
+data class EditableStep(
+    val title: String, val icon: String, val durationMinutes: Int?, val imagePath: String? = null, val previewUrl: String? = null,
+    /** The icon came from the title, so a new title may replace it. Builder-only, never saved. */
+    val iconSuggested: Boolean = false,
+)
 
 /** A starter routine (Models/Routine.swift RoutineTemplate). Titles are stored in English, localised at display. */
 data class RoutineTemplate(val name: String, val type: RoutineType, val icon: String, val steps: List<Triple<String, String, Int?>>, val premium: Boolean = false)

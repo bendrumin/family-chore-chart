@@ -18,6 +18,10 @@ struct AddEditChoreView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var showingUpgradePrompt = false
+    /// "Every kid does it": add the chore for these other kids too.
+    @State private var everyKid = false
+    @State private var alsoFor: Set<UUID> = []
+    @State private var showingCopy = false
     
     // One canonical catalog shared with the web picker — see ChoreIconCatalog.
     private let icons = ChoreIconCatalog.all
@@ -163,6 +167,8 @@ struct AddEditChoreView: View {
                     }
                 }
                 
+                otherKidsSection
+
                 Section("Reward") {
                     HStack {
                         Text(manager.currencySymbol)
@@ -340,6 +346,15 @@ struct AddEditChoreView: View {
             .sheet(isPresented: $showingUpgradePrompt) {
                 PaywallView.choreLimit(manager.choreLimit)
             }
+            .sheet(isPresented: $showingCopy) {
+                CopyToKidsSheet(
+                    title: String(localized: "Copy \"\(name)\""),
+                    message: String(localized: "Each kid gets their own copy to check off. Kids who already have a chore with this name are skipped."),
+                    excludeChildIds: Set([selectedChild].compactMap { $0 }),
+                    onCopy: { ids in await manager.copyChores([currentTemplate], to: ids) }
+                )
+                .environmentObject(manager)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -358,6 +373,66 @@ struct AddEditChoreView: View {
         }
     }
     
+    /// The form as it stands, so a copy carries unsaved edits too.
+    private var currentTemplate: CopyToKids.ChoreTemplate {
+        CopyToKids.ChoreTemplate(
+            name: name,
+            rewardCents: rewardCents,
+            category: category,
+            icon: selectedIcon,
+            color: selectedColor,
+            notes: notes.isEmpty ? nil : notes,
+            daysOfWeek: daysOfWeek,
+            requiresPhoto: requiresPhoto
+        )
+    }
+
+    private var otherKids: [Child] {
+        manager.children.filter { $0.id != selectedChild }
+    }
+
+    @ViewBuilder
+    private var otherKidsSection: some View {
+        if !isEditing, selectedChild != nil, !otherKids.isEmpty {
+            Section {
+                Toggle(isOn: $everyKid) {
+                    Label("Every kid does it", systemImage: "person.3.fill")
+                }
+                .onChange(of: everyKid) { _, on in
+                    if on { alsoFor = Set(otherKids.map(\.id)) }
+                }
+                if everyKid {
+                    ForEach(otherKids) { kid in
+                        Toggle(isOn: Binding(
+                            get: { alsoFor.contains(kid.id) },
+                            set: { on in if on { alsoFor.insert(kid.id) } else { alsoFor.remove(kid.id) } }
+                        )) {
+                            HStack(spacing: 10) {
+                                AvatarView(child: kid, size: 28)
+                                Text(kid.name)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Other kids")
+            } footer: {
+                Text("Each kid gets their own copy to check off.")
+            }
+        } else if isEditing, choreToEdit?.rotationMode == nil, !otherKids.isEmpty {
+            Section {
+                Button {
+                    showingCopy = true
+                } label: {
+                    Label("Copy to other kids", systemImage: "doc.on.doc")
+                }
+                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+            } footer: {
+                Text("Copies this chore as it is now, including changes you haven't saved.")
+            }
+        }
+    }
+
     private func applySuggestion(_ suggestion: ChoreSuggestion) {
         name = suggestion.name
         rewardDollars = Double(suggestion.rewardCents) / 100.0
@@ -404,6 +479,26 @@ struct AddEditChoreView: View {
                         daysOfWeek: daysOfWeek,
                         requiresPhoto: requiresPhoto
                     )
+                } else if everyKid, !alsoFor.isEmpty {
+                    // One statement for every kid, so the free-plan cap
+                    // rejects all of it or none.
+                    let ids = [childId] + otherKids.map(\.id).filter { alsoFor.contains($0) }
+                    switch await manager.copyChores([currentTemplate], to: ids) {
+                    case .done:
+                        break
+                    case .limit:
+                        await MainActor.run {
+                            isSaving = false
+                            showingUpgradePrompt = true
+                        }
+                        return
+                    case .failed(let text):
+                        await MainActor.run {
+                            errorMessage = text
+                            isSaving = false
+                        }
+                        return
+                    }
                 } else {
                     // Create new chore
                     try await manager.createChore(

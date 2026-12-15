@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy to other kids and step icons (December 2026), in all four languages. -->
+<resources>
+    <string name="every_kid_does_it">Every kid does it</string>
+    <string name="other_kids">Other kids</string>
+    <string name="every_kid_footer">Each kid gets their own copy to check off.</string>
+    <string name="copy_to_other_kids">Copy to other kids</string>
+    <string name="copy_chore_footer">Copies this chore as it is now, including changes you haven\'t saved.</string>
+    <string name="copy_routine_footer">Copies the saved routine. Save your changes first if you want them copied too.</string>
+    <string name="copy_named">Copy “%1$s”</string>
+    <string name="copy_chore_message">Each kid gets their own copy to check off. Kids who already have a chore with this name are skipped.</string>
+    <string name="copy_routine_message">Copies the saved routine with its steps, timers and reward. Each kid gets their own copy. Kids who already have a routine with this name are skipped.</string>
+    <string name="copy_to_n_kids">Copy to %1$d kids</string>
+    <string name="copy_add_kid_first">Add another kid first, then you can copy to them.</string>
+    <string name="copy_nothing_new">Nothing new to copy: every kid you picked already has it.</string>
+    <string name="copy_done">%1$s copied to %2$s.</string>
+    <string name="copy_already_had">%1$s already had it.</string>
+    <string name="copy_photos_dropped">Step pictures weren\'t copied: adding pictures to steps needs Premium. The steps show their icons instead.</string>
+    <string name="copy_limit">That would add %1$d chores, past the free plan\'s %2$d.</string>
+    <string name="copy_failed">Couldn\'t copy. Please try again.</string>
+    <string name="name_and">%1$s and %2$s</string>
+    <string name="change_step_icon">Change icon for step %1$d</string>
+    <string name="step_icon">Step icon</string>
+</resources>

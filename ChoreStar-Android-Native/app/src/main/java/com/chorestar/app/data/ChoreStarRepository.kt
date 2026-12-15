@@ -470,6 +470,11 @@ class ChoreStarRepository(
     suspend fun createChore(row: NewChoreRow): Chore =
         supabase.from("chores").insert(row) { select() }.decodeSingle()
 
+    /** One statement, so the free-plan trigger (migration 024) accepts all of them or none. */
+    suspend fun createChores(rows: List<NewChoreRow>) {
+        supabase.from("chores").insert(rows)
+    }
+
     suspend fun updateChore(choreId: String, row: NewChoreRow) {
         supabase.from("chores").update({
             set("name", row.name)

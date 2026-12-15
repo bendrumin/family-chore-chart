@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy to other kids and step icons (December 2026), in all four languages. -->
+<resources>
+    <string name="every_kid_does_it">كل الأطفال يقومون بها</string>
+    <string name="other_kids">أطفال آخرون</string>
+    <string name="every_kid_footer">يحصل كل طفل على نسخته الخاصة لتحديدها.</string>
+    <string name="copy_to_other_kids">نسخ إلى أطفال آخرين</string>
+    <string name="copy_chore_footer">تنسخ هذه المهمة كما هي الآن، بما في ذلك التغييرات التي لم تحفظها.</string>
+    <string name="copy_routine_footer">تنسخ الروتين المحفوظ. احفظ تغييراتك أولاً إذا أردت نسخها أيضاً.</string>
+    <string name="copy_named">نسخ “%1$s”</string>
+    <string name="copy_chore_message">يحصل كل طفل على نسخته الخاصة لتحديدها. يتم تخطي الأطفال الذين لديهم مهمة بهذا الاسم.</string>
+    <string name="copy_routine_message">تنسخ الروتين المحفوظ مع خطواته ومؤقتاته ومكافأته. يحصل كل طفل على نسخته الخاصة. يتم تخطي الأطفال الذين لديهم روتين بهذا الاسم.</string>
+    <string name="copy_to_n_kids">نسخ إلى %1$d أطفال</string>
+    <string name="copy_add_kid_first">أضف طفلاً آخر أولاً، ثم يمكنك النسخ إليه.</string>
+    <string name="copy_nothing_new">لا يوجد شيء جديد للنسخ: كل الأطفال الذين اخترتهم لديهم ذلك بالفعل.</string>
+    <string name="copy_done">تم نسخ %1$s إلى %2$s.</string>
+    <string name="copy_already_had">%1$s لديه ذلك بالفعل.</string>
+    <string name="copy_photos_dropped">لم يتم نسخ صور الخطوات: إضافة الصور إلى الخطوات تتطلب Premium. تظهر الخطوات بأيقوناتها بدلاً من ذلك.</string>
+    <string name="copy_limit">سيضيف ذلك %1$d مهام، أي أكثر من %2$d في الخطة المجانية.</string>
+    <string name="copy_failed">تعذر النسخ. يرجى المحاولة مرة أخرى.</string>
+    <string name="name_and">%1$s و%2$s</string>
+    <string name="change_step_icon">تغيير أيقونة الخطوة %1$d</string>
+    <string name="step_icon">أيقونة الخطوة</string>
+</resources>

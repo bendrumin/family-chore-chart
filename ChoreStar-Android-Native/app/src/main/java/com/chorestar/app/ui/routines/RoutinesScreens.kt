@@ -69,6 +69,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -110,6 +112,7 @@ fun RoutinesList(vm: DashboardViewModel, state: DashboardState, onBuild: () -> U
     var filter by remember { mutableStateOf<RoutineType?>(null) }
     var menu by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<Routine?>(null) }
+    var copying by remember { mutableStateOf<Routine?>(null) }
     val filtered = state.routines.filter { filter == null || it.routineType == filter }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -141,7 +144,12 @@ fun RoutinesList(vm: DashboardViewModel, state: DashboardState, onBuild: () -> U
                         Text("${mine.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                items(mine, key = { it.id }) { r -> RoutineCard(r, child, state.currency, onEdit = { onEdit(r) }, onDelete = { confirmDelete = r }) }
+                items(mine, key = { it.id }) { r ->
+                    RoutineCard(
+                        r, child, state.currency, onEdit = { onEdit(r) }, onDelete = { confirmDelete = r },
+                        onCopy = if (state.children.size > 1) ({ copying = r }) else null,
+                    )
+                }
             }
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(20.dp)) {
@@ -152,6 +160,7 @@ fun RoutinesList(vm: DashboardViewModel, state: DashboardState, onBuild: () -> U
             }
         }
     }
+    copying?.let { r -> CopyRoutineDialog(vm, state, r, onDismiss = { copying = null }) }
     confirmDelete?.let { r ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
@@ -164,7 +173,7 @@ fun RoutinesList(vm: DashboardViewModel, state: DashboardState, onBuild: () -> U
 }
 
 @Composable
-private fun RoutineCard(r: Routine, child: Child, currency: String?, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun RoutineCard(r: Routine, child: Child, currency: String?, onEdit: () -> Unit, onDelete: () -> Unit, onCopy: (() -> Unit)? = null) {
     val color = routineColor(r.color)
     var menu by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth().border(1.dp, color.copy(alpha = 0.2f), RoundedCornerShape(16.dp)).clickable { menu = true }, shape = RoundedCornerShape(16.dp)) {
@@ -196,9 +205,25 @@ private fun RoutineCard(r: Routine, child: Child, currency: String?, onEdit: () 
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.edit_53016)) }, onClick = { menu = false; onEdit() })
+            if (onCopy != null) DropdownMenuItem(text = { Text(stringResource(R.string.copy_to_other_kids)) }, onClick = { menu = false; onCopy() })
             DropdownMenuItem(text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; onDelete() })
         }
     }
+}
+
+/** Copy a saved routine to other kids (POST /api/routines/[id]/copy). */
+@Composable
+fun CopyRoutineDialog(vm: DashboardViewModel, state: DashboardState, r: Routine, onDismiss: () -> Unit) {
+    val name = localizedRoutineText(r.name)
+    com.chorestar.app.ui.components.CopyToKidsDialog(
+        title = stringResource(R.string.copy_named, name),
+        message = stringResource(R.string.copy_routine_message),
+        kids = state.children.filter { it.id != r.childId },
+        itemName = name,
+        onCopy = { ids -> vm.copyRoutine(r, ids) },
+        onSeePremium = {},
+        onDismiss = onDismiss,
+    )
 }
 
 /** iOS RoutineBuilderView. */
@@ -218,6 +243,8 @@ fun RoutineBuilderScreen(vm: DashboardViewModel, state: DashboardState, routine:
         EditableStep(st.title, st.icon ?: "📝", if (secs > 0) secs / 60 else null, st.imagePath, state.stepPhotoUrl(st))
     }
     var steps by remember { mutableStateOf<List<EditableStep>>(initialSteps) }
+    var iconPickerFor by remember { mutableStateOf<Int?>(null) }
+    var copyOpen by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val stepMissing = stringResource(R.string.add_step_with_title)
@@ -388,9 +415,22 @@ fun RoutineBuilderScreen(vm: DashboardViewModel, state: DashboardState, routine:
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(28.dp).clip(CircleShape).background(routineColor(color)), contentAlignment = Alignment.Center) { Text("${i + 1}", color = Color.White, style = MaterialTheme.typography.labelMedium) }
+                            // The step's icon, tappable; typed titles suggest one until the parent picks.
+                            val changeIcon = stringResource(R.string.change_step_icon, i + 1)
+                            Box(
+                                Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
+                                    .border(1.5.dp, routineColor(color).copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                                    .clickable(onClickLabel = changeIcon) { iconPickerFor = i }
+                                    .semantics { contentDescription = changeIcon },
+                                contentAlignment = Alignment.Center,
+                            ) { Text(RoutineIcons.display(s.icon), style = MaterialTheme.typography.titleLarge) }
                             Spacer(Modifier.width(8.dp))
-                            OutlinedTextField(s.title, { t -> steps = steps.toMutableList().also { it[i] = s.copy(title = t) } }, placeholder = { Text(stringResource(R.string.step_title)) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(s.title, { t ->
+                                steps = steps.toMutableList().also {
+                                    val next = com.chorestar.app.data.StepIconSuggester.iconAfterTitleChange(t, s.icon, s.iconSuggested)
+                                    it[i] = if (next != null) s.copy(title = t, icon = next.first, iconSuggested = next.second) else s.copy(title = t)
+                                }
+                            }, placeholder = { Text(stringResource(R.string.step_title)) }, singleLine = true, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(6.dp))
                             Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable {
                                 when {
@@ -403,8 +443,8 @@ fun RoutineBuilderScreen(vm: DashboardViewModel, state: DashboardState, routine:
                                     uploading == i -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                                     s.previewUrl != null -> coil3.compose.AsyncImage(s.previewUrl, contentDescription = stringResource(R.string.step_picture), contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(48.dp))
                                     else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(RoutineIcons.display(s.icon), style = MaterialTheme.typography.titleMedium)
-                                        Text(if (premium) "📷" else "🔒", style = MaterialTheme.typography.labelSmall)
+                                        Text("📷", style = MaterialTheme.typography.titleMedium)
+                                        if (!premium) Text("🔒", style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }
@@ -426,9 +466,21 @@ fun RoutineBuilderScreen(vm: DashboardViewModel, state: DashboardState, routine:
             }
             OutlinedButton(onClick = { steps = steps + EditableStep("", "📝", null) }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.add_step)) }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            if (routine != null && state.children.size > 1) {
+                OutlinedButton(onClick = { copyOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("📋 " + stringResource(R.string.copy_to_other_kids)) }
+                Text(stringResource(R.string.copy_routine_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
+    iconPickerFor?.let { i ->
+        steps.getOrNull(i)?.let { s ->
+            com.chorestar.app.ui.components.StepIconPickerDialog(s.title, s.icon, onPick = { e ->
+                steps = steps.toMutableList().also { if (i in it.indices) it[i] = it[i].copy(icon = e, iconSuggested = false) }
+            }, onDismiss = { iconPickerFor = null })
+        }
+    }
+    if (copyOpen && routine != null) CopyRoutineDialog(vm, state, routine, onDismiss = { copyOpen = false })
     if (aiOpen) BuildWithAiDialog(vm, childId, type.raw, onDismiss = { aiOpen = false }, onDraft = { d -> applyDraft(d); aiOpen = false }, onPaywall = { aiOpen = false; onPaywall("gate_ai_routine") })
 }
 

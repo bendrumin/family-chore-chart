@@ -23,6 +23,8 @@ struct RoutineBuilderView: View {
     @State private var showingAI = false
     @State private var upgradePaywallSource: String?
     @State private var aiNote: String?
+    @State private var iconPickerIndex: Int?
+    @State private var showingCopy = false
     
     struct EditableStep: Identifiable {
         let id: UUID
@@ -32,6 +34,9 @@ struct RoutineBuilderView: View {
         /// A picture for the step (Premium): its storage path and a preview URL.
         var imagePath: String? = nil
         var imageURL: URL? = nil
+        /// The icon came from the title, so a new title may replace it.
+        /// Builder-only; never saved.
+        var iconSuggested = false
     }
     
     private var isEditing: Bool { existingRoutine != nil }
@@ -60,6 +65,18 @@ struct RoutineBuilderView: View {
                 detailsSection
                 stepsSection
                 extrasSection
+
+                if existingRoutine != nil, manager.children.count > 1 {
+                    Section {
+                        Button {
+                            showingCopy = true
+                        } label: {
+                            Label("Copy to other kids", systemImage: "doc.on.doc")
+                        }
+                    } footer: {
+                        Text("Copies the saved routine. Save your changes first if you want them copied too.")
+                    }
+                }
                 
                 if let errorMessage = errorMessage {
                     Section {
@@ -67,6 +84,23 @@ struct RoutineBuilderView: View {
                             .foregroundColor(.red)
                             .font(.subheadline)
                     }
+                }
+            }
+            // On the Form itself, not inside the steps ForEach: a sheet on
+            // lazy Form rows can tear down the builder sheet that presents it.
+            .sheet(isPresented: Binding(get: { iconPickerIndex != nil }, set: { if !$0 { iconPickerIndex = nil } })) {
+                if let index = iconPickerIndex, steps.indices.contains(index) {
+                    StepIconPickerSheet(stepTitle: steps[index].title, current: steps[index].icon) { icon in
+                        guard steps.indices.contains(index) else { return }
+                        steps[index].icon = icon
+                        steps[index].iconSuggested = false
+                    }
+                }
+            }
+            .sheet(isPresented: $showingCopy) {
+                if let existing = existingRoutine {
+                    CopyRoutineSheet(routine: existing)
+                        .environmentObject(manager)
                 }
             }
             .navigationTitle(isEditing ? "Edit Routine" : "New Routine")
@@ -353,24 +387,30 @@ struct RoutineBuilderView: View {
             
             ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
                 HStack(spacing: 12) {
-                    Text("\(index + 1)")
-                        .font(.caption)
-                        .fontWeight(.bold)
-                        .foregroundColor(.white)
-                        .frame(width: 24, height: 24)
-                        .background(Color.fromHex(selectedColor))
-                        .clipShape(Circle())
+                    // The step's icon, tappable: pick any icon, or keep the
+                    // one suggested from the title.
+                    Button {
+                        iconPickerIndex = index
+                    } label: {
+                        AdaptiveIcon(icon: steps[index].icon, fallbackSymbol: "circle", tint: .choreStarTextSecondary, iconSize: 22)
+                            .font(.title3)
+                            .frame(width: 40, height: 40)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .strokeBorder(Color.fromHex(selectedColor).opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                            )
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(String(localized: "Change icon for step \(index + 1): \(steps[index].title)"))
                     
                     VStack(alignment: .leading, spacing: 4) {
                         TextField("Step title", text: Binding(
                             get: { steps[index].title },
-                            set: { steps[index].title = $0 }
+                            set: { setStepTitle(index, $0) }
                         ))
                         .font(.subheadline)
                         
                         HStack {
-                            AdaptiveIcon(icon: steps[index].icon, fallbackSymbol: "circle", tint: .choreStarTextSecondary, iconSize: 14)
-                            
                             if let minutes = steps[index].durationMinutes, minutes > 0 {
                                 Text("\(minutes) min")
                                     .font(.caption)
@@ -411,7 +451,6 @@ struct RoutineBuilderView: View {
             .onMove { source, destination in
                 steps.move(fromOffsets: source, toOffset: destination)
             }
-            
             Button {
                 steps.append(EditableStep(id: UUID(), title: "", icon: "📝", durationMinutes: nil))
             } label: {
@@ -422,6 +461,18 @@ struct RoutineBuilderView: View {
     }
     
     // MARK: - Actions
+
+    /// A typed title suggests an icon, until the parent picks one themselves.
+    private func setStepTitle(_ index: Int, _ title: String) {
+        guard steps.indices.contains(index) else { return }
+        steps[index].title = title
+        if let next = StepIconSuggester.iconAfterTitleChange(
+            title: title, currentIcon: steps[index].icon, wasSuggested: steps[index].iconSuggested
+        ) {
+            steps[index].icon = next.icon
+            steps[index].iconSuggested = next.suggested
+        }
+    }
     
     private func applyTemplate(_ template: RoutineTemplate) {
         name = template.name

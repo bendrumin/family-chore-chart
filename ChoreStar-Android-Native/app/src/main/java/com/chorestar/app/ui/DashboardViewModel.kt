@@ -681,6 +681,33 @@ class DashboardViewModel(
             .onSuccess { c -> _state.update { it.copy(chores = it.chores + c) }; refresh() }
     }
 
+    /**
+     * Copy chores to other kids (and "Every kid does it" on a new chore). Kids
+     * who already have a chore with that name are skipped.
+     */
+    suspend fun copyChores(templates: List<NewChoreRow>, targets: List<String>): CopyOutcome {
+        val s = _state.value
+        val plan = com.chorestar.app.data.CopyToKids.planChores(templates, targets, s.chores.map { it.childId to it.name })
+        if (plan.rows.isEmpty()) return CopyOutcome.Done(added = 0, skipped = plan.skipped, kidIds = emptyList())
+        val room = com.chorestar.app.data.CopyToKids.roomLeft(s.chores.size, s.choreLimit)
+        if (room != null && plan.rows.size > room) return CopyOutcome.Limit(plan.rows.size, s.choreLimit)
+        return runCatching { repository.createChores(plan.rows) }.fold(
+            onSuccess = { refresh(); CopyOutcome.Done(plan.rows.size, plan.skipped, plan.rows.map { it.childId }.distinct()) },
+            onFailure = { e ->
+                if (e.message?.contains("free_limit_chores") == true) CopyOutcome.Limit(plan.rows.size, s.choreLimit)
+                else CopyOutcome.Failed(e.message)
+            },
+        )
+    }
+
+    suspend fun copyRoutine(routine: Routine, targets: List<String>): CopyOutcome =
+        runCatching { repository.premium.copyRoutine(routine.id, targets) }.fold(
+            onSuccess = { r -> refresh(); CopyOutcome.RoutineDone(r.kidNames, r.skippedNames, r.photosDropped) },
+            onFailure = { e -> CopyOutcome.Failed(e.message) },
+        )
+
+    fun showChoreUpgrade() = _state.update { it.copy(upgradePrompt = LimitType.Chores) }
+
     suspend fun updateChore(choreId: String, row: NewChoreRow): Result<Unit> =
         runCatching { repository.updateChore(choreId, row) }.onSuccess { refresh() }
 
@@ -749,6 +776,14 @@ sealed interface PinChange {
 }
 
 class LimitReached : Exception("limit")
+
+/** How a copy to other kids ended (CopyToKidsDialog). */
+sealed interface CopyOutcome {
+    data class Done(val added: Int, val skipped: Int, val kidIds: List<String>) : CopyOutcome
+    data class RoutineDone(val kidNames: List<String>, val skippedNames: List<String>, val photosDropped: Int) : CopyOutcome
+    data class Limit(val adding: Int, val limit: Int) : CopyOutcome
+    data class Failed(val message: String?) : CopyOutcome
+}
 
 /** The starter reward set the web ships (lib/constants/rewards.ts). */
 val STARTER_REWARDS: List<Triple<String, String, Int>> = listOf(

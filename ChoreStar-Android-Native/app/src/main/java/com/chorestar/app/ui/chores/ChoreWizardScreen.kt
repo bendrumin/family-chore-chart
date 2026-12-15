@@ -105,6 +105,10 @@ fun ChoreWizardScreen(vm: DashboardViewModel, preselectedChildId: String?, onDon
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var categoryMenu by remember { mutableStateOf(false) }
+    // "Every kid does it": one ordinary copy per ticked kid (free).
+    var everyKid by remember { mutableStateOf(false) }
+    var alsoFor by remember { mutableStateOf(emptySet<String>()) }
+    val otherKids = state.children.filter { it.id != childId }
     val weekendStyle = remember(state.settings?.timezone) { WeekendStyle.infer(state.settings?.timezone) }
 
     LaunchedEffect(childId) { vm.loadSuggestions(childId) }
@@ -119,6 +123,17 @@ fun ChoreWizardScreen(vm: DashboardViewModel, preselectedChildId: String?, onDon
         saving = true; error = null
         val row = NewChoreRow(name = name.trim(), childId = cid, rewardCents = cents, category = category.raw, icon = icon, color = color,
             notes = notes.trim().ifEmpty { null }, daysOfWeek = ChoreSchedule.normalized(days), requiresPhoto = requiresPhoto)
+        val extra = otherKids.map { it.id }.filter { it in alsoFor }
+        if (everyKid && extra.isNotEmpty()) {
+            scope.launch {
+                when (val o = vm.copyChores(listOf(row), listOf(cid) + extra)) {
+                    is com.chorestar.app.ui.CopyOutcome.Limit -> { saving = false; vm.showChoreUpgrade() }
+                    is com.chorestar.app.ui.CopyOutcome.Failed -> { saving = false; error = o.message }
+                    else -> { saving = false; onDone() }
+                }
+            }
+            return
+        }
         scope.launch {
             val result = vm.createChore(row)
             saving = false
@@ -156,6 +171,26 @@ fun ChoreWizardScreen(vm: DashboardViewModel, preselectedChildId: String?, onDon
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             state.children.forEach { c ->
                                 FilterChip(selected = c.id == childId, onClick = { childId = c.id }, label = { Text(c.name) }, leadingIcon = { ChildAvatar(c, 22.dp) })
+                            }
+                        }
+                    }
+                    if (childId != null && otherKids.isNotEmpty()) {
+                        Column {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.every_kid_does_it), style = MaterialTheme.typography.bodyLarge)
+                                    Text(stringResource(R.string.every_kid_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Switch(checked = everyKid, onCheckedChange = { on -> everyKid = on; if (on) alsoFor = otherKids.map { it.id }.toSet() })
+                            }
+                            if (everyKid) {
+                                Spacer(Modifier.height(6.dp))
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    otherKids.forEach { c ->
+                                        FilterChip(selected = c.id in alsoFor, onClick = { alsoFor = if (c.id in alsoFor) alsoFor - c.id else alsoFor + c.id },
+                                            label = { Text(c.name) }, leadingIcon = { ChildAvatar(c, 22.dp) })
+                                    }
+                                }
                             }
                         }
                     }

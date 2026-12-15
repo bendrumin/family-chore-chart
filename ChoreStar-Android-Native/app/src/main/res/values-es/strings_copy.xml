@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy to other kids and step icons (December 2026), in all four languages. -->
+<resources>
+    <string name="every_kid_does_it">Todos los niños lo hacen</string>
+    <string name="other_kids">Otros niños</string>
+    <string name="every_kid_footer">Cada niño recibe su propia copia para marcar.</string>
+    <string name="copy_to_other_kids">Copiar a otros niños</string>
+    <string name="copy_chore_footer">Copia esta tarea tal como está ahora, incluidos los cambios que no has guardado.</string>
+    <string name="copy_routine_footer">Copia la rutina guardada. Guarda tus cambios primero si quieres que también se copien.</string>
+    <string name="copy_named">Copiar “%1$s”</string>
+    <string name="copy_chore_message">Cada niño recibe su propia copia para marcar. Se omite a los niños que ya tienen una tarea con este nombre.</string>
+    <string name="copy_routine_message">Copia la rutina guardada con sus pasos, temporizadores y recompensa. Cada niño recibe su propia copia. Se omite a los niños que ya tienen una rutina con este nombre.</string>
+    <string name="copy_to_n_kids">Copiar a %1$d niños</string>
+    <string name="copy_add_kid_first">Primero agrega otro niño y luego podrás copiarle.</string>
+    <string name="copy_nothing_new">Nada nuevo que copiar: todos los niños que elegiste ya lo tienen.</string>
+    <string name="copy_done">%1$s se copió a %2$s.</string>
+    <string name="copy_already_had">%1$s ya lo tenía.</string>
+    <string name="copy_photos_dropped">Las fotos de los pasos no se copiaron: agregar fotos a los pasos requiere Premium. Los pasos muestran sus íconos.</string>
+    <string name="copy_limit">Eso agregaría %1$d tareas y superaría las %2$d del plan gratuito.</string>
+    <string name="copy_failed">No se pudo copiar. Inténtalo de nuevo.</string>
+    <string name="name_and">%1$s y %2$s</string>
+    <string name="change_step_icon">Cambiar el ícono del paso %1$d</string>
+    <string name="step_icon">Ícono del paso</string>
+</resources>

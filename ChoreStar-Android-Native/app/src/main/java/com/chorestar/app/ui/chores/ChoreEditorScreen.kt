@@ -104,6 +104,11 @@ fun ChoreEditorScreen(vm: DashboardViewModel, chore: Chore?, preselectedChildId:
     var error by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var categoryMenu by remember { mutableStateOf(false) }
+    // "Every kid does it" (new chore) and "Copy to other kids" (edit).
+    var everyKid by remember { mutableStateOf(false) }
+    var alsoFor by remember { mutableStateOf(emptySet<String>()) }
+    var copyOpen by remember { mutableStateOf(false) }
+    val otherKids = state.children.filter { it.id != childId }
 
     val weekendStyle = remember(state.settings?.timezone) { WeekendStyle.infer(state.settings?.timezone) }
 
@@ -121,6 +126,17 @@ fun ChoreEditorScreen(vm: DashboardViewModel, chore: Chore?, preselectedChildId:
             name = name.trim(), childId = cid, rewardCents = cents, category = category.raw, icon = icon, color = color,
             notes = notes.trim().ifEmpty { null }, daysOfWeek = ChoreSchedule.normalized(days), requiresPhoto = requiresPhoto,
         )
+        if (chore == null && everyKid && alsoFor.isNotEmpty()) {
+            // One statement for every kid, so the free-plan cap takes all or none.
+            scope.launch {
+                when (val o = vm.copyChores(listOf(row), listOf(cid) + otherKids.map { it.id }.filter { it in alsoFor })) {
+                    is com.chorestar.app.ui.CopyOutcome.Limit -> { saving = false; vm.showChoreUpgrade() }
+                    is com.chorestar.app.ui.CopyOutcome.Failed -> { saving = false; error = o.message }
+                    else -> { saving = false; onDone() }
+                }
+            }
+            return
+        }
         scope.launch {
             val result = if (chore == null) vm.createChore(row).map { } else vm.updateChore(chore.id, row)
             saving = false
@@ -192,6 +208,36 @@ fun ChoreEditorScreen(vm: DashboardViewModel, chore: Chore?, preselectedChildId:
                             leadingIcon = { ChildAvatar(c, 22.dp) },
                         )
                     }
+                }
+            }
+
+            if (chore == null && childId != null && otherKids.isNotEmpty()) {
+                Section(stringResource(R.string.other_kids)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("👨‍👩‍👧‍👦 " + stringResource(R.string.every_kid_does_it), style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.every_kid_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = everyKid, onCheckedChange = { on -> everyKid = on; if (on) alsoFor = otherKids.map { it.id }.toSet() })
+                    }
+                    if (everyKid) {
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            otherKids.forEach { c ->
+                                FilterChip(
+                                    selected = c.id in alsoFor, onClick = { alsoFor = if (c.id in alsoFor) alsoFor - c.id else alsoFor + c.id },
+                                    label = { Text(c.name) }, leadingIcon = { ChildAvatar(c, 22.dp) },
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (chore != null && otherKids.isNotEmpty()) {
+                Column {
+                    OutlinedButton(onClick = { copyOpen = true }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                        Text("📋 " + stringResource(R.string.copy_to_other_kids))
+                    }
+                    Text(stringResource(R.string.copy_chore_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -292,6 +338,22 @@ fun ChoreEditorScreen(vm: DashboardViewModel, chore: Chore?, preselectedChildId:
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    if (copyOpen) {
+        val template = NewChoreRow(
+            name = name.trim(), childId = childId ?: "", rewardCents = cents, category = category.raw, icon = icon, color = color,
+            notes = notes.trim().ifEmpty { null }, daysOfWeek = ChoreSchedule.normalized(days), requiresPhoto = requiresPhoto,
+        )
+        com.chorestar.app.ui.components.CopyToKidsDialog(
+            title = stringResource(R.string.copy_named, name.trim()),
+            message = stringResource(R.string.copy_chore_message),
+            kids = otherKids,
+            itemName = name.trim(),
+            onCopy = { ids -> vm.copyChores(listOf(template), ids) },
+            onSeePremium = { vm.showChoreUpgrade() },
+            onDismiss = { copyOpen = false },
+        )
     }
 
     if (confirmDelete && chore != null) {

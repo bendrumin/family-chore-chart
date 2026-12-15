@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy to other kids and step icons (December 2026), in all four languages. -->
+<resources>
+    <string name="every_kid_does_it">Todas as crianças fazem</string>
+    <string name="other_kids">Outras crianças</string>
+    <string name="every_kid_footer">Cada criança recebe a própria cópia para marcar.</string>
+    <string name="copy_to_other_kids">Copiar para outras crianças</string>
+    <string name="copy_chore_footer">Copia esta tarefa como está agora, incluindo as alterações que você ainda não salvou.</string>
+    <string name="copy_routine_footer">Copia a rotina salva. Salve suas alterações primeiro se quiser que elas também sejam copiadas.</string>
+    <string name="copy_named">Copiar “%1$s”</string>
+    <string name="copy_chore_message">Cada criança recebe a própria cópia para marcar. Crianças que já têm uma tarefa com este nome são puladas.</string>
+    <string name="copy_routine_message">Copia a rotina salva com os passos, temporizadores e recompensa. Cada criança recebe a própria cópia. Crianças que já têm uma rotina com este nome são puladas.</string>
+    <string name="copy_to_n_kids">Copiar para %1$d crianças</string>
+    <string name="copy_add_kid_first">Adicione outra criança primeiro e depois você poderá copiar para ela.</string>
+    <string name="copy_nothing_new">Nada novo para copiar: todas as crianças que você escolheu já têm.</string>
+    <string name="copy_done">%1$s copiada para %2$s.</string>
+    <string name="copy_already_had">%1$s já tinha.</string>
+    <string name="copy_photos_dropped">As fotos dos passos não foram copiadas: adicionar fotos aos passos exige o Premium. Os passos mostram os ícones.</string>
+    <string name="copy_limit">Isso adicionaria %1$d tarefas, passando das %2$d do plano gratuito.</string>
+    <string name="copy_failed">Não foi possível copiar. Tente novamente.</string>
+    <string name="name_and">%1$s e %2$s</string>
+    <string name="change_step_icon">Trocar o ícone do passo %1$d</string>
+    <string name="step_icon">Ícone do passo</string>
+</resources>

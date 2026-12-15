@@ -5,6 +5,7 @@ struct RoutinesListView: View {
     @State private var showingBuilder = false
     @State private var showingStarters = false
     @State private var editingRoutine: Routine?
+    @State private var copyingRoutine: Routine?
     @State private var filterType: RoutineFilterType = .all
     
     enum RoutineFilterType: String, CaseIterable {
@@ -127,6 +128,14 @@ struct RoutinesListView: View {
                                                 Label("Edit", systemImage: "pencil")
                                             }
 
+                                            if manager.children.count > 1 {
+                                                Button {
+                                                    copyingRoutine = routine
+                                                } label: {
+                                                    Label("Copy to other kids", systemImage: "doc.on.doc")
+                                                }
+                                            }
+
                                             Button(role: .destructive) {
                                                 Task {
                                                     try? await manager.deleteRoutine(routineId: routine.id)
@@ -180,6 +189,9 @@ struct RoutinesListView: View {
         }
         .sheet(item: $editingRoutine) { routine in
             RoutineBuilderView(existingRoutine: routine)
+        }
+        .sheet(item: $copyingRoutine) { routine in
+            CopyRoutineSheet(routine: routine)
         }
     }
     
