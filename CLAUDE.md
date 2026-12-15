@@ -19,15 +19,15 @@ ChoreStar is a family chore tracking app that gamifies household tasks for kids.
 
 Kid login is a core differentiator. Children don't need email accounts or passwords. The flow:
 
-1. **Parent sets up a family code** — auto-generated 6-character code shown in Settings > Family tab, stored in `profiles.kid_login_code`
-2. **Parent sets a PIN per child** — 4-digit PIN set in the child's edit modal, hashed and stored in `child_pins` (never stored in plain text)
-3. **Kid goes to `/kid-login`** — enters the family code, which loads all children in that family
-4. **Kid picks their name and enters their PIN** — verified via `POST /api/child-pin/verify`, which creates a temporary session token in `kid_sessions` (expires in 8 hours)
+1. **Parent sets up a family code** — auto-generated 8-character hex code (`lib/auth/signup-profile.ts`), stored in `profiles.kid_login_code`. Parents find it, with a QR code, via the dashboard header's **Kid login** button (`components/dashboard/kid-device-modal.tsx`) or Settings > Family
+2. **Parent sets a PIN per child** — 4-6 digit PIN set in the child's edit modal, salted, hashed and stored in `child_pins` (never stored in plain text)
+3. **Kid goes to `/kid-login`** — enters the family code, or opens the family's link `/kid-login/<code>` directly. After a successful PIN the device remembers the code (`lib/kid/remembered-family.ts`), so logout and bare `/kid-login` go straight back to that family's PIN pad; `/kid-login?change=1` forgets it
+4. **Kid enters their PIN** — on the web there is no name picker: `POST /api/child-pin/verify` checks the PIN against every kid in that family and signs in whichever kid it matches, creating a temporary session token in `kid_sessions` (expires in 8 hours). The PIN pad's Go! key appears at 4 digits; 6 digits submit on their own. iOS (`KidLoginView`) and Android (`KidLoginScreen`) kid login work the same way, family code then PIN; only Android's `ChildAuthScreen`, which enters kid mode from inside a parent's signed-in app, has the kid pick their name first
 5. **Kid lands on `/kid/[childId]`** — a dedicated kid-mode dashboard with large buttons, playful animations, and their routines
 
 The kid session token is stored in `localStorage` under the `kidMode` key. Kid-mode API requests pass it as `Authorization: Bearer <token>`. The service-role client is used server-side to bypass RLS for kid operations since kids aren't authenticated Supabase users.
 
-Key files: `app/kid-login/`, `app/kid/[childId]/`, `app/api/child-pin/`, `lib/hooks/useChildPin.ts`
+Key files: `app/kid-login/`, `app/kid/[childId]/`, `app/api/child-pin/`, `lib/hooks/useChildPin.ts`, `lib/kid/remembered-family.ts`, `public/kid-manifest.json` (kid mode's own Home Screen manifest)
 
 ### Routines — The Killer Feature
 
