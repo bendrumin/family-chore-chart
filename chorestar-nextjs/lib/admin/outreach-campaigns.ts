@@ -21,6 +21,19 @@ export interface OutreachPreset {
   steps: { campaign: string; emails?: string[] }[]
 }
 
+/**
+ * Free families with a web upgrade-screen view (paywall_events, platform web)
+ * from Oct 13, when tracking began, to the Dec 14 2026 Stripe fix. Checkout
+ * never reached Stripe, so whether they tapped it is unknown; the email says "if".
+ */
+const CHECKOUT_BROKEN_FAMILIES = new Set([
+  '1c27bc04-b30d-4402-9be5-e3cc9612a873',
+  '6926ac43-ddf2-464a-b9f6-58f04f96338c',
+  'ac9369a6-8502-4b8e-904d-757c885e2413',
+  '4ee93965-719f-442b-bd8a-caad73e63fff',
+  'cedc4895-69ec-4401-a8d0-15bb26c00e51',
+])
+
 function getFirstName(user: PowerUserStat): string | null {
   const local = (user.email || '').split('@')[0] || ''
   const known: Record<string, string | null> = {
@@ -330,6 +343,36 @@ I noticed you haven't added a kid yet. That's where most people pause, so here's
 That's all it takes to get started. Routines, allowance and Star Pets can wait until you want them.
 
 If something got in the way or it wasn't what you expected, just reply. I read every one.
+
+Ben
+chorestar.app`
+    },
+  },
+
+  'checkout-broken': {
+    id: 'checkout-broken',
+    label: 'Sorry: web checkout was broken',
+    description:
+      'One-off (Dec 2026). Free families who saw the upgrade screen on the web while checkout was broken (Feb to Dec 14, tracked from Oct 13)',
+    selectRecipients(report) {
+      return excludeFounder(
+        (report.allUsers || []).filter((u) => CHECKOUT_BROKEN_FAMILIES.has(u.userId) && u.subscription === 'free')
+      )
+    },
+    subject() {
+      return 'Sorry, our upgrade button was broken'
+    },
+    text(user) {
+      const hi = greeting(user)
+      return `${hi}
+
+I'm Ben, and I make ChoreStar. If you tapped to try Premium on chorestar.app in the last few months and got an error, that was our fault, not yours. A setting on our side stopped checkout from opening. Nobody was charged.
+
+It's fixed now. If you'd still like to try Premium, it starts with 7 days free and you can cancel any time: Settings > Billing on chorestar.app. If you start a trial, reply to this email and I'll add an extra week to it.
+
+And if you never hit the error, sorry for the extra email. Your free plan is exactly as it was.
+
+Thanks for using ChoreStar.
 
 Ben
 chorestar.app`

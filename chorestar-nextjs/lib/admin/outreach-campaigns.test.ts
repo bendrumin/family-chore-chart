@@ -39,4 +39,22 @@ assert.match(body, /4-digit PIN/)
 // Works for app and web signups alike: no web-only dashboard link, no em dashes.
 assert.ok(!body.includes('/dashboard'))
 assert.ok(!`${subject}${body}`.includes('—'))
+// Sorry, checkout was broken: only the listed families, only while still free.
+const broken = OUTREACH_CAMPAIGNS['checkout-broken']
+const listed = '1c27bc04-b30d-4402-9be5-e3cc9612a873'
+const pickedBroken = broken
+  .selectRecipients({ allUsers: [
+    user({ userId: listed, email: 'listed@example.com' }),
+    user({ userId: '4ee93965-719f-442b-bd8a-caad73e63fff', email: 'upgraded@example.com', subscription: 'premium' }),
+    user({ userId: 'not-listed', email: 'other@example.com' }),
+  ] } as unknown as PowerUserReport)
+  .map((u) => u.email)
+assert.deepEqual(pickedBroken, ['listed@example.com'])
+assert.equal(getRecipientSubject('checkout-broken', broken, user({})), 'Sorry, our upgrade button was broken')
+const sorry = broken.text(user({}))
+assert.match(sorry, /Nobody was charged/)
+assert.match(sorry, /7 days free/)
+assert.match(sorry, /add an extra week/)
+assert.ok(!sorry.includes('—'))
+
 console.log('outreach-campaigns: ok')

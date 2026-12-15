@@ -17,6 +17,7 @@ const INTERNAL_SLUGS = [
   'paid-never-started',
   'app-review',
   'app-invite',
+  'checkout-broken',
 ]
 
 /** Strip accidental internal prefixes/tags from a subject before send. */
