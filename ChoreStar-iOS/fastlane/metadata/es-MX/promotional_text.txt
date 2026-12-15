@@ -1,1 +1,1 @@
-Nuevo en 2.6.6: inicia sesión con Google. Un toque, sin contraseña, y la misma familia si el correo coincide.
+Nuevo en 2.7.0: copia tareas y rutinas a todos tus hijos a la vez y elige un ícono para cada paso de rutina.

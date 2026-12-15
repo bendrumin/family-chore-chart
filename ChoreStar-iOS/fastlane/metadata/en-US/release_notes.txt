@@ -1,6 +1,7 @@
-Version 2.6.6: sign in with Google.
+Version 2.7.0: copy chores and routines to your other kids, and pick an icon for any routine step.
 
-• Sign in with Google sits next to Sign in with Apple: one tap, no password to remember
-• If your ChoreStar account uses the same email as your Google account, it opens your same family
+• New chore: choose "Every kid does it" and each kid gets their own copy in one step
+• Editing a chore or routine: "Copy to other kids" adds it to the kids you pick, and skips anyone who already has it
+• Routine steps you type yourself get a matching icon, and you can tap the icon to choose a different one
 
 Questions or feedback are welcome at hi@chorestar.app

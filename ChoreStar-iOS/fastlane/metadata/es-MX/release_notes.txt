@@ -1,6 +1,7 @@
-Versión 2.6.6: inicia sesión con Google.
+Versión 2.7.0: copia tareas y rutinas a tus otros hijos y elige un ícono para cualquier paso de una rutina.
 
-• Iniciar sesión con Google está junto a Iniciar sesión con Apple: un toque, sin contraseña que recordar
-• Si tu cuenta de ChoreStar usa el mismo correo que tu cuenta de Google, se abre tu misma familia
+• Nueva tarea: elige "Todos los niños lo hacen" y cada uno recibe su propia copia en un solo paso
+• Al editar una tarea o rutina: "Copiar a otros niños" la agrega a los niños que elijas y omite a quien ya la tenga
+• Los pasos de rutina que escribes tú mismo reciben un ícono a juego, y puedes tocar el ícono para elegir otro
 
 Escríbenos con tus preguntas o comentarios a hi@chorestar.app

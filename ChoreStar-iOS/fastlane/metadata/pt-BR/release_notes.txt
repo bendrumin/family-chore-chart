@@ -1,6 +1,7 @@
-Versão 2.6.6: entre com o Google.
+Versão 2.7.0: copie tarefas e rotinas para seus outros filhos e escolha um ícone para qualquer passo de rotina.
 
-• Entrar com o Google fica ao lado de Entrar com a Apple: um toque, sem senha para lembrar
-• Se sua conta do ChoreStar usa o mesmo e-mail da sua conta do Google, ela abre a mesma família
+• Nova tarefa: escolha "Todas as crianças fazem" e cada uma recebe sua própria cópia de uma vez
+• Ao editar uma tarefa ou rotina: "Copiar para outras crianças" adiciona para as crianças que você escolher e pula quem já tem
+• Passos de rotina que você digita ganham um ícone combinando, e você pode tocar no ícone para escolher outro
 
 Perguntas ou sugestões são bem-vindas em hi@chorestar.app

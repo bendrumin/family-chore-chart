@@ -25,8 +25,13 @@ data class ChangelogFeature(val icon: String, val title: String, val description
 data class ChangelogEntry(val version: String, val date: String, val title: String, val features: List<ChangelogFeature>)
 
 object Changelog {
-    const val LATEST = "2026.12.1"
+    const val LATEST = "2026.12.2"
     val entries = listOf(
+        ChangelogEntry("2026.12.2", "December 2026", "Same Chores, Every Kid", listOf(
+            ChangelogFeature("👨‍👩‍👧‍👦", "Every Kid Does It", "When you add a chore, choose Every kid does it and pick the kids. Each one gets their own copy to check off and earn from, so you only type it once."),
+            ChangelogFeature("📋", "Copy Chores and Routines", "Copy a chore from its edit screen, or a routine from its menu. Steps, timers and rewards come along, and kids who already have it are skipped."),
+            ChangelogFeature("🪥", "Icons for Your Own Steps", "Routine steps you type yourself pick a matching icon (type Brush teeth and it gets a toothbrush), and you can tap any step's icon to choose a different one."),
+        )),
         ChangelogEntry("2026.12.1", "December 2026", "Continue with Google", listOf(
             ChangelogFeature("🔑", "Sign In with Google", "The sign-in screen has Continue with Google: one tap, no password to remember. If your ChoreStar account uses the same email as your Google account, it opens your same family."),
         )),

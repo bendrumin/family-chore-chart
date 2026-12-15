@@ -1,1 +1,1 @@
-New in 2.6.6: sign in with Google. One tap, no password, and the same family if the email matches.
+New in 2.7.0: copy chores and routines to every kid at once, and pick an icon for any routine step.

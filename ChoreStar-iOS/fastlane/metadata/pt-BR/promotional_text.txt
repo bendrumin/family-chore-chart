@@ -1,1 +1,1 @@
-Novo na 2.6.6: entre com o Google. Um toque, sem senha, e a mesma família se o e-mail for o mesmo.
+Novo na 2.7.0: copie tarefas e rotinas para todos os filhos de uma vez e escolha um ícone para cada passo de rotina.
