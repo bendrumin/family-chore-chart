@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { GRADIENT, GRADIENT_TEXT, ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
 import {
   Menu, X, Home, LayoutDashboard, BookOpen, Handshake,
-  HelpCircle, Mail, Sparkles, LogOut,
+  HelpCircle, Mail, Sparkles, LogOut, Tablet,
 } from 'lucide-react'
 import { ChoreStarLogo } from '@/components/brand/logo'
 import { applyThemeMode, clearStoredThemeMode, clearStoredThemeVars } from '@/lib/utils/theme-mode'
@@ -142,6 +142,21 @@ export function SiteNav() {
                 </Link>
               </div>
             )}
+            {isLoggedIn !== null && (
+              <Link
+                href="/kid-login"
+                data-testid="nav-kid-login"
+                className={`items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
+                  isLoggedIn
+                    ? 'inline-flex hover:bg-white/15 dark:hover:bg-white/[0.08]'
+                    // Logged out on a small phone, Sign In + Sign Up fill the bar; the hero has the link.
+                    : 'hidden min-[400px]:inline-flex text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                }`}
+              >
+                <Tablet className="w-4 h-4 hidden sm:block" aria-hidden />
+                Kid Login
+              </Link>
+            )}
             {isLoggedIn === true && (
               <Link
                 href="/dashboard"
@@ -154,7 +169,7 @@ export function SiteNav() {
               <>
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  className="inline-flex items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 >
                   Sign In
                 </Link>
@@ -203,6 +218,7 @@ export function SiteNav() {
             <div className="flex-1 py-3 px-3 space-y-1 overflow-y-auto">
               <NavLink href="/" icon={<Home className="w-5 h-5 shrink-0" />} label="Home" onClick={() => setIsNavOpen(false)} />
               <NavLink href="/dashboard" icon={<LayoutDashboard className="w-5 h-5 shrink-0" />} label="Dashboard" onClick={() => setIsNavOpen(false)} />
+              <NavLink href="/kid-login" icon={<Tablet className="w-5 h-5 shrink-0" />} label="Kid login" onClick={() => setIsNavOpen(false)} />
               <NavLink href="/how-to" icon={<BookOpen className="w-5 h-5 shrink-0" />} label="How-to guides" onClick={() => setIsNavOpen(false)} />
               <NavLink href="/blog" icon={<BookOpen className="w-5 h-5 shrink-0" />} label="Blog" onClick={() => setIsNavOpen(false)} />
               <NavLink href="/partners" icon={<Handshake className="w-5 h-5 shrink-0" />} label="Partners" onClick={() => setIsNavOpen(false)} />

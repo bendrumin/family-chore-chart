@@ -11,7 +11,7 @@ import { HideOnAndroidShell } from '@/components/payment/hide-on-android-shell'
 import {
   LayoutDashboard,
   BookOpen,
-  Handshake,
+  Tablet,
   Crown,
   ArrowRight,
   Users,
@@ -67,10 +67,10 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
             description="Tips for getting the most out of ChoreStar"
           />
           <QuickAction
-            href="/partners"
-            icon={<Handshake className="w-6 h-6" />}
-            title="Partners"
-            description="Collaboration opportunities"
+            href="/kid-login"
+            icon={<Tablet className="w-6 h-6" />}
+            title="Kid Login"
+            description="Open your kids' login on this device"
           />
         </div>
 

@@ -132,6 +132,14 @@ export function LoginForm({ next = '/dashboard' }: { next?: string }) {
         </Link>
       </p>
 
+      {/* Kids sign in with the family code and their PIN, not here */}
+      <p className="text-center text-gray-600 dark:text-gray-300">
+        Signing in as a kid?{' '}
+        <Link href="/kid-login" className="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 font-semibold">
+          Kid login
+        </Link>
+      </p>
+
       {/* Resend Confirmation Link */}
       <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         Didn't receive your confirmation email?{' '}

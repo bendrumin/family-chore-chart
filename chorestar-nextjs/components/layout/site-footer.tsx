@@ -50,6 +50,11 @@ export function SiteFooter() {
                   Dashboard
                 </Link>
               </li>
+              <li>
+                <Link href="/kid-login" className="text-sm hover:text-white transition-colors">
+                  Kid Login
+                </Link>
+              </li>
             </ul>
           </div>
 

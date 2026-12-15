@@ -39,6 +39,12 @@ export function HomeHero() {
             Sign in
           </Link>
         </div>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 text-center lg:text-left">
+          A kid signing in?{' '}
+          <Link href="/kid-login" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            Kid login
+          </Link>
+        </p>
         <ul className="flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400 mb-8">
           {['Free plan: 3 kids, 20 chores', 'No credit card', 'Kids need no email'].map((t) => (
             <li key={t} className="inline-flex items-center gap-1.5">

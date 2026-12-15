@@ -3,14 +3,15 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { toast } from 'sonner'
-import { Copy, Tablet } from 'lucide-react'
+import { Copy, LogIn, Tablet } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 /**
  * Getting a kid onto their own device: the family code, a QR code that opens
  * /kid-login/<code> with it filled in, and the link to send. Opened by the
  * discovery tip `kid_device` (lib/engagement/discovery.ts) for families whose
- * kids have PINs but haven't signed in themselves lately.
+ * kids have PINs but haven't signed in themselves lately, by the dashboard
+ * header's Kid login button and drawer item, and from Settings > Family.
  */
 export function kidLoginUrl(familyCode: string, origin = 'https://chorestar.app'): string {
   return `${origin}/kid-login/${encodeURIComponent(familyCode)}`
@@ -119,6 +120,15 @@ export function KidDeviceModal({
               <Copy className="w-4 h-4" aria-hidden />
               Copy the link to send
             </button>
+            {/* Handing this device to a kid: no typing the URL. */}
+            <a
+              href={url ?? '/kid-login'}
+              data-testid="kid-device-open-here"
+              className="w-full min-h-[44px] rounded-xl font-bold inline-flex items-center justify-center gap-2 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800"
+            >
+              <LogIn className="w-4 h-4" aria-hidden />
+              Open kid login on this device
+            </a>
           </div>
         )}
       </DialogContent>

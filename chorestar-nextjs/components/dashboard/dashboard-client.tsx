@@ -43,7 +43,7 @@ const NameFamilyDialog = dynamic(() => import('@/components/onboarding/name-fami
 import { SettingsProvider, useSettings } from '@/lib/contexts/settings-context'
 import { logPaywallOpen } from '@/lib/utils/paywall-events'
 import { getWeekStart } from '@/lib/utils/date-helpers'
-import { Plus, HelpCircle, Mail, ListTodo, Repeat, BookOpen, Sparkles, Menu, X, LogOut, Home, Handshake, Shield } from 'lucide-react'
+import { Plus, HelpCircle, Mail, ListTodo, Repeat, BookOpen, Sparkles, Menu, X, LogOut, Home, Handshake, Shield, Tablet } from 'lucide-react'
 import Link from 'next/link'
 import { ChoreStarLogo } from '@/components/brand/logo'
 import type { Database } from '@/lib/supabase/database.types'
@@ -400,11 +400,19 @@ function DashboardContent({
   // A feature suggested by the discover or trial card: open where it lives.
   const [inTrial, setInTrial] = useState(false)
   const [kidDeviceOpen, setKidDeviceOpen] = useState(false)
+  // The header button and drawer speak to all the kids; the discover tip to one.
+  const [kidDeviceForAll, setKidDeviceForAll] = useState(false)
+  const openKidLogin = () => {
+    setIsNavOpen(false)
+    setKidDeviceForAll(true)
+    setKidDeviceOpen(true)
+  }
   const openFeature = (id: FeatureId) => {
     const firstKid = children[0]
     if (id === 'kid_login') {
       if (firstKid) setEditingChild(firstKid)
     } else if (id === 'kid_device') {
+      setKidDeviceForAll(false)
       setKidDeviceOpen(true)
     } else if (id === 'routines') {
       if (!selectedChildId && firstKid) setSelectedChildId(firstKid.id)
@@ -493,6 +501,23 @@ function DashboardContent({
                 </span>
               </h1>
             </div>
+            <div className="flex items-center gap-1">
+            {/* Always here, unlike the setup card's link: getting a kid signed in. */}
+            <button
+              type="button"
+              onClick={openKidLogin}
+              aria-label="Kid login"
+              data-testid="header-kid-login"
+              className={`inline-flex items-center justify-center gap-2 min-w-11 h-11 px-3 rounded-lg text-sm font-semibold transition-colors ${
+                headerInk.onAccent
+                  ? 'hover:bg-white/15 active:bg-white/25'
+                  : 'hover:bg-black/[0.05] dark:hover:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.12]'
+              }`}
+              style={{ color: headerInk.color }}
+            >
+              <Tablet className="w-5 h-5" aria-hidden />
+              <span className="hidden sm:inline">Kid login</span>
+            </button>
             <SettingsMenu
               buttonColor={settingsButtonColor}
               onLogout={handleLogout}
@@ -501,6 +526,7 @@ function DashboardContent({
               tab={settingsTab}
               onTabChange={setSettingsTab}
             />
+            </div>
           </div>
         </div>
       </header>
@@ -543,6 +569,15 @@ function DashboardContent({
                 functional items only: web pages (marketing home, guides,
                 partners) read as "a website in a box" there. */}
             <div className="flex-1 py-3 px-3 space-y-1">
+              <button
+                type="button"
+                onClick={openKidLogin}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <Tablet className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} aria-hidden />
+                Kid login
+              </button>
               {!isShell && (
                 <>
                   <Link
@@ -705,7 +740,7 @@ function DashboardContent({
               open={kidDeviceOpen}
               onOpenChange={setKidDeviceOpen}
               familyCode={initialProfile?.kid_login_code ?? null}
-              kidName={children[0]?.name.trim().split(/\s+/)[0] ?? 'Your kid'}
+              kidName={kidDeviceForAll ? undefined : (children[0]?.name.trim().split(/\s+/)[0] ?? 'Your kid')}
             />
             {/* Setup checklist — renders only while the funnel is incomplete */}
             <div className="order-2">
