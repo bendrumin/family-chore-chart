@@ -10,7 +10,12 @@ import { toast } from 'sonner'
 import { useSettings } from '@/lib/contexts/settings-context'
 import { RewardAmountInput } from '@/components/chores/reward-amount-input'
 import { isPerChoreMode, dailyRewardCents } from '@/lib/utils/earnings'
-import { Edit3, DollarSign, FileText, Palette, CalendarDays, Camera } from 'lucide-react'
+import { Edit3, DollarSign, FileText, Palette, CalendarDays, Camera, Copy } from 'lucide-react'
+import { CopyToKidsDialog } from '@/components/children/copy-to-kids-dialog'
+import { copyChoresToKids, openPremium } from '@/lib/chores/copy-client'
+import { copySummary } from '@/lib/chores/copy'
+import { useAndroidShell } from '@/lib/utils/platform'
+import { playBillingAvailable } from '@/lib/utils/play-billing-client'
 import { IconPicker } from '@/components/ui/icon-picker'
 import { ChoreIcon } from '@/components/ui/chore-icon'
 import { DayOfWeekPicker } from '@/components/chores/day-of-week-picker'
@@ -35,6 +40,8 @@ export function EditChoreModal({ chore, open, onOpenChange, onSuccess }: EditCho
   const [isLoading, setIsLoading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [showCopy, setShowCopy] = useState(false)
+  const androidShell = useAndroidShell()
   const [formData, setFormData] = useState({
     name: chore.name,
     rewardCents: chore.reward_cents ?? 0,
@@ -337,6 +344,19 @@ export function EditChoreModal({ chore, open, onOpenChange, onSuccess }: EditCho
 
           </div>
 
+          {!shared && (
+            <div className="mb-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowCopy(true)}
+                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-900/30"
+              >
+                <Copy className="w-4 h-4" aria-hidden />
+                Copy to other kids
+              </button>
+            </div>
+          )}
+
           <DialogFooter className="gap-3">
             <Button
               type="button"
@@ -370,6 +390,36 @@ export function EditChoreModal({ chore, open, onOpenChange, onSuccess }: EditCho
           </DialogFooter>
         </form>
       </DialogContent>
+
+      <CopyToKidsDialog
+        open={showCopy}
+        onOpenChange={setShowCopy}
+        excludeChildIds={[chore.child_id]}
+        title={`Copy "${formData.name || chore.name}"`}
+        description="Each kid gets their own copy with the same reward, days and icon, to check off and earn from. Kids who already have it are skipped."
+        onCopy={async (childIds) => {
+          const result = await copyChoresToKids([{
+            name: formData.name || chore.name,
+            reward_cents: formData.rewardCents,
+            icon: formData.icon,
+            category: formData.category,
+            days_of_week: formData.days,
+            requires_photo: formData.requiresPhoto,
+            notes: chore.notes,
+            color: chore.color,
+            reward_minutes: (chore as Chore & { reward_minutes?: number | null }).reward_minutes,
+          }], childIds)
+          if (!result.ok) {
+            const canUpsell = result.limit && (!androidShell || playBillingAvailable())
+            toast.error(result.message, canUpsell ? { duration: 10000, action: { label: 'See Premium', onClick: () => openPremium('copy_chores') } } : { duration: 8000 })
+            return false
+          }
+          // The other kids' lists update live (chore-list subscribes per kid);
+          // this modal stays open so unsaved edits here are not lost.
+          toast.success(copySummary(result.added, result.skipped, result.kidsReached))
+          return true
+        }}
+      />
 
       {shared ? (
         <StopSharingDialog

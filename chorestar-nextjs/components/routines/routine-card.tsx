@@ -4,7 +4,9 @@ import { useState, memo } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Edit, Trash2, Play, CheckCircle2, Circle, Volume2, Timer } from 'lucide-react';
+import { Edit, Trash2, Play, CheckCircle2, Circle, Volume2, Timer, Copy } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { CopyToKidsDialog } from '@/components/children/copy-to-kids-dialog';
 import { ROUTINE_ICONS, type RoutineIconKey } from '@/lib/constants/routine-icons';
 import { useDeleteRoutine } from '@/lib/hooks/useRoutines';
 import { toast } from 'sonner';
@@ -14,6 +16,7 @@ import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 interface RoutineCardProps {
   routine: {
     id: string;
+    child_id?: string;
     name: string;
     type: 'morning' | 'bedtime' | 'afterschool' | 'custom';
     icon: string;
@@ -45,7 +48,40 @@ export const RoutineCard = memo(function RoutineCard({
 }: RoutineCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showCopy, setShowCopy] = useState(false);
   const deleteMutation = useDeleteRoutine();
+  const queryClient = useQueryClient();
+
+  const handleCopy = async (childIds: string[]): Promise<boolean> => {
+    try {
+      const res = await fetch(`/api/routines/${routine.id}/copy`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ childIds }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not copy the routine');
+      queryClient.invalidateQueries({ queryKey: ['routines'] });
+      playSound('success');
+      const list = (n: string[]) => (n.length === 1 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`);
+      const names: string[] = (data.kidNames ?? []).filter(Boolean);
+      const skipped: string[] = (data.skippedNames ?? []).filter(Boolean);
+      if (names.length === 0) {
+        toast.info(skipped.length ? `${list(skipped)} already ${skipped.length === 1 ? 'has' : 'have'} ${routine.name}.` : 'Nothing to copy.');
+        return true;
+      }
+      toast.success(`${routine.name} copied to ${list(names)}.${skipped.length ? ` ${list(skipped)} already had it.` : ''}`, {
+        description: data.photosDropped
+          ? "Step pictures weren't copied: adding pictures to steps needs Premium. The steps show their icons instead."
+          : undefined,
+      });
+      return true;
+    } catch (error: any) {
+      playSound('error');
+      toast.error(error.message || 'Could not copy the routine');
+      return false;
+    }
+  };
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -75,7 +111,8 @@ export const RoutineCard = memo(function RoutineCard({
     <Card
       className="relative overflow-hidden border border-gray-200 dark:border-gray-700 shadow-md rounded-xl"
       style={{
-        background: `linear-gradient(180deg, ${routine.color}15 0%, ${routine.color}08 50%, white 100%)`,
+        // Fades to the theme's card colour, not white, so dark mode has no white band.
+        background: `linear-gradient(180deg, ${routine.color}15 0%, ${routine.color}08 50%, var(--card-bg) 100%)`,
       }}
     >
       {/* Completed Badge */}
@@ -209,6 +246,19 @@ export const RoutineCard = memo(function RoutineCard({
               <Edit className="w-3.5 h-3.5" />
             </Button>
 
+            {routine.child_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowCopy(true)}
+                aria-label={`Copy ${routine.name} to other kids`}
+                title="Copy to other kids"
+                className="gap-1 rounded-lg font-medium border-gray-300 dark:border-gray-600"
+              >
+                <Copy className="w-3.5 h-3.5" />
+              </Button>
+            )}
+
             <Button
               variant="outline"
               size="sm"
@@ -228,6 +278,17 @@ export const RoutineCard = memo(function RoutineCard({
         <div className="absolute inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center">
           <Badge variant="secondary">Inactive</Badge>
         </div>
+      )}
+
+      {routine.child_id && (
+        <CopyToKidsDialog
+          open={showCopy}
+          onOpenChange={setShowCopy}
+          excludeChildIds={[routine.child_id]}
+          title={`Copy "${routine.name}"`}
+          description="Each kid gets their own copy with every step, timer and reward. They run it and earn on their own, and you can edit each copy separately."
+          onCopy={handleCopy}
+        />
       )}
 
       <ConfirmationDialog

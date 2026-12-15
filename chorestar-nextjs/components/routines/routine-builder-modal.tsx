@@ -14,6 +14,7 @@ import { targetMinutesToSeconds, suggestedTargetSeconds } from '@/lib/routines/r
 import { useEntitlements } from '@/lib/hooks/use-entitlements';
 import { isPremium } from '@/lib/utils/subscription';
 import { RoutineIconPicker } from './routine-icon-picker';
+import { suggestStepIcon } from '@/lib/routines/suggest-icon';
 import { ROUTINE_TEMPLATES, ROUTINE_ICONS, type RoutineIconKey } from '@/lib/constants/routine-icons';
 import { useCreateRoutine, useUpdateRoutine } from '@/lib/hooks/useRoutines';
 import { playSound } from '@/lib/utils/sound';
@@ -46,6 +47,9 @@ interface RoutineStep {
   image_path?: string | null;
   /** Signed preview URL for image_path (not saved). */
   image_url?: string | null;
+  /** The icon was suggested from the title, not picked (not saved): a new
+      title may replace it. A picked icon is never overwritten. */
+  iconAuto?: boolean;
 }
 
 interface RoutineBuilderModalProps {
@@ -151,12 +155,14 @@ function SortableStep({
   index,
   onUpdate,
   onDelete,
+  onPickIcon,
   photo,
 }: {
   step: RoutineStep;
   index: number;
   onUpdate: (updates: Partial<RoutineStep>) => void;
   onDelete: () => void;
+  onPickIcon: () => void;
   photo: {
     canAddPhoto: boolean;
     showLocked: boolean;
@@ -180,7 +186,9 @@ function SortableStep({
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg"
+      // Phones: the step name gets its own full-width line above the controls;
+      // in one row it was squeezed to a sliver at 390px.
+      className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg"
     >
       {/* Drag Handle */}
       <button
@@ -193,15 +201,21 @@ function SortableStep({
         <GripVertical className="w-5 h-5" />
       </button>
 
-      {/* Step Number */}
-      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold flex items-center justify-center text-sm">
+      {/* Step Number (phones show the icon in its place) */}
+      <div className="hidden sm:flex flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold items-center justify-center text-sm">
         {index + 1}
       </div>
 
-      {/* Step Icon (a picture replaces it in the player when there is one) */}
-      <div className="hidden sm:block flex-shrink-0">
+      {/* Step Icon: tap to choose one (a picture replaces it in the player when there is one) */}
+      <button
+        type="button"
+        onClick={onPickIcon}
+        aria-label={`Change icon for step ${index + 1}${step.title ? `: ${step.title}` : ''}`}
+        title="Change icon"
+        className="flex-shrink-0 w-10 h-10 rounded-lg border-2 border-dashed border-blue-200 hover:border-blue-500 hover:bg-blue-50 dark:border-blue-800 dark:hover:border-blue-400 dark:hover:bg-blue-900/30 flex items-center justify-center transition-colors"
+      >
         {IconComponent && <IconComponent className="w-6 h-6 text-blue-600 dark:text-blue-400" />}
-      </div>
+      </button>
 
       {/* Picture (Premium) */}
       <StepPhotoControl
@@ -220,7 +234,7 @@ function SortableStep({
         onChange={(e) => onUpdate({ title: e.target.value })}
         placeholder="Step name..."
         aria-label={`Step ${index + 1} name`}
-        className="flex-1 min-w-0"
+        className="order-first basis-full sm:order-none sm:basis-auto sm:flex-1 min-w-0"
       />
 
       {/* Duration (optional) */}
@@ -240,7 +254,7 @@ function SortableStep({
       </div>
 
       {/* Delete Button */}
-      <Button type="button" variant="ghost" size="sm" onClick={onDelete} aria-label={`Delete step ${index + 1}`} className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
+      <Button type="button" variant="ghost" size="sm" onClick={onDelete} aria-label={`Delete step ${index + 1}`} className="ml-auto sm:ml-0 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
         <Trash2 className="w-4 h-4" />
       </Button>
     </div>
@@ -439,9 +453,25 @@ export function RoutineBuilderModal({
   // Update step
   const updateStep = (index: number, updates: Partial<RoutineStep>) => {
     const newSteps = [...steps];
-    newSteps[index] = { ...newSteps[index], ...updates };
+    const current = newSteps[index];
+    const next = { ...current, ...updates };
+    // Typing a title suggests an icon, unless the parent picked one.
+    if (updates.title !== undefined && updates.icon === undefined && (current.icon === 'check' || current.iconAuto)) {
+      const suggested = suggestStepIcon(updates.title);
+      if (suggested) {
+        next.icon = suggested;
+        next.iconAuto = true;
+      } else if (current.iconAuto) {
+        next.icon = 'check';
+        next.iconAuto = false;
+      }
+    }
+    newSteps[index] = next;
     setSteps(newSteps);
   };
+
+  // Step icon picker: which step it is open for.
+  const [iconPickerStep, setIconPickerStep] = useState<number | null>(null);
 
   // Delete step
   const deleteStep = (index: number) => {
@@ -526,7 +556,10 @@ export function RoutineBuilderModal({
     { value: 'custom', label: 'Custom', color: '#6b7280', icon: '⚙️' },
   ];
 
+  const pickerStep = iconPickerStep !== null ? steps[iconPickerStep] : null;
+
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         onClose={() => onOpenChange(false)}
@@ -872,6 +905,7 @@ export function RoutineBuilderModal({
                           index={index}
                           onUpdate={(updates) => updateStep(index, updates)}
                           onDelete={() => deleteStep(index)}
+                          onPickIcon={() => setIconPickerStep(index)}
                           photo={{
                             canAddPhoto: familyIsPremium,
                             showLocked: showLocks,
@@ -915,5 +949,26 @@ export function RoutineBuilderModal({
         </form>
       </DialogContent>
     </Dialog>
+
+    {/* Step icon picker */}
+    <Dialog open={pickerStep !== null} onOpenChange={(o) => { if (!o) setIconPickerStep(null); }}>
+      <DialogContent onClose={() => setIconPickerStep(null)} className="dialog-content-bg max-w-lg">
+        <DialogHeader className="pb-2">
+          <DialogTitle className="text-xl font-black" style={{ color: 'var(--text-primary)' }}>
+            {pickerStep?.title ? `Icon for "${pickerStep.title}"` : 'Choose a step icon'}
+          </DialogTitle>
+        </DialogHeader>
+        {pickerStep && (
+          <RoutineIconPicker
+            currentIcon={pickerStep.icon}
+            onSelect={(icon) => {
+              if (iconPickerStep !== null) updateStep(iconPickerStep, { icon, iconAuto: false });
+              setIconPickerStep(null);
+            }}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }

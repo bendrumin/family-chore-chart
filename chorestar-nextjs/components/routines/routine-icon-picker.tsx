@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { getIconsByCategory, getIconCategories, ROUTINE_ICONS, type RoutineIconKey, type RoutineIcon } from '@/lib/constants/routine-icons';
@@ -12,6 +12,7 @@ interface RoutineIconPickerProps {
 }
 
 export function RoutineIconPicker({ currentIcon, onSelect, category }: RoutineIconPickerProps) {
+  const uid = useId();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<RoutineIcon['category'] | 'all'>(category || 'all');
 
@@ -33,9 +34,9 @@ export function RoutineIconPicker({ currentIcon, onSelect, category }: RoutineIc
     <div className="space-y-3">
       {/* Search */}
       <div>
-        <Label htmlFor="icon-search">Search Icons</Label>
+        <Label htmlFor={`${uid}-search`}>Search Icons</Label>
         <Input
-          id="icon-search"
+          id={`${uid}-search`}
           placeholder="Search by name..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -46,9 +47,9 @@ export function RoutineIconPicker({ currentIcon, onSelect, category }: RoutineIc
       {/* Category Filter */}
       {!category && (
         <div>
-          <Label htmlFor="category-filter">Category</Label>
+          <Label htmlFor={`${uid}-category`}>Category</Label>
           <select
-            id="category-filter"
+            id={`${uid}-category`}
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value as RoutineIcon['category'] | 'all')}
             className="w-full mt-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -79,6 +80,8 @@ export function RoutineIconPicker({ currentIcon, onSelect, category }: RoutineIc
                     : 'border-gray-300 dark:border-gray-600 hover:border-blue-400'
                 }`}
                 title={icon.label}
+                aria-label={icon.label}
+                aria-pressed={currentIcon === key}
               >
                 <IconComponent className="w-6 h-6 sm:w-8 sm:h-8" />
                 <span className="text-[8px] sm:text-[9px] mt-1 text-center truncate w-full">

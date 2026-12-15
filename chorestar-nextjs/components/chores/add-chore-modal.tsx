@@ -20,6 +20,8 @@ import { DayOfWeekPicker } from '@/components/chores/day-of-week-picker'
 import { ALL_DAYS } from '@/lib/utils/schedule'
 import { getCategoryList, type ChoreCategory } from '@/lib/constants/categories'
 import { playSound } from '@/lib/utils/sound'
+import { copyChoresToKids, openPremium } from '@/lib/chores/copy-client'
+import { copySummary } from '@/lib/chores/copy'
 
 interface AddChoreModalProps {
   open: boolean
@@ -40,7 +42,7 @@ export function AddChoreModal({ open, onOpenChange, childId, userId, onSuccess }
   // Shared chores (Premium): the family's kids, and how this chore is shared.
   const [familyKids, setFamilyKids] = useState<{ id: string; name: string }[]>([])
   const [familyPremium, setFamilyPremium] = useState(false)
-  const [shareMode, setShareMode] = useState<'none' | 'rotate' | 'grab'>('none')
+  const [shareMode, setShareMode] = useState<'none' | 'each' | 'rotate' | 'grab'>('none')
   const [shareWith, setShareWith] = useState<string[]>([])
   const [formData, setFormData] = useState({
     name: '',
@@ -109,6 +111,32 @@ export function AddChoreModal({ open, onOpenChange, childId, userId, onSuccess }
     setIsLoading(true)
 
     try {
+      if (shareMode === 'each') {
+        // Every kid does it: an ordinary chore per kid, each earning their own.
+        const childIds = [childId, ...shareWith.filter((id) => id !== childId)]
+        const result = await copyChoresToKids([{
+          name: formData.name,
+          reward_cents: formData.rewardCents,
+          icon: formData.icon,
+          category: formData.category,
+          days_of_week: formData.days,
+          requires_photo: formData.requiresPhoto,
+        }], childIds)
+        if (!result.ok) {
+          playSound('error')
+          const canUpsell = result.limit && (!androidShell || playBillingAvailable())
+          toast.error(result.message, canUpsell ? { duration: 10000, action: { label: 'See Premium', onClick: () => openPremium('copy_chores') } } : { duration: 8000 })
+          return
+        }
+        playSound('success')
+        toast.success(result.added === childIds.length
+          ? `${formData.name} added for ${childIds.length} kids.`
+          : copySummary(result.added, result.skipped, result.kidsReached))
+        setFormData({ name: '', rewardCents: defaultRewardCents, icon: '📝', category: 'household_chores', days: [...ALL_DAYS], requiresPhoto: false })
+        setShareMode('none')
+        onSuccess()
+        return
+      }
       if (shareMode !== 'none') {
         // This kid first: they take the first turn of a rotation.
         const childIds = [childId, ...shareWith.filter((id) => id !== childId)]
@@ -312,19 +340,15 @@ export function AddChoreModal({ open, onOpenChange, childId, userId, onSuccess }
                 <fieldset className="mt-5 space-y-2">
                   <legend className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                     <Users className="w-4 h-4 text-indigo-500 dark:text-indigo-400" aria-hidden />
-                    Share with other kids
-                    {!familyPremium && (
-                      <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                        <Crown className="w-3 h-3" aria-hidden /> Premium
-                      </span>
-                    )}
+                    Other kids
                   </legend>
                   {([
                     ['none', 'Just this kid', 'One chore, one kid, like always.'],
+                    ['each', 'Every kid does it', 'Each kid you pick gets their own copy to check off and earn from.'],
                     ['rotate', 'Take turns weekly', 'One kid each week, switching every Sunday. Each kid keeps what they earn.'],
                     ['grab', 'Bonus: first to finish earns it', 'Every kid sees it; whoever does it first that day gets the reward.'],
                   ] as const).map(([value, title, hint]) => {
-                    const locked = value !== 'none' && !familyPremium
+                    const locked = (value === 'rotate' || value === 'grab') && !familyPremium
                     return (
                       <label
                         key={value}
@@ -344,7 +368,14 @@ export function AddChoreModal({ open, onOpenChange, childId, userId, onSuccess }
                           className="mt-1"
                         />
                         <span className="min-w-0">
-                          <span className="block text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</span>
+                          <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                            {title}
+                            {locked && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                                <Crown className="w-3 h-3" aria-hidden /> Premium
+                              </span>
+                            )}
+                          </span>
                           <span className="block text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{hint}</span>
                         </span>
                       </label>
@@ -367,7 +398,7 @@ export function AddChoreModal({ open, onOpenChange, childId, userId, onSuccess }
                                 : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300'
                             }`}
                           >
-                            {kid.name}{isThisKid ? ' (first)' : ''}
+                            {kid.name}{isThisKid ? (shareMode === 'each' ? ' (this kid)' : ' (first)') : ''}
                           </button>
                         )
                       })}

@@ -9,7 +9,12 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from 'sonner'
 import { playSound } from '@/lib/utils/sound'
-import { ChevronLeft, ChevronRight, Edit2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Edit2, Copy } from 'lucide-react'
+import { CopyToKidsDialog } from '@/components/children/copy-to-kids-dialog'
+import { copyChoresToKids, openPremium } from '@/lib/chores/copy-client'
+import { copySummary } from '@/lib/chores/copy'
+import { useAndroidShell } from '@/lib/utils/platform'
+import { playBillingAvailable } from '@/lib/utils/play-billing-client'
 import { RewardAmountInput, DEFAULT_CHORE_REWARD_CENTS } from '@/components/chores/reward-amount-input'
 import { useSettings } from '@/lib/contexts/settings-context'
 import { isPerChoreMode, dailyRewardCents } from '@/lib/utils/earnings'
@@ -37,6 +42,8 @@ export function BulkEditChoresModal({ open, onOpenChange, onSuccess, userId }: B
   const [bulkAction, setBulkAction] = useState<'category' | 'reward' | 'delete' | null>(null)
   const [newCategory, setNewCategory] = useState('household_chores')
   const [newRewardCents, setNewRewardCents] = useState(DEFAULT_CHORE_REWARD_CENTS)
+  const [showCopy, setShowCopy] = useState(false)
+  const androidShell = useAndroidShell()
 
   const choresPerPage = 10
   const totalPages = Math.ceil(chores.length / choresPerPage)
@@ -318,7 +325,7 @@ export function BulkEditChoresModal({ open, onOpenChange, onSuccess, userId }: B
                 Bulk Actions
               </Label>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <Button
                   type="button"
                   variant={bulkAction === 'category' ? 'default' : 'outline'}
@@ -342,6 +349,15 @@ export function BulkEditChoresModal({ open, onOpenChange, onSuccess, userId }: B
                   className="font-bold"
                 >
                   Delete Selected
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowCopy(true)}
+                  className="font-bold gap-1.5"
+                >
+                  <Copy className="w-4 h-4" aria-hidden />
+                  Copy to Kids
                 </Button>
               </div>
 
@@ -421,6 +437,38 @@ export function BulkEditChoresModal({ open, onOpenChange, onSuccess, userId }: B
           )}
         </DialogFooter>
       </DialogContent>
+
+      {(() => {
+        const picked = chores.filter((c) => selectedChoreIds.has(c.id))
+        const owners = [...new Set(picked.map((c) => c.child_id))]
+        return (
+          <CopyToKidsDialog
+            open={showCopy}
+            onOpenChange={setShowCopy}
+            // All from one kid: don't offer that kid. Mixed: offer everyone;
+            // a kid who already has a chore just skips it.
+            excludeChildIds={owners.length === 1 ? owners : []}
+            title={`Copy ${picked.length} chore${picked.length === 1 ? '' : 's'}`}
+            description="Each kid gets their own copy of every selected chore, with the same reward, days and icon. Chores a kid already has are skipped."
+            onCopy={async (childIds) => {
+              const result = await copyChoresToKids(picked, childIds)
+              if (!result.ok) {
+                const canUpsell = result.limit && (!androidShell || playBillingAvailable())
+                toast.error(result.message, canUpsell ? { duration: 10000, action: { label: 'See Premium', onClick: () => openPremium('copy_chores') } } : { duration: 8000 })
+                return false
+              }
+              playSound('success')
+              toast.success(copySummary(result.added, result.skipped, result.kidsReached, picked.length))
+              if (result.added) {
+                setSelectedChoreIds(new Set())
+                await loadData()
+                onSuccess()
+              }
+              return true
+            }}
+          />
+        )
+      })()}
     </Dialog>
   )
 }

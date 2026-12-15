@@ -11,9 +11,31 @@ export interface ChangelogEntry {
   features: ChangelogFeature[]
 }
 
-export const LATEST_CHANGELOG_VERSION = '2026.12.1'
+export const LATEST_CHANGELOG_VERSION = '2026.12.2'
 
 export const CHANGELOG_DATA: Record<string, ChangelogEntry> = {
+  '2026.12.2': {
+    version: '2026.12.2',
+    date: 'December 2026',
+    title: 'Same Chores, Every Kid',
+    features: [
+      {
+        icon: '👨‍👩‍👧‍👦',
+        title: 'Every Kid Does It',
+        description: 'When you add a chore, choose Every kid does it and pick the kids. Each one gets their own copy to check off and earn from, so you only type it once.',
+      },
+      {
+        icon: '📋',
+        title: 'Copy Chores and Routines',
+        description: 'Copy a chore from its edit screen, a whole batch from Bulk Edit, or a routine with the copy button on its card. Steps, timers and rewards come along, and kids who already have a chore are skipped.',
+      },
+      {
+        icon: '🪥',
+        title: 'Icons for Your Own Steps',
+        description: 'Routine steps you type yourself pick a matching icon (type Brush teeth and it gets the Brush Teeth icon), and you can tap any step\'s icon to choose a different one. Icons now show on phones too.',
+      },
+    ],
+  },
   '2026.12.1': {
     version: '2026.12.1',
     date: 'December 2026',
