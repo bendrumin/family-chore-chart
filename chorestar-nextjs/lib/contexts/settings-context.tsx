@@ -68,9 +68,10 @@ export function SettingsProvider({ children, userId }: { children: ReactNode; us
         .from('family_settings')
         .select('*')
         .eq('user_id', userId)
-        .single()
+        // No row yet is normal for a new family, not an error (single() 406s).
+        .maybeSingle()
 
-      if (error && error.code !== 'PGRST116') {
+      if (error) {
         console.error('Error loading settings:', error)
         // Create default settings if none exist
         await createDefaultSettings()
@@ -106,13 +107,23 @@ export function SettingsProvider({ children, userId }: { children: ReactNode; us
         timezone: 'UTC',
       }
 
-      const { data, error } = await supabase
+      // Two loads can race on a new family (React's dev double effect, or a
+      // refresh while the first load is in flight) and both find no row.
+      // Insert-if-missing, then read whichever row won: never a 23505, and
+      // never overwriting settings another load (or device) just saved.
+      const { error } = await supabase
         .from('family_settings')
-        .insert(defaultSettings)
-        .select()
-        .single()
+        .upsert(defaultSettings, { onConflict: 'user_id', ignoreDuplicates: true })
 
       if (error) throw error
+
+      const { data, error: readError } = await supabase
+        .from('family_settings')
+        .select('*')
+        .eq('user_id', userId)
+        .single()
+
+      if (readError) throw readError
 
       setSettings(data)
       applyTheme((data.custom_theme ?? null) as CustomTheme | null)
