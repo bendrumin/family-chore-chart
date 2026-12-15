@@ -32,6 +32,22 @@ export function forgetFamilyCode(): void {
   }
 }
 
+/**
+ * Forgets the remembered code, but only if it is `code`. Called when the
+ * server says a family code doesn't exist (the parent made a new one), so a
+ * shared tablet stops opening a PIN pad that can never work. Another tab may
+ * have remembered a different, good code since; that one is kept.
+ */
+export function forgetFamilyCodeIf(code: string): void {
+  const saved = rememberedFamilyCode()
+  if (saved && saved.toLowerCase() === code.toLowerCase()) forgetFamilyCode()
+}
+
+/** True when a verify error means the family code itself is wrong. */
+export function isInvalidFamilyCodeError(message: string | undefined | null): boolean {
+  return !!message && message.includes('Invalid family code')
+}
+
 export function kidLoginPath(code?: string | null): string {
   return code ? `/kid-login/${encodeURIComponent(code)}` : '/kid-login'
 }

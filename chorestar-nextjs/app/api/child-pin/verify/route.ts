@@ -78,7 +78,13 @@ export async function POST(request: Request) {
       .eq('kid_login_code', familyCode)
       .maybeSingle();
 
-    if (profileError || !profile) {
+    // A database hiccup is not a wrong code: the kid's tablet forgets a
+    // remembered code on "Invalid family code", so only say it when it's true.
+    if (profileError) {
+      console.error('Family code lookup failed:', profileError);
+      return NextResponse.json({ error: 'Could not check the family code' }, { status: 503 });
+    }
+    if (!profile) {
       await recordAttempt(clientIp, RATE_LIMITS.PIN_VERIFY);
       return NextResponse.json({ error: 'Invalid family code' }, { status: 400 });
     }

@@ -8,7 +8,7 @@ import { Delete } from 'lucide-react';
 import { useVerifyChildPin } from '@/lib/hooks/useChildPin';
 import { useSound } from '@/lib/hooks/useSound';
 import { useKidT } from '@/lib/i18n/kid';
-import { rememberFamilyCode } from '@/lib/kid/remembered-family';
+import { forgetFamilyCodeIf, isInvalidFamilyCodeError, rememberFamilyCode } from '@/lib/kid/remembered-family';
 
 export default function KidLoginWithFamilyPage({
   params,
@@ -64,7 +64,10 @@ export default function KidLoginWithFamilyPage({
       }
     } catch (err: any) {
       playError();
-      setError(err?.message?.includes('Invalid family code') ? t('pin.wrongLink') : t('pin.tryAgain'));
+      const wrongCode = isInvalidFamilyCodeError(err?.message);
+      // The parent changed the code: drop it so the next visit asks for the new one.
+      if (wrongCode) forgetFamilyCodeIf(familyCode);
+      setError(wrongCode ? t('pin.wrongLink') : t('pin.tryAgain'));
       setIsShaking(true);
       setTimeout(() => setIsShaking(false), 500);
       setPin('');
