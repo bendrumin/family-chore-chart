@@ -57,4 +57,12 @@ assert.match(sorry, /7 days free/)
 assert.match(sorry, /add an extra week/)
 assert.ok(!sorry.includes('—'))
 
+// Greetings use a first name from first.last@, never a surname or an initial.
+const hello = (email: string) => broken.text(user({ email })).split('\n')[0]
+assert.equal(hello('kate.sipple@example.com'), 'Hi Kate,')
+assert.equal(hello('k.pankratz00@example.com'), 'Hi there,')
+assert.equal(hello('jo.smithson@example.com'), 'Hi there,')
+assert.equal(hello('maria.garcia2@example.com'), 'Hi Maria,')
+assert.equal(hello('dadof3@example.com'), 'Hi there,')
+
 console.log('outreach-campaigns: ok')

@@ -43,14 +43,12 @@ function getFirstName(user: PowerUserStat): string | null {
     greer: null,
   }
 
+  // first.last@: the first part, when it is a name and not an initial
+  // (k.smith@). The part after the dot is a surname, and "Hi Smith," reads
+  // worse than "Hi there,", so it is never used.
   if (local.includes('.')) {
-    const [a, b] = local.split('.')
-    const cap = (s: string) => s && s.charAt(0).toUpperCase() + s.slice(1).replace(/\d+/g, '')
-    if (a.length >= 6 && b.length >= 4) return cap(a)
-    if (a.length >= 4 && b.length <= a.length + 1) return cap(a)
-    if (a.length <= 6 && b.length > a.length + 1) return cap(b)
-    const fallback = cap(b)
-    if (fallback && fallback.length > 2) return fallback
+    const first = local.split('.')[0].replace(/\d+/g, '')
+    if (first.length >= 3 && /^[a-z]+$/i.test(first)) return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()
   }
 
   if (known[local.toLowerCase()]) return known[local.toLowerCase()]
