@@ -44,6 +44,15 @@ t('recap: totals, each kid, the link, from Ben', () => {
   assert.match(e.text, /Set up 2027/)
   assert.ok(e.text.trim().endsWith('Founder, ChoreStar'))
   banned(e.text)
+  assert.ok(e.html.includes('href="https://chorestar.app/year-review/2026/x.y"'), 'button links to the recap')
+  assert.ok(e.html.includes('$99.35') && e.html.includes('273') && e.html.includes('Make bed'))
+  assert.ok(e.html.includes('bgcolor='), 'solid fallback for Outlook')
+  banned(e.html)
+})
+
+t('html escapes names', () => {
+  const e = recapEmail(review([kid('<b>Al</b>', { choresDone: 20 }), kid('Bo & Co', { choresDone: 5 })]), 'u')
+  assert.ok(!e.html.includes('<b>Al</b>') && e.html.includes('&lt;b&gt;Al&lt;/b&gt;') && e.html.includes('Bo &amp; Co'))
 })
 
 t('recap: one kid by name, no kid lines, no money when nothing was earned', () => {
@@ -65,6 +74,9 @@ t('fresh start: dashboard link opens the setup, kid login when there is a code',
   assert.ok(e.text.includes('https://chorestar.app/kid-login/ab12cd34'))
   assert.ok(e.text.includes('five minutes'))
   banned(e.text)
+  assert.ok(e.html.includes('href="https://chorestar.app/dashboard?fresh-start=1"') && e.html.includes('Set up 2027'))
+  assert.ok(e.html.includes('chorestar.app/kid-login/ab12cd34'))
+  banned(e.html)
 })
 
 t('fresh start: no kids yet says add them first; no code, no kid login line', () => {

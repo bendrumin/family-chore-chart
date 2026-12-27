@@ -80,8 +80,8 @@ async function linkWorks(url: string) {
   if (res.status !== 200) throw new Error(`A signed recap link returned ${res.status} on production. Nothing sent.`)
 }
 
-async function send(to: string, subject: string, text: string): Promise<string> {
-  const result = await new Resend(process.env.RESEND_API_KEY!.trim()).emails.send({ from: FROM, to, replyTo: REPLY_TO, subject, text })
+async function send(to: string, subject: string, text: string, html: string): Promise<string> {
+  const result = await new Resend(process.env.RESEND_API_KEY!.trim()).emails.send({ from: FROM, to, replyTo: REPLY_TO, subject, text, html })
   return resendIdOrThrow(result as any)
 }
 
@@ -98,12 +98,12 @@ async function main() {
     if (recap?.kind === 'recap') {
       await linkWorks(recap.url!)
       console.log('recap link opens on production')
-      console.log('sent recap', await send(to, `[Test] ${recap.subject}`, recap.text))
+      console.log('sent recap', await send(to, `[Test] ${recap.subject}`, recap.text, recap.html))
     } else {
       console.log(`${to} has no family with a recap, so only the fresh start version was sent`)
     }
     const fresh = freshStartEmail({ year: YEAR, hasKids: true, kidLoginCode: fam?.kidLoginCode ?? null, origin: ORIGIN })
-    console.log('sent fresh start', await send(to, `[Test] ${fresh.subject}`, fresh.text))
+    console.log('sent fresh start', await send(to, `[Test] ${fresh.subject}`, fresh.text, fresh.html))
     return
   }
 
@@ -134,7 +134,7 @@ async function main() {
     if (only && only !== email.kind) continue
     if (!checked && email.url) { await linkWorks(email.url); checked = true }
     try {
-      const id = await send(f.email, email.subject, email.text)
+      const id = await send(f.email, email.subject, email.text, email.html)
       await admin.from('outreach_sent_log').insert({ campaign, email: f.email, family_name: f.familyName, resend_id: id })
       result[email.kind]++
       sent++
