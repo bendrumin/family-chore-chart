@@ -52,6 +52,7 @@ import { isOnVacation, vacationWindowFromSettings } from '@/lib/utils/schedule'
 import { trimVacationHistory } from '@/lib/utils/vacation'
 import { RoutineList } from '@/components/routines/routine-list'
 import { KidDeviceModal } from '@/components/dashboard/kid-device-modal'
+import { YearReviewCard } from '@/components/dashboard/year-review-card'
 import { applyThemeMode, clearStoredThemeMode, clearStoredThemeVars } from '@/lib/utils/theme-mode'
 
 export function DashboardClient({ initialUser, initialProfile, effectiveUserId, isSharedMember, isAdmin }: {
@@ -734,6 +735,11 @@ function DashboardContent({
                 over the free limits. Renders nothing otherwise. */}
             <div className="order-2">
               <PlanLimitsBanner isSharedMember={isSharedMember ?? false} onKidsChanged={loadChildren} />
+            </div>
+
+            {/* Year in Review, Dec 15 to Jan 31, for families with a recap. */}
+            <div className="order-2 empty:hidden">
+              <YearReviewCard />
             </div>
 
             <KidDeviceModal
