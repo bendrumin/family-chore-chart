@@ -5,7 +5,9 @@
  *   npx tsx scripts/new-year-email.ts plan                  counts only, sends nothing
  *   npx tsx scripts/new-year-email.ts test <to>             both versions to <to>; the recap
  *                                                           is <to>'s own family when it has one
- *   npx tsx scripts/new-year-email.ts send --confirm [--limit N] [--only recap|fresh]
+ *   npx tsx scripts/new-year-email.ts send --confirm [--limit N] [--only recap|fresh] [--report <to>]
+ *
+ * send only runs in January of the following year. --report emails the counts when done.
  *
  * send logs each email to outreach_sent_log as new-year-<year> and skips
  * anyone already logged, so a stopped run can be started again. Before any
@@ -125,6 +127,9 @@ async function main() {
   }
 
   if (mode !== 'send' || !process.argv.includes('--confirm')) throw new Error('send needs --confirm')
+  // Scheduled for New Year's Day; never a stale recap from a leftover job.
+  const now = new Date()
+  if (now.getFullYear() !== YEAR + 1 || now.getMonth() !== 0) throw new Error(`send only runs in January ${YEAR + 1}`)
   let sent = 0, checked = false
   const result = { recap: 0, fresh: 0, failed: 0 }
   for (const f of list) {
@@ -144,7 +149,13 @@ async function main() {
     }
     await new Promise((r) => setTimeout(r, 600)) // Resend allows 2 requests a second
   }
-  console.log({ ...result, seconds: Math.round((Date.now() - started) / 1000) })
+  const summary = { ...result, seconds: Math.round((Date.now() - started) / 1000) }
+  console.log(summary)
+  const reportTo = arg('--report')
+  if (reportTo) {
+    const lines = [`Recaps sent: ${result.recap}`, `Fresh start sent: ${result.fresh}`, `Failed: ${result.failed}`, `Took ${Math.round(summary.seconds / 60)} min`, '', 'Log: ~/Library/Logs/chorestar-new-year-email.log']
+    await send(reportTo, `New Year email sent: ${result.recap + result.fresh} families`, lines.join('\n'), `<pre style="font:15px/1.5 -apple-system,sans-serif">${lines.join('\n')}</pre>`)
+  }
 }
 
 main().catch((e) => { console.error(e.message ?? e); process.exit(1) })
