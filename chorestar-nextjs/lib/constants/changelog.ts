@@ -11,9 +11,31 @@ export interface ChangelogEntry {
   features: ChangelogFeature[]
 }
 
-export const LATEST_CHANGELOG_VERSION = '2026.12.3'
+export const LATEST_CHANGELOG_VERSION = '2026.12.4'
 
 export const CHANGELOG_DATA: Record<string, ChangelogEntry> = {
+  '2026.12.4': {
+    version: '2026.12.4',
+    date: 'December 2026',
+    title: 'Your 2026, and a Clean Slate for 2027',
+    features: [
+      {
+        icon: '🎉',
+        title: 'Your Year on ChoreStar',
+        description: 'If your kids checked things off this year, your dashboard has a card that opens your family\'s 2026: chores done, routines finished, money earned, best streaks, and each kid\'s most-done chore. Save it as an image or share the link with grandparents. It\'s here through the end of January.',
+      },
+      {
+        icon: '🗓️',
+        title: 'Start 2027',
+        description: 'Set up 2027 on your dashboard walks you through three things: a New Year routine (Room Reset, Sunday Reset or New Year Goals), a savings goal for each kid, and four starter chores for any kid whose chart is empty.',
+      },
+      {
+        icon: '🧹',
+        title: 'New Year Routine Templates',
+        description: 'Through January, the routine builder\'s templates start with three New Year ones. Every step can be changed before you save.',
+      },
+    ],
+  },
   '2026.12.3': {
     version: '2026.12.3',
     date: 'December 2026',

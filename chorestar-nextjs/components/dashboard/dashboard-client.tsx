@@ -53,6 +53,8 @@ import { trimVacationHistory } from '@/lib/utils/vacation'
 import { RoutineList } from '@/components/routines/routine-list'
 import { KidDeviceModal } from '@/components/dashboard/kid-device-modal'
 import { YearReviewCard } from '@/components/dashboard/year-review-card'
+import { FreshStartCard } from '@/components/dashboard/fresh-start-card'
+import { FreshStartModal } from '@/components/dashboard/fresh-start-modal'
 import { applyThemeMode, clearStoredThemeMode, clearStoredThemeVars } from '@/lib/utils/theme-mode'
 
 export function DashboardClient({ initialUser, initialProfile, effectiveUserId, isSharedMember, isAdmin }: {
@@ -280,6 +282,11 @@ function DashboardContent({
   const [isDarkHeader, setIsDarkHeader] = useState(() => detectDarkMode())
   const [activeTab, setActiveTab] = useState<'chores' | 'routines'>('chores')
   const [openRoutineBuilderTrigger, setOpenRoutineBuilderTrigger] = useState(false)
+  // Fresh Start: which template the next new routine starts from, and a key
+  // bump that remounts the chore views after starter chores land.
+  const [routineTemplateRequest, setRoutineTemplateRequest] = useState<string | null>(null)
+  const [choresVersion, setChoresVersion] = useState(0)
+  const [freshStartOpen, setFreshStartOpen] = useState(false)
 
   const THEME_EMOJIS: Record<string, string> = {
     christmas: '🎄', halloween: '🎃', easter: '🐰', summer: '☀️',
@@ -393,7 +400,10 @@ function DashboardContent({
     setIsSettingsOpen(true)
   }
 
-  const handleAddRoutine = () => {
+  const handleAddRoutine = () => startRoutine(null)
+  /** Opens a new routine, from a template when Fresh Start picked one. */
+  const startRoutine = (templateName: string | null) => {
+    setRoutineTemplateRequest(templateName)
     setActiveTab('routines')
     setOpenRoutineBuilderTrigger(true)
   }
@@ -436,6 +446,16 @@ function DashboardContent({
   // child's chores with Add Chore open. Waits for children so there is
   // someone to add it for; with none, the getting-started card takes over.
   const [addChoreRequest, setAddChoreRequest] = useState(0)
+  // /dashboard?fresh-start=1 (Year in Review page, New Year email) opens Fresh Start.
+  useEffect(() => {
+    if (isLoading) return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('fresh-start') !== '1') return
+    window.history.replaceState(null, '', '/dashboard')
+    if (children.length > 0) setFreshStartOpen(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading])
+
   useEffect(() => {
     if (isLoading) return
     const params = new URLSearchParams(window.location.search)
@@ -741,6 +761,29 @@ function DashboardContent({
             <div className="order-2 empty:hidden">
               <YearReviewCard />
             </div>
+            {children.length > 0 && (
+              <div className="order-2 empty:hidden">
+                <FreshStartCard onOpen={() => setFreshStartOpen(true)} />
+              </div>
+            )}
+            <FreshStartModal
+              open={freshStartOpen}
+              onOpenChange={setFreshStartOpen}
+              kids={children.map((c: Child) => ({ id: c.id, name: c.name }))}
+              selectedKidId={selectedChildId}
+              settings={settings}
+              onStartRoutine={(kidId, templateName) => {
+                setFreshStartOpen(false)
+                setSelectedChildId(kidId)
+                startRoutine(templateName)
+              }}
+              onOpenGoals={() => {
+                setFreshStartOpen(false)
+                setSettingsTab('rewards')
+                setIsSettingsOpen(true)
+              }}
+              onChoresAdded={() => setChoresVersion((v) => v + 1)}
+            />
 
             <KidDeviceModal
               open={kidDeviceOpen}
@@ -751,6 +794,7 @@ function DashboardContent({
             {/* Setup checklist — renders only while the funnel is incomplete */}
             <div className="order-2">
               <GettingStartedCard
+                key={`setup-${choresVersion}`}
                 kids={children}
                 familyCode={initialProfile?.kid_login_code ?? null}
                 isSharedMember={isSharedMember}
@@ -813,7 +857,7 @@ function DashboardContent({
             <div className="order-4 md:order-5">
                 {!selectedChildId ? (
                   <div className="space-y-7">
-                    <FamilyTodayChores children={children} />
+                    <FamilyTodayChores key={`today-${choresVersion}`} children={children} />
                     {/* Family challenges (Premium): team goals for a shared
                         reward. Free families see a locked preview. */}
                     <FamilyChallengesCard
@@ -889,6 +933,7 @@ function DashboardContent({
                       hidden={activeTab !== 'chores'}
                     >
                       <ChoreList
+                        key={`chores-${selectedChildId}-${choresVersion}`}
                         childId={selectedChildId}
                         userId={effectiveUserId}
                         iconTint={children.find((c: Child) => c.id === selectedChildId)?.avatar_color}
@@ -908,6 +953,7 @@ function DashboardContent({
                         defaultRewardCents={settings?.daily_reward_cents || 7}
                         openRoutineBuilderTrigger={openRoutineBuilderTrigger}
                         onRoutineBuilderTriggerConsumed={() => setOpenRoutineBuilderTrigger(false)}
+                        routineTemplateName={routineTemplateRequest}
                       />
                     </div>
                   </div>

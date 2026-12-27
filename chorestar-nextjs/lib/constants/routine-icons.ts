@@ -201,6 +201,8 @@ export interface RoutineTemplate {
   color: string;
   /** Part of the Premium template library; the first four stay free. */
   premium?: boolean;
+  /** Shown only in its season (and first): 'new-year' is Dec 15 to Jan 31. Free. */
+  seasonal?: 'new-year';
   steps: {
     title: string;
     icon: RoutineIconKey;
@@ -210,6 +212,50 @@ export interface RoutineTemplate {
 }
 
 export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
+  // Fresh Start (New Year): free for everyone, in season only.
+  {
+    name: 'New Year Room Reset',
+    type: 'custom',
+    icon: 'clean-room',
+    color: '#0ea5e9',
+    seasonal: 'new-year',
+    steps: [
+      { title: 'Clear the Floor', icon: 'put-away-toys', duration_seconds: 300 },
+      { title: 'Pick 3 Toys to Give Away', icon: 'heart', duration_seconds: 300 },
+      { title: 'Put Clothes Away', icon: 'fold-laundry', duration_seconds: 300 },
+      { title: 'Clear the Desk', icon: 'organize-desk', duration_seconds: 180 },
+      { title: 'Empty the Trash', icon: 'take-out-trash', duration_seconds: 60 },
+      { title: 'Make the Bed', icon: 'make-bed', duration_seconds: 120 },
+    ],
+  },
+  {
+    name: 'Sunday Reset',
+    type: 'custom',
+    icon: 'home',
+    color: '#8b5cf6',
+    seasonal: 'new-year',
+    steps: [
+      { title: 'Tidy Your Room', icon: 'clean-room', duration_seconds: 600 },
+      { title: 'Dirty Clothes in the Hamper', icon: 'fold-laundry', duration_seconds: 120 },
+      { title: 'Pack Your Bag for Monday', icon: 'check-backpack', duration_seconds: 180 },
+      { title: 'Lay Out Tomorrow\'s Clothes', icon: 'get-dressed', duration_seconds: 120 },
+      { title: 'Set Your Alarm', icon: 'set-alarm', duration_seconds: 60 },
+    ],
+  },
+  {
+    name: 'My New Year Goals',
+    type: 'custom',
+    icon: 'trophy',
+    color: '#f59e0b',
+    seasonal: 'new-year',
+    steps: [
+      { title: 'Pick One Thing to Get Better At', icon: 'star', duration_seconds: 300 },
+      { title: 'Pick Something to Save Up For', icon: 'trophy', duration_seconds: 300 },
+      { title: 'Choose a New Chore to Try', icon: 'checkmark', duration_seconds: 180 },
+      { title: 'Draw Your Goal', icon: 'draw-paint', duration_seconds: 600 },
+      { title: 'Tell a Grown-Up Your Plan', icon: 'smile', duration_seconds: 120 },
+    ],
+  },
   {
     name: 'Morning Routine',
     type: 'morning',
@@ -410,3 +456,16 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
     ],
   },
 ];
+
+/** Is it the New Year Fresh Start season (Dec 15 to Jan 31)? */
+export function isNewYearSeason(now: Date = new Date()): boolean {
+  const m = now.getMonth()
+  return (m === 11 && now.getDate() >= 15) || m === 0
+}
+
+/** The templates to offer now: in-season ones first, out-of-season ones hidden. Keeps each one's ROUTINE_TEMPLATES index. */
+export function templatesForNow(now: Date = new Date()): { template: RoutineTemplate; index: number }[] {
+  const all = ROUTINE_TEMPLATES.map((template, index) => ({ template, index }))
+  const seasonal = isNewYearSeason(now) ? all.filter((t) => t.template.seasonal === 'new-year') : []
+  return [...seasonal, ...all.filter((t) => !t.template.seasonal)]
+}

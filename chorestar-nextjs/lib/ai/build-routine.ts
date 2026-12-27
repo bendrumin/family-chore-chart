@@ -234,9 +234,11 @@ export function buildRoutineFromTemplates(req: BuildRoutineRequest): RoutineDraf
   const type = guessRoutineType(goal, req.routineType)
   const age = req.childAge ?? null
 
-  let candidates = ROUTINE_TEMPLATES.filter(t => t.type === type)
+  // Seasonal (New Year) templates are an offer in the builder, never a fallback draft.
+  const library = ROUTINE_TEMPLATES.filter(t => !t.seasonal)
+  let candidates = library.filter(t => t.type === type)
   if (age !== null && age < 13) candidates = candidates.filter(t => t.name !== 'Teen Morning')
-  if (candidates.length === 0) candidates = ROUTINE_TEMPLATES.filter(t => !t.premium)
+  if (candidates.length === 0) candidates = library.filter(t => !t.premium)
 
   let template = candidates[0]
   if (type === 'morning' && age !== null && age >= 13) {

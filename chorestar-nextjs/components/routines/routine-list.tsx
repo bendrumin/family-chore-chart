@@ -19,6 +19,8 @@ interface RoutineListProps {
   onPlayRoutine?: (routineId: string) => void;
   openRoutineBuilderTrigger?: boolean;
   onRoutineBuilderTriggerConsumed?: () => void;
+  /** With the trigger: start the new routine from this template. */
+  routineTemplateName?: string | null;
 }
 
 export function RoutineList({
@@ -28,16 +30,19 @@ export function RoutineList({
   onPlayRoutine,
   openRoutineBuilderTrigger = false,
   onRoutineBuilderTriggerConsumed,
+  routineTemplateName = null,
 }: RoutineListProps) {
   const [showBuilder, setShowBuilder] = useState(false);
+  const [templateName, setTemplateName] = useState<string | null>(null);
 
   // When parent triggers "Add Routine" from tab bar, open the builder
   useEffect(() => {
     if (openRoutineBuilderTrigger) {
+      setTemplateName(routineTemplateName);
       setShowBuilder(true);
       onRoutineBuilderTriggerConsumed?.();
     }
-  }, [openRoutineBuilderTrigger, onRoutineBuilderTriggerConsumed]);
+  }, [openRoutineBuilderTrigger, onRoutineBuilderTriggerConsumed, routineTemplateName]);
   const [editingRoutine, setEditingRoutine] = useState<any | null>(null);
   const [filterType, setFilterType] = useState<string | null>(null);
 
@@ -67,6 +72,7 @@ export function RoutineList({
   const handleCloseBuilder = () => {
     setShowBuilder(false);
     setEditingRoutine(null);
+    setTemplateName(null);
   };
 
   const handleSuccess = () => {
@@ -192,6 +198,7 @@ export function RoutineList({
         childId={childId}
         defaultRewardCents={defaultRewardCents}
         onSuccess={handleSuccess}
+        initialTemplateName={editingRoutine ? null : templateName}
         editRoutine={editingRoutine}
       />
     </div>

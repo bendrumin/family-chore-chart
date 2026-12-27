@@ -15,7 +15,7 @@ import { useEntitlements } from '@/lib/hooks/use-entitlements';
 import { isPremium } from '@/lib/utils/subscription';
 import { RoutineIconPicker } from './routine-icon-picker';
 import { suggestStepIcon } from '@/lib/routines/suggest-icon';
-import { ROUTINE_TEMPLATES, ROUTINE_ICONS, type RoutineIconKey } from '@/lib/constants/routine-icons';
+import { ROUTINE_TEMPLATES, ROUTINE_ICONS, templatesForNow, type RoutineIconKey } from '@/lib/constants/routine-icons';
 import { useCreateRoutine, useUpdateRoutine } from '@/lib/hooks/useRoutines';
 import { playSound } from '@/lib/utils/sound';
 import {
@@ -58,6 +58,8 @@ interface RoutineBuilderModalProps {
   childId: string;
   defaultRewardCents?: number;
   onSuccess: () => void;
+  /** Open a new routine pre-filled from this template (by name), e.g. from Fresh Start. */
+  initialTemplateName?: string | null;
   editRoutine?: {
     id: string;
     name: string;
@@ -267,6 +269,7 @@ export function RoutineBuilderModal({
   childId,
   defaultRewardCents = 7,
   onSuccess,
+  initialTemplateName,
   editRoutine,
 }: RoutineBuilderModalProps) {
   // The family's plan (co-parents share the owner's): unlocks the template library.
@@ -338,6 +341,18 @@ export function RoutineBuilderModal({
       setSteps([]);
       setAutoReadAloud(false);
       setTargetMinutes('');
+      const template = initialTemplateName ? ROUTINE_TEMPLATES.find((t) => t.name === initialTemplateName) : undefined;
+      if (open && template) {
+        setFormData({ name: template.name, type: template.type, icon: template.icon, color: template.color, reward_cents: defaultRewardCents });
+        setSteps(template.steps.map((step, index) => ({
+          id: `temp-${Date.now()}-${index}`,
+          title: step.title,
+          description: step.description,
+          icon: step.icon,
+          order_index: index,
+          duration_seconds: step.duration_seconds,
+        })));
+      }
     }
     setAiGoal('');
     setAiNote(null);
@@ -347,7 +362,7 @@ export function RoutineBuilderModal({
     // dashboard) and must not wipe what the parent has typed; it is applied
     // by the effect below instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editRoutine, open]);
+  }, [editRoutine, open, initialTemplateName]);
 
   // A late family default only fills the reward of a new, untouched routine.
   useEffect(() => {
@@ -635,7 +650,7 @@ export function RoutineBuilderModal({
                   </h3>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {ROUTINE_TEMPLATES.map((template, index) => {
+                  {templatesForNow().map(({ template, index }) => {
                     // The Premium library shows to everyone; picking one on the
                     // free plan opens Billing.
                     // Not locked while the plan is still loading: a Premium
