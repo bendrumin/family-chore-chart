@@ -1,0 +1,1 @@
+Tu 2026 en ChoreStar ahora también está en Ajustes, así que ocultar la tarjeta de Inicio no la pierde. Desde Ajustes también puedes volver a mostrarla.
