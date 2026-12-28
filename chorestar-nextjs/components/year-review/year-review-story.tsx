@@ -143,8 +143,8 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
   return (
     <PublicPageShell>
     <SiteNav />
-    <main className="px-4 py-8 sm:py-12">
-      <div className="max-w-2xl mx-auto space-y-5">
+    <main id="main-content" className="container mx-auto px-4 py-8 sm:py-12 max-w-5xl">
+      <div className="space-y-5">
 
         {review.eligible ? (
           <>
@@ -152,7 +152,7 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
             <section className="rounded-2xl p-6 sm:p-8 shadow-sm" style={YEAR_REVIEW_HERO} aria-labelledby="yr-title">
               <p className="text-sm font-semibold uppercase tracking-wider">{review.year} on ChoreStar</p>
               <h1 id="yr-title" className="font-display text-3xl sm:text-4xl font-bold mt-2">{title}</h1>
-              <dl className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <dl className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-3xl">
                 <div>
                   <dt className="text-sm">Chores checked off</dt>
                   <dd className="font-display text-4xl font-bold tabular-nums">{review.totals.choresDone.toLocaleString()}</dd>
@@ -180,9 +180,27 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
               </section>
             )}
 
-            {review.kids.map((k) => <KidCard key={k.id} kid={k} money={money} />)}
+            {/* Kids side by side on wide screens, like the dashboard's child cards. */}
+            <div className={`grid gap-5 ${review.kids.length > 1 ? 'lg:grid-cols-2' : ''}`}>
+              {review.kids.map((k) => <KidCard key={k.id} kid={k} money={money} />)}
+            </div>
 
-            <section className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-5 shadow-sm">
+          </>
+        ) : (
+          <section className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-6 shadow-sm">
+            <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">{review.year} on ChoreStar</p>
+            <h1 className="font-display text-3xl font-bold mt-2 text-gray-900 dark:text-white">{title}</h1>
+            <p className="mt-3 text-gray-700 dark:text-gray-200">
+              {review.totals.choresDone + review.totals.routinesDone > 0
+                ? `${plural(review.totals.choresDone + review.totals.routinesDone, 'check-off')} this year. A recap needs ${10}, so this one's short.`
+                : 'Nothing got checked off this year, which happens. The chart works best once a kid ticks things off themselves.'}
+            </p>
+          </section>
+        )}
+
+        <div className={`grid gap-5 ${review.eligible ? 'md:grid-cols-2' : ''}`}>
+          {review.eligible && (
+            <section className="h-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-5 shadow-sm">
               <h2 className="font-display text-xl font-bold text-gray-900 dark:text-white">Keep it</h2>
               <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
                 A picture of your year for the family group chat. It shows first names and totals, nothing else.
@@ -206,20 +224,8 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
                 )}
               </div>
             </section>
-          </>
-        ) : (
-          <section className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-6 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">{review.year} on ChoreStar</p>
-            <h1 className="font-display text-3xl font-bold mt-2 text-gray-900 dark:text-white">{title}</h1>
-            <p className="mt-3 text-gray-700 dark:text-gray-200">
-              {review.totals.choresDone + review.totals.routinesDone > 0
-                ? `${plural(review.totals.choresDone + review.totals.routinesDone, 'check-off')} this year. A recap needs ${10}, so this one's short.`
-                : 'Nothing got checked off this year, which happens. The chart works best once a kid ticks things off themselves.'}
-            </p>
-          </section>
-        )}
-
-        <section className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-5 shadow-sm">
+          )}
+        <section className="h-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-5 shadow-sm">
           <h2 className="font-display text-xl font-bold text-gray-900 dark:text-white">{review.year + 1} starts on a clean slate</h2>
           <p className="mt-1 text-gray-600 dark:text-gray-300">
             New Year routines, a savings goal for each kid, and starter chores if the chart is empty.
@@ -231,6 +237,7 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
             Set up {review.year + 1}
           </Link>
         </section>
+        </div>
 
         <p className="text-center text-xs text-gray-500 dark:text-gray-400 pb-4">
           Only people with this link can see this page.
