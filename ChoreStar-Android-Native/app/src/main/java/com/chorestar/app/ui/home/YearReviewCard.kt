@@ -38,10 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.chorestar.app.ChoreStarApp
 import com.chorestar.app.R
 import com.chorestar.app.data.YearReview
-
-// The celebration gradient (web indigo-600 to purple-600): white text passes AA on both ends.
-private val From = Color(0xFF4F46E5)
-private val To = Color(0xFF7C3AED)
+import com.chorestar.app.ui.theme.LocalActiveTheme
 
 /** Home's "Your 2026 on ChoreStar" card, Dec 15 to Jan 31, for families with a recap. */
 @Composable
@@ -55,6 +52,8 @@ fun YearReviewCard(isKidSession: Boolean) {
         if (isKidSession) return@LaunchedEffect
         link = runCatching { app.repository.yearReview.link() }.getOrNull()
     }
+    // The family's theme, like Home's hero (AA-safe under white text).
+    val active = LocalActiveTheme.current
     val shown = YearReview.show(link, dismissed) ?: return
     if (isKidSession) return
     val year = shown.year.toString()
@@ -66,7 +65,7 @@ fun YearReviewCard(isKidSession: Boolean) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Brush.linearGradient(listOf(From, To)))
+            .background(Brush.linearGradient(active.gradient))
             .padding(start = 20.dp, top = 12.dp, end = 8.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -84,7 +83,7 @@ fun YearReviewCard(isKidSession: Boolean) {
         }
         Button(
             onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shown.url))) } },
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = From),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = active.fill),
             modifier = Modifier.heightIn(min = 48.dp),
         ) { Text(stringResource(R.string.year_review_open), fontWeight = FontWeight.Bold) }
     }
