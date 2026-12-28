@@ -37,15 +37,15 @@ object SeasonalThemes {
         SeasonalTheme("thanksgiving", "Thanksgiving", "🦃", 0xFFEA8811, 0xFFC75A0D, "11-20", "11-30", "🍂"),
         SeasonalTheme("halloween", "Halloween", "🎃", 0xFFF79307, 0xFF8C24AB, "10-01", "10-31", "🎃"),
         SeasonalTheme("easter", "Easter", "🐰", 0xFFA855F7, 0xFFED789E, "04-01", "04-30", "🌸"),
-        SeasonalTheme("valentine", "Valentine's Day", "💕", 0xFFEC4899, 0xFFD92E61, "02-10", "02-15", "💕"),
-        SeasonalTheme("stPatricks", "St. Patrick's Day", "☘️", 0xFF22B84E, 0xFF148738, "03-10", "03-18", "☘️"),
-        SeasonalTheme("newYear", "New Year", "🎉", 0xFF6366F1, 0xFF8C5CF7, "01-01", "01-07", "🎊"),
+        SeasonalTheme("valentine", "Valentine's Day", "💕", 0xFFEC4899, 0xFFD92E61, "02-10", "02-14", "💕"),
+        SeasonalTheme("stPatricks", "St. Patrick's Day", "☘️", 0xFF22B84E, 0xFF148738, "03-15", "03-17", "☘️"),
+        SeasonalTheme("newYear", "New Year", "🎉", 0xFF6366F1, 0xFF8C5CF7, "12-28", "01-05", "🎊"),
     )
     val seasons = listOf(
-        SeasonalTheme("spring", "Spring", "🌸", 0xFFEE3C6B, 0xFFE7206B, "03-01", "05-31", "🌸", tint = 0xFFC5D8EB),
+        SeasonalTheme("spring", "Spring", "🌸", 0xFFEE3C6B, 0xFFE7206B, "03-20", "06-20", "🌸", tint = 0xFFC5D8EB),
         SeasonalTheme("summer", "Summer", "☀️", 0xFF3A9AA3, 0xFFED706F, "06-01", "08-31", "✨", tint = 0xFFF1C8C1),
-        SeasonalTheme("fall", "Fall", "🍂", 0xFFB31E11, 0xFFFA6A18, "09-01", "11-30", "🍂", tint = 0xFFEE9C15),
-        SeasonalTheme("winter", "Winter", "❄️", 0xFF1A22B0, 0xFF2F7CC6, "12-01", "02-28", "❄️", tint = 0xFFA9ADB1),
+        SeasonalTheme("fall", "Fall", "🍂", 0xFFB31E11, 0xFFFA6A18, "09-01", "12-20", "🍂", tint = 0xFFEE9C15),
+        SeasonalTheme("winter", "Winter", "❄️", 0xFF1A22B0, 0xFF2F7CC6, "12-21", "03-19", "❄️", tint = 0xFFA9ADB1),
     )
     val premium = listOf(
         SeasonalTheme("ocean", "Ocean", "🌊", 0xFF0284C7, 0xFF0A5CA6, null, null, "🫧", premium = true),
@@ -59,15 +59,30 @@ object SeasonalThemes {
 
     fun byId(id: String?): SeasonalTheme? = id?.let { i -> all.firstOrNull { it.id.equals(i, ignoreCase = true) } }
 
-    /** Holidays win over seasons; ranges compare month*100+day; winter wraps the year. */
+    /** Web declaration order, which breaks ties in [current] the same way. */
+    private val webOrder = listOf("christmas", "thanksgiving", "halloween", "easter", "valentine", "stPatricks", "summer", "spring", "fall", "winter", "newYear")
+
+    /**
+     * The seasonal theme on a date: the NARROWEST window containing it, as on
+     * the web (lib/constants/seasonal-themes.ts) and iOS. "Holidays first"
+     * showed Christmas on Dec 28 while the web showed New Year.
+     */
     fun current(date: LocalDate = LocalDate.now()): SeasonalTheme? {
-        val md = date.monthValue * 100 + date.dayOfMonth
-        fun matches(t: SeasonalTheme): Boolean {
-            val s = t.start?.replace("-", "")?.toInt() ?: return false
-            val e = t.end?.replace("-", "")?.toInt() ?: return false
-            return if (s <= e) md in s..e else md >= s || md <= e
+        // Feb 29 sits in no window's bounds; the web treats it as Feb 28.
+        val md = if (date.monthValue == 2 && date.dayOfMonth == 29) 228 else date.monthValue * 100 + date.dayOfMonth
+        fun ord(v: Int): Int = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)[v / 100 - 1] + v % 100
+        var best: SeasonalTheme? = null
+        var bestWidth = Int.MAX_VALUE
+        for (id in webOrder) {
+            val t = byId(id) ?: continue
+            val s = t.start?.replace("-", "")?.toInt() ?: continue
+            val e = t.end?.replace("-", "")?.toInt() ?: continue
+            val inside = if (s <= e) md in s..e else md >= s || md <= e
+            if (!inside) continue
+            val width = (if (ord(e) >= ord(s)) ord(e) - ord(s) else 365 - ord(s) + ord(e)) + 1
+            if (width < bestWidth) { best = t; bestWidth = width }
         }
-        return holidays.firstOrNull(::matches) ?: seasons.firstOrNull(::matches)
+        return best
     }
 }
 

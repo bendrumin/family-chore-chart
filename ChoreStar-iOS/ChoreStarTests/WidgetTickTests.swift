@@ -267,3 +267,37 @@ final class YearReviewScreenTests: XCTestCase {
         }
     }
 }
+
+/// The seasonal calendar must match the web day for day, or a family sees
+/// New Year on the laptop and Christmas on the phone. Expected transitions are
+/// generated from lib/constants/seasonal-themes.ts (getCurrentSeasonalTheme)
+/// over 2028, a leap year.
+final class SeasonalCalendarTests: XCTestCase {
+    private static let webTransitions = "01-01=newYear 01-06=winter 02-10=valentine 02-15=winter 03-15=stPatricks 03-18=winter 03-20=spring 04-01=easter 05-01=spring 06-01=summer 09-01=fall 10-01=halloween 11-01=fall 11-20=thanksgiving 12-01=christmas 12-28=newYear"
+
+    func testEveryDayMatchesTheWeb() {
+        let segments = Self.webTransitions.split(separator: " ").map { part -> (Int, String) in
+            let pieces = part.split(separator: "=")
+            let md = pieces[0].split(separator: "-").compactMap { Int($0) }
+            return (md[0] * 100 + md[1], String(pieces[1]))
+        }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        var date = calendar.date(from: DateComponents(year: 2028, month: 1, day: 1, hour: 12))!
+        var checked = 0
+        while calendar.component(.year, from: date) == 2028 {
+            let md = calendar.component(.month, from: date) * 100 + calendar.component(.day, from: date)
+            let expected = segments.last(where: { $0.0 <= md })!.1
+            let got = SeasonalTheme.current(date: date).map { ThemeManager.webSeasonalId(fromIOS: $0.rawValue) }
+            XCTAssertEqual(got, expected, "day \(md)")
+            date = calendar.date(byAdding: .day, value: 1, to: date)!
+            checked += 1
+        }
+        XCTAssertEqual(checked, 366)
+    }
+
+    func testLateDecemberIsNewYear() {
+        let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 28, hour: 12))!
+        XCTAssertEqual(SeasonalTheme.current(date: date), .newYear)
+    }
+}

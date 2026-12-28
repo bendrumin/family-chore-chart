@@ -1,7 +1,6 @@
-Versão 2.8.0: o ano da sua família no ChoreStar, e a Siri.
+Versão 2.8.1: os temas da estação mudam nos mesmos dias em todo lugar.
 
-• Sua tela inicial tem um cartão do seu 2026: tarefas, rotinas, sequências e os favoritos de cada criança. Toque em "Ver seu ano" e compartilhe a imagem com a família
-• Peça à Siri: "Concluir Arrumar a cama no ChoreStar" ou "Como estão as crianças no ChoreStar". A Siri também abre o modo criança ou adiciona uma tarefa, e tudo está no app Atalhos
-• A retrospectiva usa o tema da sua família
+• Com o Automático ligado, seu iPhone, iPad, Android e chorestar.app trocam de tema nas mesmas datas. O Ano Novo começa em 28 de dezembro, e o inverno vai até a primavera chegar em março
+• Um iPad que fica aberto, por exemplo no modo criança na bancada, pega o tema novo à meia-noite
 
 Perguntas ou sugestões são bem-vindas em hi@chorestar.app

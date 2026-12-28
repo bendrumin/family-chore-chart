@@ -1,7 +1,6 @@
-Version 2.8.0: your family's year on ChoreStar, and Siri.
+Version 2.8.1: seasonal themes change on the same days everywhere.
 
-• Your Home screen has a card for your 2026: chores, routines, streaks and each kid's favorites. Tap "See your year", then share the picture with your family
-• Ask Siri: "Check off Make bed in ChoreStar" or "How are the kids doing in ChoreStar". Siri can also open kid mode or add a chore, and they're all in the Shortcuts app
-• The recap follows your family's theme
+• With Auto on, your iPhone, iPad, Android and chorestar.app now switch themes on the same dates. New Year starts December 28, and winter runs until spring arrives in March
+• An iPad left open, say in kid mode on the counter, picks up the new theme at midnight
 
 Questions or feedback are welcome at hi@chorestar.app

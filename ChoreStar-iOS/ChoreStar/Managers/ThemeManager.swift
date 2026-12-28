@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Combine
 
 class ThemeManager: ObservableObject {
@@ -23,7 +24,19 @@ class ThemeManager: ObservableObject {
             .sink { [weak self] _ in
                 self?.resolveTheme()
             }
+
+        // Auto follows the date, so re-check at midnight (and on a clock or
+        // time zone change) and whenever the app comes back. A kitchen iPad
+        // left in kid mode otherwise kept yesterday's theme; the web re-checks
+        // hourly for the same reason.
+        dateObservers = [UIApplication.significantTimeChangeNotification, UIApplication.didBecomeActiveNotification].map { name in
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.resolveTheme()
+            }
+        }
     }
+
+    private var dateObservers: [NSObjectProtocol] = []
     
     /// False once the family's Premium has ended (SupabaseManager sets it from
     /// `canUse(.themes)`). A Premium theme they picked stays stored, so it comes

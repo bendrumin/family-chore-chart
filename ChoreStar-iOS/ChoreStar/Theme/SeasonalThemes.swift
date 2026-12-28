@@ -126,7 +126,8 @@ enum SeasonalTheme: String, CaseIterable, Identifiable {
         }
     }
     
-    // Date range (MM-dd)
+    // Date range (MM-dd). Same windows as the web (lib/constants/seasonal-themes.ts)
+    // and Android; SeasonalCalendarTests checks all 366 days against the web.
     var startDate: (month: Int, day: Int) {
         switch self {
         case .christmas: return (12, 1)
@@ -134,12 +135,12 @@ enum SeasonalTheme: String, CaseIterable, Identifiable {
         case .halloween: return (10, 1)
         case .easter: return (4, 1)
         case .valentine: return (2, 10)
-        case .stpatricks: return (3, 10)
-        case .newYear: return (1, 1)
-        case .spring: return (3, 1)
+        case .stpatricks: return (3, 15)
+        case .newYear: return (12, 28)
+        case .spring: return (3, 20)
         case .summer: return (6, 1)
         case .fall: return (9, 1)
-        case .winter: return (12, 1)
+        case .winter: return (12, 21)
         default: return (1, 1)
         }
     }
@@ -150,41 +151,50 @@ enum SeasonalTheme: String, CaseIterable, Identifiable {
         case .thanksgiving: return (11, 30)
         case .halloween: return (10, 31)
         case .easter: return (4, 30)
-        case .valentine: return (2, 15)
-        case .stpatricks: return (3, 18)
-        case .newYear: return (1, 7)
-        case .spring: return (5, 31)
+        case .valentine: return (2, 14)
+        case .stpatricks: return (3, 17)
+        case .newYear: return (1, 5)
+        case .spring: return (6, 20)
         case .summer: return (8, 31)
-        case .fall: return (11, 30)
-        case .winter: return (2, 28)
+        case .fall: return (12, 20)
+        case .winter: return (3, 19)
         default: return (12, 31)
         }
     }
     
+    /// The seasonal theme on a date: the NARROWEST window that contains it,
+    /// as on the web. Windows overlap (Christmas sits inside Fall's tail, New
+    /// Year straddles Christmas and Winter), so "holidays first" picked
+    /// Christmas on Dec 28 while the web showed New Year. Order breaks ties
+    /// the way the web's declaration order does.
     static func current(date now: Date = Date()) -> SeasonalTheme? {
         let calendar = Calendar.current
         let month = calendar.component(.month, from: now)
-        let day = calendar.component(.day, from: now)
-        
-        // Holiday themes take priority (check specific holidays first)
-        let holidays: [SeasonalTheme] = [.christmas, .thanksgiving, .halloween, .easter, .valentine, .stpatricks, .newYear]
-        for theme in holidays {
-            if isDateInRange(month: month, day: day, start: theme.startDate, end: theme.endDate) {
-                return theme
+        var day = calendar.component(.day, from: now)
+        // Feb 29 sits in no window's bounds; the web treats it as Feb 28.
+        if month == 2 && day == 29 { day = 28 }
+
+        let dated: [SeasonalTheme] = [.christmas, .thanksgiving, .halloween, .easter, .valentine, .stpatricks, .summer, .spring, .fall, .winter, .newYear]
+        var best: SeasonalTheme?
+        var bestWidth = Int.max
+        for theme in dated where isDateInRange(month: month, day: day, start: theme.startDate, end: theme.endDate) {
+            let width = windowLength(start: theme.startDate, end: theme.endDate)
+            if width < bestWidth {
+                best = theme
+                bestWidth = width
             }
         }
-        
-        // Fall back to seasonal
-        let seasons: [SeasonalTheme] = [.spring, .summer, .fall, .winter]
-        for theme in seasons {
-            if isDateInRange(month: month, day: day, start: theme.startDate, end: theme.endDate) {
-                return theme
-            }
-        }
-        
-        return nil
+        return best
     }
-    
+
+    /// Days in an inclusive MM-dd window, wrapping the year (web seasonalWindowLength).
+    private static func windowLength(start: (month: Int, day: Int), end: (month: Int, day: Int)) -> Int {
+        let cumulative = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+        let s = cumulative[start.month - 1] + start.day
+        let e = cumulative[end.month - 1] + end.day
+        return (e >= s ? e - s : 365 - s + e) + 1
+    }
+
     private static func isDateInRange(month: Int, day: Int, start: (month: Int, day: Int), end: (month: Int, day: Int)) -> Bool {
         let dateVal = month * 100 + day
         let startVal = start.month * 100 + start.day
