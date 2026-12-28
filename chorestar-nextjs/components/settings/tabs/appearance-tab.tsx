@@ -61,7 +61,7 @@ export function AppearanceTab() {
     if (settings) {
       const customTheme = (settings.custom_theme as CustomTheme) || {}
       setLocalTheme(customTheme.mode || 'auto')
-      setSeasonalTheme(customTheme.seasonalTheme || null)
+      setSeasonalTheme(customTheme.autoSeasonal ? null : customTheme.seasonalTheme || null)
       setAutoSeasonalEnabled(customTheme.autoSeasonal || false)
       setAccentColor(customTheme.accentColor || null)
       setDraftAccent(customTheme.accentColor || '#6366f1')
@@ -200,18 +200,16 @@ export function AppearanceTab() {
       // "None" has to clear every source of a theme, not just the named pick.
       // Clearing seasonalTheme alone let auto-seasonal immediately re-resolve
       // today's season, so the accent never went away and None looked broken.
+      // Picking a theme turns Auto off: a pick and Auto are one choice, as on
+      // iOS and Android. Leaving Auto on made the pick look applied while the
+      // date-based theme won (or, before the resolver fix, pinned it forever).
       const newCustomTheme = themeId
-        ? { ...currentCustomTheme, seasonalTheme: themeId, accentColor: null }
+        ? { ...currentCustomTheme, seasonalTheme: themeId, accentColor: null, autoSeasonal: false }
         : { ...currentCustomTheme, seasonalTheme: null, accentColor: null, autoSeasonal: false }
 
-      if (!themeId) {
-        setAutoSeasonalEnabled(false)
-        setAccentColor(null)
-        setDraftAccent('#6366f1')
-      } else {
-        setAccentColor(null)
-        setDraftAccent('#6366f1')
-      }
+      setAutoSeasonalEnabled(false)
+      setAccentColor(null)
+      setDraftAccent('#6366f1')
 
       await updateSettings({ custom_theme: newCustomTheme })
       toast.success(themeId ? `${SEASONAL_THEMES.find(t => t.id === themeId)?.emoji} Theme applied!` : 'Back to the default accent')
@@ -219,7 +217,7 @@ export function AppearanceTab() {
       console.error('Error updating seasonal theme:', error)
       toast.error('Failed to update seasonal theme')
       const customTheme = (settings?.custom_theme as CustomTheme) || {}
-      setSeasonalTheme(customTheme.seasonalTheme || null)
+      setSeasonalTheme(customTheme.autoSeasonal ? null : customTheme.seasonalTheme || null)
       setAutoSeasonalEnabled(customTheme.autoSeasonal || false)
       setAccentColor(customTheme.accentColor || null)
       setDraftAccent(customTheme.accentColor || '#6366f1')
@@ -241,7 +239,7 @@ export function AppearanceTab() {
       toast.error('Failed to update accent color')
       const customTheme = (settings?.custom_theme as CustomTheme) || {}
       setAccentColor(customTheme.accentColor || null)
-      setSeasonalTheme(customTheme.seasonalTheme || null)
+      setSeasonalTheme(customTheme.autoSeasonal ? null : customTheme.seasonalTheme || null)
     }
   }
 
@@ -250,7 +248,16 @@ export function AppearanceTab() {
       const newValue = !autoSeasonalEnabled
       setAutoSeasonalEnabled(newValue)
       const currentCustomTheme = (settings?.custom_theme as CustomTheme) || {}
-      const newCustomTheme = { ...currentCustomTheme, autoSeasonal: newValue }
+      // Auto on clears the pick and any custom accent, so the date decides
+      // (iOS writes the same shape). Auto off leaves the brand palette.
+      const newCustomTheme = newValue
+        ? { ...currentCustomTheme, autoSeasonal: true, seasonalTheme: null, accentColor: null }
+        : { ...currentCustomTheme, autoSeasonal: false }
+      if (newValue) {
+        setSeasonalTheme(null)
+        setAccentColor(null)
+        setDraftAccent('#6366f1')
+      }
       await updateSettings({ custom_theme: newCustomTheme })
       toast.success(newValue ? 'Auto seasonal themes enabled!' : 'Auto seasonal themes disabled!')
     } catch (error) {

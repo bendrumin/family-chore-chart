@@ -125,11 +125,23 @@ t('the exposed tokens are accents and the ramp — never a surface', () => {
 
 group('precedence')
 
-t('an explicit pick beats auto-seasonal', () => {
+t('auto-seasonal beats a leftover pick, as on iOS and Android', () => {
+  // The Siegels: Auto ON with a stale fall pick showed Fall in late December.
   const ct: CustomTheme = { seasonalTheme: 'ocean', autoSeasonal: true }
   const r = resolveActiveTheme(ct, HALLOWEEN)
+  assert.equal(r?.id, 'halloween')
+  assert.equal(r?.source, 'auto-seasonal')
+})
+
+t('a pick applies when Auto is off', () => {
+  const r = resolveActiveTheme({ seasonalTheme: 'ocean', autoSeasonal: false }, HALLOWEEN)
   assert.equal(r?.id, 'ocean')
   assert.equal(r?.source, 'manual')
+})
+
+t('Auto moves on with the date: late December is New Year, never Fall', () => {
+  const r = resolveActiveTheme({ seasonalTheme: 'fall', autoSeasonal: true }, new Date('2026-12-28T12:00:00'))
+  assert.equal(r?.id, 'newYear')
 })
 
 t('auto-seasonal resolves when nothing is picked', () => {

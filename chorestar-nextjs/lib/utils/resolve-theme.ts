@@ -55,8 +55,12 @@ export function colorsFromAccent(hex: string): ThemeColors {
  *
  * Precedence, highest first:
  *   1. a custom accent color — the most deliberate choice a user can make
- *   2. a named theme they picked
- *   3. auto-seasonal, by today's date
+ *   2. auto-seasonal, by today's date, when Auto is on
+ *   3. a named theme they picked
+ *
+ * Auto beats a stored pick, as on iOS and Android: older web saves left
+ * `seasonalTheme` behind with Auto on, and that pick then pinned the family
+ * to Fall (or Valentine's) all winter while the Auto button said ON.
  *
  * Exactly one wins; themes are never blended, since mixing two palettes is what
  * produced Halloween orange sitting next to brand purple.
@@ -68,6 +72,19 @@ export function resolveActiveTheme(
   const custom = normalizeHex(customTheme?.accentColor)
   if (custom) {
     return { id: custom, name: 'Custom', source: 'custom', colors: colorsFromAccent(custom), fullReach: true }
+  }
+
+  if (customTheme?.autoSeasonal) {
+    const seasonal = getCurrentSeasonalTheme(now)
+    if (seasonal) {
+      return {
+        id: seasonal.id,
+        name: seasonal.name,
+        source: 'auto-seasonal',
+        colors: seasonal.colors,
+        fullReach: false,
+      }
+    }
   }
 
   const manualId = customTheme?.seasonalTheme
@@ -83,19 +100,6 @@ export function resolveActiveTheme(
     if (colors) return { id: normalized, name: normalized, source: 'manual', colors, fullReach: true }
     // An unknown stored id (a renamed or removed theme) falls through to auto
     // rather than leaving the UI with no accent at all.
-  }
-
-  if (customTheme?.autoSeasonal) {
-    const seasonal = getCurrentSeasonalTheme(now)
-    if (seasonal) {
-      return {
-        id: seasonal.id,
-        name: seasonal.name,
-        source: 'auto-seasonal',
-        colors: seasonal.colors,
-        fullReach: false,
-      }
-    }
   }
 
   return null
