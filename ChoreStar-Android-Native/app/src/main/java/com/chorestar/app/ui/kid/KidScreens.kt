@@ -204,10 +204,16 @@ private fun NumberKey(label: String, onTap: () -> Unit) {
 // ── Kid mode on the parent's phone (iOS ChildAuthView) ──────────────────────
 
 @Composable
-fun ChildAuthScreen(state: DashboardState, kidApi: KidApi, onBack: () -> Unit, onAuthenticated: (Child) -> Unit) {
+fun ChildAuthScreen(state: DashboardState, kidApi: KidApi, preselectedChildId: String? = null, onBack: () -> Unit, onAuthenticated: (Child) -> Unit) {
     val scope = rememberCoroutineScope()
     val eligible = state.children.filter { it.id in state.pinChildIds }
     var selected by remember { mutableStateOf<Child?>(null) }
+    // A routine shortcut names the kid: straight to their PIN pad (a kid without a PIN keeps the picker).
+    var preselectDone by remember { mutableStateOf(false) }
+    LaunchedEffect(eligible, preselectedChildId) {
+        if (preselectDone || preselectedChildId == null) return@LaunchedEffect
+        eligible.firstOrNull { it.id == preselectedChildId }?.let { selected = it; preselectDone = true }
+    }
     var pin by remember { mutableStateOf("") }
     var verifying by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
@@ -298,6 +304,25 @@ fun ChildMainScreen(vm: KidViewModel) {
         if (bmp != null && chore != null) scope.launch { vm.submitProof(chore, Images.squareJpeg(bmp)).onSuccess { Sounds.play(Sounds.Cue.Success, prefs) } }
     }
     LaunchedEffect(notice) { if (notice != null) { delay(3000); notice = null } }
+    // A routine shortcut (iOS: Siri "Start a routine"): play it once this kid's routines are loaded.
+    val app = context.applicationContext as ChoreStarApp
+    val pendingRoutine by app.pendingRoutine.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingRoutine, s.loading, s.routines) {
+        val target = pendingRoutine ?: return@LaunchedEffect
+        if (target.childId != child.id) {
+            app.pendingRoutine.value = null
+            notice = context.getString(R.string.routine_other_kid, child.name)
+            return@LaunchedEffect
+        }
+        if (s.loading) return@LaunchedEffect
+        app.pendingRoutine.value = null
+        val routine = s.routines.firstOrNull { it.id == target.routineId && it.isActive }
+        if (routine != null) playing = routine else notice = context.getString(R.string.routine_unavailable)
+    }
+    // A kid's own device gets shortcuts for their own routines.
+    if (!vm.onParentDevice) LaunchedEffect(s.routines) {
+        com.chorestar.app.data.RoutineShortcuts.publish(app, s.routines, mapOf(child.id to child.name))
+    }
     LaunchedEffect(s.perfectDay) { if (s.perfectDay) Sounds.play(Sounds.Cue.Cheer, prefs) }
 
     val toCelebrate = com.chorestar.app.ui.challenges.rememberChallengeToCelebrate(s.challenges)

@@ -23,6 +23,9 @@ class ChoreStarApp : Application() {
     /** A chorestar.app path (+query) the app was opened with (App Link, shortcut, tapped alert), consumed by AppRoot / MainTabs. */
     val pendingLink = MutableStateFlow<String?>(null)
 
+    /** A routine a shortcut asked for (/kid/<child>/routine/<id>), played by that kid's dashboard once they are signed in. */
+    val pendingRoutine = MutableStateFlow<com.chorestar.app.data.RoutineShortcuts.Target?>(null)
+
     /** True after a password-reset link signed the user in: AppRoot shows the new-password screen first. */
     val passwordRecovery = MutableStateFlow(false)
 

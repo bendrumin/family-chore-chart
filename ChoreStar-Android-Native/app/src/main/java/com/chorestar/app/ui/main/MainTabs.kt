@@ -160,8 +160,17 @@ fun MainTabs(repository: ChoreStarRepository) {
     var onboardingDismissed by remember { mutableStateOf(false) }
     var onboardingForced by remember { mutableStateOf(false) }
     var goToFamilyAfterTour by remember { mutableStateOf(false) }
+    // Which kid's PIN pad a routine shortcut opens kid mode on (iOS ChildAuthView preselectedChildId).
+    var kidAuthPreselect by remember { mutableStateOf<String?>(null) }
+    // Long-press shortcuts for routines of kids who can sign in here (iOS: the Siri routine shortcut).
+    LaunchedEffect(state.routines, state.children, state.pinChildIds) {
+        if (state.children.isEmpty()) return@LaunchedEffect
+        com.chorestar.app.data.RoutineShortcuts.publish(app, state.routines,
+            state.children.filter { it.id in state.pinChildIds }.associate { it.id to it.name })
+    }
     LaunchedEffect(pendingLink) {
         val link = pendingLink ?: return@LaunchedEffect
+        val routineTarget = com.chorestar.app.data.RoutineShortcuts.parse(link)
         if (com.chorestar.app.BuildConfig.DEBUG) android.util.Log.d("Links", "MainTabs sees $link")
         if (link.startsWith("/onboarding")) {
             app.pendingLink.value = null
@@ -180,6 +189,14 @@ fun MainTabs(repository: ChoreStarRepository) {
             // Signed in already: the web's reset link cannot be used here, but Settings can change the password.
             app.pendingLink.value = null
             snackbar.showSnackbar(context.getString(R.string.reset_link_signed_in))
+        } else if (routineTarget != null) {
+            app.pendingLink.value = null
+            app.pendingRoutine.value = routineTarget
+            // Already in kid mode: that kid's dashboard plays it, or says another kid is signed in.
+            if (state.kidModeChildId == null) {
+                kidAuthPreselect = routineTarget.childId
+                nav.navigate(Routes.KID_AUTH) { launchSingleTop = true }
+            }
         } else if (!link.startsWith("/kid-login")) app.pendingLink.value = null
     }
     inviteCode?.let { code ->
@@ -283,7 +300,9 @@ fun MainTabs(repository: ChoreStarRepository) {
                 }
                 composable(Routes.WHATS_NEW) { WhatsNewScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.KID_AUTH) {
-                    ChildAuthScreen(state, repository.kid, onBack = { nav.popBackStack() }, onAuthenticated = { c -> nav.popBackStack(); vm.enterKidMode(c.id) })
+                    ChildAuthScreen(state, repository.kid, preselectedChildId = kidAuthPreselect,
+                        onBack = { kidAuthPreselect = null; app.pendingRoutine.value = null; nav.popBackStack() },
+                        onAuthenticated = { c -> kidAuthPreselect = null; nav.popBackStack(); vm.enterKidMode(c.id) })
                 }
 
                 composable(Routes.CHILD_NEW) { ChildEditorScreen(vm, child = null, onDone = { nav.popBackStack() }) }

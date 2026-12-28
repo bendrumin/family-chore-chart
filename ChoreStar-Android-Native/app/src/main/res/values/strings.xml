@@ -679,4 +679,7 @@
     <string name="year_review_open">See your year</string>
     <string name="year_review_hide">Hide your %1$s recap</string>
     <string name="year_review_show_card">Show the card on Home again</string>
+    <string name="routine_shortcut_long">%1$s: %2$s</string>
+    <string name="routine_other_kid">%1$s is signed in on this device. Sign out of kid mode to start another kid\'s routine.</string>
+    <string name="routine_unavailable">That routine isn\'t available anymore.</string>
 </resources>

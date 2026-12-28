@@ -564,4 +564,7 @@
     <string name="year_review_open">شاهد عامك</string>
     <string name="year_review_hide">إخفاء ملخص %1$s</string>
     <string name="year_review_show_card">إظهار البطاقة في الرئيسية مجددًا</string>
+    <string name="routine_shortcut_long">%1$s: %2$s</string>
+    <string name="routine_other_kid">%1$s مسجّل الدخول على هذا الجهاز. اخرج من وضع الأطفال لبدء روتين طفل آخر.</string>
+    <string name="routine_unavailable">هذا الروتين لم يعد متاحًا.</string>
 </resources>

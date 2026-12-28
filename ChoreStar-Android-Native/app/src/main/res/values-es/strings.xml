@@ -556,4 +556,7 @@
     <string name="year_review_open">Ver tu año</string>
     <string name="year_review_hide">Ocultar el resumen de %1$s</string>
     <string name="year_review_show_card">Volver a mostrar la tarjeta en Inicio</string>
+    <string name="routine_shortcut_long">%1$s: %2$s</string>
+    <string name="routine_other_kid">%1$s tiene la sesión iniciada en este dispositivo. Sal del modo niños para empezar la rutina de otro niño.</string>
+    <string name="routine_unavailable">Esa rutina ya no está disponible.</string>
 </resources>

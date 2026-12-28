@@ -50,9 +50,14 @@ fun AppRoot(repository: ChoreStarRepository) {
         val link = pendingLink ?: return@LaunchedEffect
         val signedIn = status is SessionStatus.Authenticated
         if (com.chorestar.app.BuildConfig.DEBUG) android.util.Log.d("Links", "AppRoot sees $link status=${status::class.simpleName}")
+        val routine = com.chorestar.app.data.RoutineShortcuts.parse(link)
         when {
             link.startsWith("/kid-login") -> { if (kidSession == null) kidLogin = true; app.pendingLink.value = null }
+            // A routine shortcut on a kid's own device: their dashboard plays it (or explains another kid is signed in).
+            routine != null && kidSession != null -> { app.pendingRoutine.value = routine; app.pendingLink.value = null }
             status is SessionStatus.Initializing -> Unit
+            // Nobody signed in: family code + PIN first, then it plays if that kid is the one who signed in.
+            routine != null && !signedIn -> { app.pendingRoutine.value = routine; kidLogin = true; app.pendingLink.value = null }
             // Confirmation done at Supabase before the redirect; the link only needs a sign-in now.
             link.startsWith("/auth/callback") -> { if (!signedIn) authNotice = uiText(R.string.email_confirmed); app.pendingLink.value = null }
             // A reset link requested on the web carries a code only that browser can exchange.
@@ -68,9 +73,11 @@ fun AppRoot(repository: ChoreStarRepository) {
     // start re-verifies what Play is still holding for this account.
     androidx.compose.runtime.LaunchedEffect(status) {
         if (status is SessionStatus.Authenticated) app.billing.syncPurchases()
+        // Signed out with no kid on the device: last family's routine shortcuts go too.
+        if (status is SessionStatus.NotAuthenticated && kidSession == null) com.chorestar.app.data.RoutineShortcuts.clear(app)
     }
 
-    fun endKidSession() { kidSession = null; app.prefs.kidSessionJson = null; app.theme.value = ThemePreference(false, null, null) }
+    fun endKidSession() { kidSession = null; app.prefs.kidSessionJson = null; app.theme.value = ThemePreference(false, null, null); com.chorestar.app.data.RoutineShortcuts.clear(app) }
 
     kidSession?.let { session ->
         val vm: KidViewModel = viewModel(key = "kid-${session.childId}", factory = viewModelFactory {
@@ -83,7 +90,7 @@ fun AppRoot(repository: ChoreStarRepository) {
         return
     }
     if (kidLogin) {
-        KidLoginScreen(repository.kid, initialCode = app.prefs.lastFamilyCode, onBack = { kidLogin = false }, onSuccess = { s ->
+        KidLoginScreen(repository.kid, initialCode = app.prefs.lastFamilyCode, onBack = { kidLogin = false; app.pendingRoutine.value = null }, onSuccess = { s ->
             app.prefs.kidSessionJson = SupabaseModule.json.encodeToString(KidSession.serializer(), s)
             kidSession = s; kidLogin = false
         })
