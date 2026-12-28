@@ -208,3 +208,53 @@ final class ShortcutsAndRecapTests: XCTestCase {
         }
     }
 }
+
+/// The native recap screen (YearReviewView.swift), rendered from a sample
+/// /api/year-review/link?full=1 answer in light and dark for a visual check.
+final class YearReviewScreenTests: XCTestCase {
+    static let sample = #"""
+    {"inSeason":true,"year":2026,"eligible":true,"url":"https://chorestar.app/year-review/2026/x.y","totals":{"choresDone":273,"routinesDone":50},
+     "review":{"year":2026,"familyName":"Star","currencyCode":"USD","eligible":true,"busiestMonth":2,
+      "totals":{"choresDone":273,"routinesDone":50,"earnedCents":9935,"badges":5,"activeDays":200},
+      "kids":[
+       {"id":"a","name":"Ava","avatarColor":"#ec4899","choresDone":155,"routinesDone":50,"activeDays":180,"perfectDays":40,"bestStreak":56,"earnedCents":4035,
+        "topChores":[{"name":"Make your bed","icon":"🛏️","count":90},{"name":"Feed the cat","icon":"🐱","count":40},{"name":"Clear your plate","icon":"🍽️","count":25}],
+        "topRoutine":{"name":"Morning Routine","icon":"wake-up","count":50},
+        "badges":[{"name":"Week Warrior","icon":"🔥"},{"name":"Early Bird","icon":"🌅"},{"name":"Perfect Week","icon":"⭐"}],"busiestWeekday":1,"months":[1,2,3,4,5,6,7,8,9,10,11,12]},
+       {"id":"b","name":"Leo","avatarColor":"#0ea5e9","choresDone":118,"routinesDone":0,"activeDays":120,"perfectDays":0,"bestStreak":12,"earnedCents":5900,
+        "topChores":[{"name":"Take out the trash","icon":"🗑️","count":52}],"topRoutine":null,
+        "badges":[{"name":"First Chore","icon":"🎉"},{"name":"Helper","icon":"🤝"}],"busiestWeekday":6,"months":[0,0,0,0,0,0,0,0,0,0,0,0]}
+      ]}}
+    """#
+
+    private struct Answer: Decodable { let review: FamilyYearReview? }
+
+    func testFullAnswerDecodes() throws {
+        let answer = try JSONDecoder().decode(Answer.self, from: Data(Self.sample.utf8))
+        let review = try XCTUnwrap(answer.review)
+        XCTAssertEqual(review.title, "The Star family")
+        XCTAssertEqual(review.kids.map(\.name), ["Ava", "Leo"])
+        XCTAssertEqual(review.kids[0].topRoutine?.displayIcon, "☀️", "a web routine icon key shows as its emoji")
+        XCTAssertEqual(review.facts.count, 3)
+        XCTAssertEqual(review.kids[0].sentence, "Checked off 155 chores and finished 50 routines.")
+        XCTAssertEqual(review.kids[1].stats(money: { "$\($0 / 100)" }).map(\.label), ["Earned", "Best streak", "Days with a check-off"])
+    }
+
+    @MainActor
+    func testRenderRecapScreen() throws {
+        let link = try JSONDecoder().decode(YearReviewLink.self, from: Data(Self.sample.utf8))
+        let review = try XCTUnwrap(try JSONDecoder().decode(Answer.self, from: Data(Self.sample.utf8)).review)
+        let money: (Int) -> String = { String(format: "$%.2f", Double($0) / 100) }
+        for (scheme, name) in [(ColorScheme.light, "light"), (.dark, "dark")] {
+            let view = YearReviewContent(review: review, link: link, image: Image(systemName: "photo"), money: money)
+                .padding(20)
+                .frame(width: 402)
+                .background(Color(UIColor.systemGroupedBackground))
+                .environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            let png = try XCTUnwrap(renderer.uiImage?.pngData())
+            try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("recap-screen-\(name).png"))
+        }
+    }
+}

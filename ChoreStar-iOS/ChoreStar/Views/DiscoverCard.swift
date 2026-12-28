@@ -392,20 +392,23 @@ struct KidDeviceView: View {
 
 /// The family's year on ChoreStar, Dec 15 to Jan 31 (web
 /// lib/year-review/compute.ts reviewYearFor). /api/year-review/link decides
-/// the season, whether the family did enough for a recap, and signs the link;
-/// the recap itself is a web page, opened in Safari so Save the image and
-/// Share work there. Dismissed per year on this device.
+/// the season, whether the family did enough for a recap, and signs the link.
+/// The recap opens natively (YearReviewView). Dismissed per year on this device.
 struct YearReviewCard: View {
     @EnvironmentObject var manager: SupabaseManager
-    @Environment(\.openURL) private var openURL
     @AppStorage("yearReviewDismissed") private var dismissedYear = 0
     @State private var review: YearReviewLink?
+    @State private var showingRecap = false
 
     var body: some View {
         Group {
             if let review, review.year != dismissedYear, !manager.isChildSession, let url = URL(string: review.url ?? "") {
                 card(review, url: url)
                     .transition(.opacity)
+                    .sheet(isPresented: $showingRecap) {
+                        YearReviewView(link: review)
+                            .environmentObject(manager)
+                    }
             }
         }
         .task { await load() }
@@ -440,12 +443,12 @@ struct YearReviewCard: View {
             }
 
             Button {
-                openURL(url)
+                showingRecap = true
             } label: {
                 Text("See your year")
                     .font(.subheadline)
                     .fontWeight(.bold)
-                    .foregroundColor(Color(red: 0.31, green: 0.27, blue: 0.90))
+                    .foregroundColor(.yearReviewFrom)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Color.white)
@@ -458,7 +461,7 @@ struct YearReviewCard: View {
         .background(
             // The celebration gradient (indigo-600 to purple-600): white text passes AA on both ends.
             LinearGradient(
-                colors: [Color(red: 0.31, green: 0.27, blue: 0.90), Color(red: 0.49, green: 0.23, blue: 0.93)],
+                colors: [.yearReviewFrom, .yearReviewTo],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
         )
