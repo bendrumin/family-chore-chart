@@ -15,12 +15,34 @@ final class YearReviewDeviceTests: XCTestCase {
             _ = open.waitForExistence(timeout: tries == 0 ? 25 : 3)
             tries += 1
         }
-        guard open.exists else {
+        if open.exists && open.isHittable {
+            shot("home-card")
+            open.tap()
+        } else {
+            // Card hidden: Settings has the way back.
             shot("home-no-card")
-            throw XCTSkip("No Year in Review card on Home (signed out, out of season, or dismissed)")
+            let tabBar = app.tabBars.buttons["Settings"]
+            let settings = tabBar.waitForExistence(timeout: 5) ? tabBar : app.buttons["Settings"].firstMatch
+            guard settings.exists else {
+                print("BUTTONS:", app.buttons.allElementsBoundByIndex.map(\.label))
+                throw XCTSkip("No Settings tab found")
+            }
+            settings.tap()
+            sleep(2)
+            if !app.navigationBars["Settings"].exists {
+                print("BUTTONS:", app.buttons.allElementsBoundByIndex.map(\.label))
+                settings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'on ChoreStar'")).firstMatch
+            // Settings keeps its scroll position; the row sits at the top.
+            for _ in 0..<6 where !row.exists { app.swipeDown() }
+            guard row.waitForExistence(timeout: 20) else {
+                shot("settings-no-row")
+                throw XCTSkip("No Year in Review row in Settings (signed out or out of season)")
+            }
+            shot("settings-row")
+            row.tap()
         }
-        shot("home-card")
-        open.tap()
         _ = app.navigationBars.firstMatch.waitForExistence(timeout: 10)
         sleep(5)
         shot("recap-1")

@@ -555,4 +555,5 @@
     <string name="year_review_body">%1$d tarefas feitas este ano. Os destaques de cada criança, prontos para salvar ou compartilhar.</string>
     <string name="year_review_open">Ver seu ano</string>
     <string name="year_review_hide">Ocultar o resumo de %1$s</string>
+    <string name="year_review_show_card">Mostrar o cartão no Início de novo</string>
 </resources>

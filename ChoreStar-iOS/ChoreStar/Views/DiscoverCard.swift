@@ -410,6 +410,11 @@ struct YearReviewCard: View {
                         YearReviewView(link: review)
                             .environmentObject(manager)
                     }
+            } else {
+                // A real view, so the .task below installs (modifiers on an
+                // empty Group never do; see ApprovalTrayView). Without it the
+                // card never fetched on a device.
+                Color.clear.frame(width: 0, height: 0)
             }
         }
         .task { await load() }
@@ -470,15 +475,73 @@ struct YearReviewCard: View {
 
     private func load() async {
         guard !manager.isChildSession, review == nil else { return }
-        guard let (data, status) = await manager.parentAPI("/api/year-review/link"),
-              status == 200,
-              let answer = try? JSONDecoder().decode(YearReviewLink.self, from: data),
-              answer.inSeason, answer.eligible == true, answer.url != nil else { return }
+        guard let answer = await YearReviewLink.fetch(manager) else { return }
         withAnimation { review = answer }
     }
 }
 
+/// Settings' way back to the recap, so hiding the Home card never loses it.
+/// Shows only while the recap is in season and the family has one; the
+/// row works whether or not the card was dismissed.
+struct YearReviewSettingsSection: View {
+    /// Loaded by SettingsView's Form: a Section that starts empty can't run
+    /// its own .task (it never installs), so the parent fetches.
+    let review: YearReviewLink?
+    @EnvironmentObject var manager: SupabaseManager
+    @ObservedObject private var theme = ThemeManager.shared
+    @AppStorage("yearReviewDismissed") private var dismissedYear = 0
+    @State private var showingRecap = false
+
+    var body: some View {
+        if let review {
+            Section {
+                Button {
+                    showingRecap = true
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 30, height: 30)
+                            .background(theme.gradient)
+                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Your \(String(review.year)) on ChoreStar")
+                                .foregroundColor(.primary)
+                            Text("See your year")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                if dismissedYear == review.year {
+                    Button("Show the card on Home again") {
+                        withAnimation { dismissedYear = 0 }
+                    }
+                }
+            }
+            .sheet(isPresented: $showingRecap) {
+                YearReviewView(link: review)
+                    .environmentObject(manager)
+            }
+        }
+    }
+}
+
 struct YearReviewLink: Decodable, Equatable {
+    /// The family's recap link when it's in season and there's a recap to show.
+    static func fetch(_ manager: SupabaseManager) async -> YearReviewLink? {
+        guard let (data, status) = await manager.parentAPI("/api/year-review/link"),
+              status == 200,
+              let answer = try? JSONDecoder().decode(YearReviewLink.self, from: data),
+              answer.inSeason, answer.eligible == true, answer.url != nil else { return nil }
+        return answer
+    }
+
     struct Totals: Decodable, Equatable {
         let choresDone: Int
         let routinesDone: Int

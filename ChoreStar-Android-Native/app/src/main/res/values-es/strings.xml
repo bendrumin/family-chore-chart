@@ -555,4 +555,5 @@
     <string name="year_review_body">%1$d tareas hechas este año. Lo mejor de cada niño, listo para guardar o compartir.</string>
     <string name="year_review_open">Ver tu año</string>
     <string name="year_review_hide">Ocultar el resumen de %1$s</string>
+    <string name="year_review_show_card">Volver a mostrar la tarjeta en Inicio</string>
 </resources>

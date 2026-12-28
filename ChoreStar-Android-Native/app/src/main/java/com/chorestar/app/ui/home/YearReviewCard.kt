@@ -88,3 +88,30 @@ fun YearReviewCard(isKidSession: Boolean) {
         ) { Text(stringResource(R.string.year_review_open), fontWeight = FontWeight.Bold) }
     }
 }
+
+/**
+ * Settings' way back to the recap, so hiding the Home card never loses it.
+ * Shows only while the recap is in season and the family has one.
+ */
+@Composable
+fun YearReviewSettingsCard() {
+    val context = LocalContext.current
+    val app = context.applicationContext as ChoreStarApp
+    var link by remember { mutableStateOf<YearReview.Link?>(null) }
+    var dismissed by remember { mutableIntStateOf(app.prefs.yearReviewDismissed) }
+    LaunchedEffect(Unit) { link = runCatching { app.repository.yearReview.link() }.getOrNull() }
+    // Ignore the Home dismissal here: this row is how the recap comes back.
+    val shown = YearReview.show(link, 0) ?: return
+    val year = shown.year.toString()
+    com.chorestar.app.ui.settings.SettingsCard(stringResource(R.string.year_review_title, year)) {
+        com.chorestar.app.ui.settings.NavRow(stringResource(R.string.year_review_open), null) {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shown.url))) }
+        }
+        if (dismissed == shown.year) {
+            com.chorestar.app.ui.settings.NavRow(stringResource(R.string.year_review_show_card), null) {
+                app.prefs.yearReviewDismissed = 0
+                dismissed = 0
+            }
+        }
+    }
+}

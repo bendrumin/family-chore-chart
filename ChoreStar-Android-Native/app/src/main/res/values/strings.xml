@@ -678,4 +678,5 @@
     <string name="year_review_body">%1$d chores done this year. Each kid\'s highlights, ready to save or share.</string>
     <string name="year_review_open">See your year</string>
     <string name="year_review_hide">Hide your %1$s recap</string>
+    <string name="year_review_show_card">Show the card on Home again</string>
 </resources>

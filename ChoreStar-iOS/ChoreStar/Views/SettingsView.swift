@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State private var buttonPressCount = 0
     @State private var showingChangePassword = false
     @State private var showingPaywall = false
+    @State private var yearReview: YearReviewLink?
     @State private var paywallSource = "settings"
     @State private var restoreMessage: String?
     @State private var showingManageSubscriptions = false
@@ -54,6 +55,8 @@ struct SettingsView: View {
                         AppearanceSummaryRow(mode: darkModePreference)
                     }
                 }
+
+                YearReviewSettingsSection(review: yearReview)
 
                 Section("Audio") {
                     Toggle(isOn: $soundManager.isSoundEnabled) {
@@ -486,6 +489,13 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .task {
+                // Year in Review row (Dec 15 to Jan 31), loaded here because
+                // its Section starts empty and couldn't run a task itself.
+                if yearReview == nil, !manager.isChildSession {
+                    yearReview = await YearReviewLink.fetch(manager)
+                }
+            }
             .sheet(isPresented: $showingChangePassword) {
                 ChangePasswordView()
             }

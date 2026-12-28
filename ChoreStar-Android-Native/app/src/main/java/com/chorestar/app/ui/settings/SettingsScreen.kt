@@ -120,6 +120,9 @@ fun SettingsScreen(vm: DashboardViewModel, state: DashboardState, email: String?
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium) }
 
+        // Year in Review, Dec 15 to Jan 31: reachable even after Home's card is hidden.
+        item { com.chorestar.app.ui.home.YearReviewSettingsCard() }
+
         // Appearance
         item {
             SettingsCard(stringResource(R.string.appearance)) {

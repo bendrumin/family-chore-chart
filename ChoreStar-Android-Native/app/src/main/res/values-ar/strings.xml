@@ -563,4 +563,5 @@
     <string name="year_review_body">%1$d مهمة أُنجزت هذا العام. أبرز لحظات كل طفل، جاهزة للحفظ أو المشاركة.</string>
     <string name="year_review_open">شاهد عامك</string>
     <string name="year_review_hide">إخفاء ملخص %1$s</string>
+    <string name="year_review_show_card">إظهار البطاقة في الرئيسية مجددًا</string>
 </resources>
