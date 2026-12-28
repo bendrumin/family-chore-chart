@@ -13,7 +13,7 @@ stale checkout would have left them out.
 ## Do this first, every time
 
 Before any of these: `npm run build`, `vercel`/a production deploy, an iOS
-archive or `scripts/ship-b*.sh` or `fastlane ios ship`, a version or build-number
+archive or `fastlane ios ship`, a version or build-number
 bump, or `git push`:
 
 ```sh

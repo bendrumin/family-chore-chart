@@ -4,7 +4,7 @@
 #   source scripts/xcode-beta.sh
 #
 # The two-Xcode rule for this repo: the release Xcode at /Applications/Xcode.app
-# ships the app (every ship-b*.sh pins DEVELOPER_DIR to it, and xcode-select
+# ships the app (fastlane ios ship pins DEVELOPER_DIR to it, and xcode-select
 # stays there too). The beta at /Applications/Xcode Beta.app is for QA and
 # design against devices the release Xcode does not know yet (iPhone Duo, as
 # of the 27.1 beta). We never `xcode-select -s` to the beta, because that

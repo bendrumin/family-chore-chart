@@ -76,7 +76,7 @@ The iPhone Duo simulator lives only in the Xcode 27.1 beta (released
 shipping the app. Rules that keep them apart:
 
 - `/Applications/Xcode.app` = release, ships the store build. `xcode-select`
-  stays pointed here and every `scripts/ship-b*.sh` pins `DEVELOPER_DIR` to
+  stays pointed here and `fastlane ios ship` pins `DEVELOPER_DIR` to
   it, so nothing about shipping changes when a beta is installed.
 - `/Applications/Xcode Beta.app` = the beta (installed 2026-09-18 under that
   name; keep the space). Reach it only per shell or per process:

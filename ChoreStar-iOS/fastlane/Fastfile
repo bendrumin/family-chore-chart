@@ -458,7 +458,7 @@ platform :ios do
     UI.success("Submitted #{version.version_string} (build #{build.version}) for App Review.")
   end
 
-  # --- One-command shipping. Replaces the per-build scripts/ship-bNN.sh: the
+  # --- One-command shipping. Replaced the old per-build ship scripts: the
   # --- archive/export commands are the same ones those scripts proved out;
   # --- listing, attach and submit go through scripts/asc.mjs because the
   # --- Asset Library and custom product pages are beyond deliver.

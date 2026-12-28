@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Upload an Android App Bundle to a Play track, the way ChoreStar-iOS/scripts/
-// ship-b35.sh does for Apple. One edit per run: insert, upload, set the track's
+// Upload an Android App Bundle to a Play track, the way `fastlane ios ship`
+// does for Apple. One edit per run: insert, upload, set the track's
 // release, commit.
 //
 //   GOOGLE_PLAY_SERVICE_ACCOUNT_FILE=~/Downloads/key.json \
