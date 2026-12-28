@@ -4735,6 +4735,8 @@ class SupabaseManager: ObservableObject {
             day: WidgetSnapshot.dayKey(for: Date()),
             canTick: isAuthenticated && !hasKidSessionOnDevice
         ).publish()
+        // Siri's "Check off <chore>" phrases list today's open chores.
+        ChoreStarShortcuts.updateAppShortcutParameters()
     }
 
     /// Asks the server to confirm an App Store purchase and save the upgrade

@@ -139,3 +139,72 @@ final class WidgetTickTests: XCTestCase {
         XCTAssertFalse(snap.allowsTicks())
     }
 }
+
+import SwiftUI
+
+/// Siri shortcuts (ChoreStar/Intents/ChoreStarShortcuts.swift) and the Year
+/// in Review card (DiscoverCard.swift), iOS 2.8.
+final class ShortcutsAndRecapTests: XCTestCase {
+    private let bed = ChoreEntity(id: "a", name: "Make your bed", childName: "Maya")
+    private let dog = ChoreEntity(id: "b", name: "Feed the dog", childName: "Leo")
+
+    func testChoreMatchingIgnoresFillerWordsAndOrder() {
+        XCTAssertTrue(ChoreShortcuts.matches(bed, query: "bed"))
+        XCTAssertTrue(ChoreShortcuts.matches(bed, query: "Maya bed"))
+        XCTAssertTrue(ChoreShortcuts.matches(bed, query: "make your bed for Maya"))
+        XCTAssertFalse(ChoreShortcuts.matches(bed, query: "Leo bed"))
+        XCTAssertFalse(ChoreShortcuts.matches(dog, query: "bed"))
+        XCTAssertFalse(ChoreShortcuts.matches(bed, query: "the"))
+    }
+
+    func testRepliesSaySavedOnlyWhenItSaved() {
+        XCTAssertEqual(ChoreShortcuts.reply(for: .complete, chore: "Make your bed", child: "Maya", saved: true), "Done. Make your bed is checked off for Maya.")
+        XCTAssertTrue(ChoreShortcuts.reply(for: .complete, chore: "Make your bed", child: "Maya", saved: false).hasPrefix("Couldn't reach ChoreStar"))
+        XCTAssertEqual(ChoreShortcuts.reply(for: .alreadyDone, chore: "Make your bed", child: "Maya", saved: true), "Make your bed is already done today.")
+        XCTAssertTrue(ChoreShortcuts.reply(for: .kidSessionActive, chore: "x", child: "y", saved: false).contains("Only a parent"))
+    }
+
+    private func snapshot(_ kids: [(String, Int, Int)]) -> WidgetSnapshot {
+        WidgetSnapshot(
+            completedToday: kids.reduce(0) { $0 + $1.1 },
+            totalToday: kids.reduce(0) { $0 + $1.2 },
+            earnedTodayFormatted: "$1.50",
+            children: kids.map { .init(id: UUID(), name: $0.0, colorName: "indigo", done: $0.1, total: $0.2) },
+            generatedAt: Date()
+        )
+    }
+
+    func testProgressSummary() {
+        XCTAssertEqual(ChoreShortcuts.progressSummary(snapshot([("Maya", 2, 4), ("Leo", 3, 3)])), "Maya has 2 of 4 done. Leo is all done.")
+        XCTAssertEqual(ChoreShortcuts.progressSummary(snapshot([("Maya", 4, 4)])), "Everything is done today. $1.50 earned.")
+        XCTAssertEqual(ChoreShortcuts.progressSummary(snapshot([("Maya", 0, 0)])), "Nothing is due today.")
+    }
+
+    func testRecapLinkDecodesBothSeasons() throws {
+        let off = try JSONDecoder().decode(YearReviewLink.self, from: Data(#"{"inSeason":false}"#.utf8))
+        XCTAssertFalse(off.inSeason)
+        XCTAssertNil(off.url)
+        let on = try JSONDecoder().decode(YearReviewLink.self, from: Data(#"{"inSeason":true,"year":2026,"eligible":true,"url":"https://chorestar.app/year-review/2026/x.y","totals":{"choresDone":273,"routinesDone":50,"earnedCents":9935,"badges":3,"activeDays":200}}"#.utf8))
+        XCTAssertEqual(on.year, 2026)
+        XCTAssertEqual(on.eligible, true)
+        XCTAssertTrue(on.summary.hasPrefix("273 chores and 50 routines done this year."))
+    }
+
+    /// Renders the card in light and dark so it can be looked at.
+    @MainActor
+    func testRenderRecapCard() throws {
+        let link = try JSONDecoder().decode(YearReviewLink.self, from: Data(#"{"inSeason":true,"year":2026,"eligible":true,"url":"https://chorestar.app/x","totals":{"choresDone":273,"routinesDone":50}}"#.utf8))
+        for (scheme, name) in [(ColorScheme.light, "light"), (.dark, "dark")] {
+            let view = YearReviewCard().card(link, url: URL(string: "https://chorestar.app/x")!)
+                .padding(20)
+                .frame(width: 402)
+                .background(scheme == .dark ? Color.black : Color(white: 0.96))
+                .environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 3
+            let png = try XCTUnwrap(renderer.uiImage?.pngData())
+            // In the test host's tmp folder: `simctl get_app_container <device> com.chorestar.ChoreStar data`.
+            try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("recap-card-\(name).png"))
+        }
+    }
+}

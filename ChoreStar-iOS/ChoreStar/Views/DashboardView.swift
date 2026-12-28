@@ -316,6 +316,9 @@ struct DashboardView: View {
                         // chores paused over the free limits. Hidden otherwise.
                         PlanLimitsCard()
 
+                        // Dec 15 to Jan 31, for families with a recap.
+                        YearReviewCard()
+
                         // Monthly subscribers who've renewed: yearly at App Store prices.
                         YearlyUpsellCard()
 

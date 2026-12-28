@@ -27,6 +27,7 @@
 		74F5858BAC8B86E9AF413ABC /* WidgetTicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A0789A34228F3951C5A4F6 /* WidgetTicks.swift */; };
 		872128E9FDA90F7721851566 /* BricolageGrotesque-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 558F661F136D9C8803DC1F79 /* BricolageGrotesque-ExtraBold.ttf */; };
 		8BD1B31B39AA6902E434C6B7 /* WidgetTickTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ABEAE8C46336B8349B35CA4 /* WidgetTickTests.swift */; };
+		8D464E15FF2933287DF81A36 /* ChoreStarShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DDA22A6722A7973DDAA80A /* ChoreStarShortcuts.swift */; };
 		8D89B23C2B6AC8EB8C9B54BF /* Entitlements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8969C68FE80311EA63473D4B /* Entitlements.swift */; };
 		9EA025C9301135A2008215CE /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EA025C8301135A2008215CE /* WidgetKit.framework */; };
 		9EA025CB301135A2008215CE /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EA025CA301135A2008215CE /* SwiftUI.framework */; };
@@ -171,6 +172,7 @@
 		600613C0DE000000000000F1 /* GoogleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignIn.swift; sourceTree = "<group>"; };
 		600613C0DE000000000000F2 /* GoogleSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInTests.swift; sourceTree = "<group>"; };
 		78866E7501CA00B4BAC2DCE1 /* CopyToKidsSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CopyToKidsSheet.swift; sourceTree = "<group>"; };
+		82DDA22A6722A7973DDAA80A /* ChoreStarShortcuts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChoreStarShortcuts.swift; sourceTree = "<group>"; };
 		8969C68FE80311EA63473D4B /* Entitlements.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Entitlements.swift; sourceTree = "<group>"; };
 		94FC463482D3C8D0AEC5DFE1 /* FamilyExportTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FamilyExportTests.swift; sourceTree = "<group>"; };
 		95A1321F0FE0552E31145ECD /* CopyToKids.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CopyToKids.swift; sourceTree = "<group>"; };
@@ -368,6 +370,15 @@
 			name = iOS;
 			sourceTree = "<group>";
 		};
+		9BEF9FFA231ED5273FC43D20 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				82DDA22A6722A7973DDAA80A /* ChoreStarShortcuts.swift */,
+			);
+			name = Intents;
+			path = Intents;
+			sourceTree = "<group>";
+		};
 		9EA025C7301135A2008215CE /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -407,6 +418,7 @@
 				A1234567890ABCDEF123456C /* Preview Content */,
 				FD5C4A47D33D172A27E212BC /* Logic */,
 				E136A6C17A7F3066D68D1E33 /* Fonts */,
+				9BEF9FFA231ED5273FC43D20 /* Intents */,
 			);
 			path = ChoreStar;
 			sourceTree = "<group>";
@@ -846,6 +858,7 @@
 				4D51FAC09774D8F85AA6FB20 /* CopyToKids.swift in Sources */,
 				65DBFBD0A8D5C6CCA5A21D5C /* CopyToKidsAPI.swift in Sources */,
 				5773CB03D3861228AEBD485E /* CopyToKidsSheet.swift in Sources */,
+				8D464E15FF2933287DF81A36 /* ChoreStarShortcuts.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -387,3 +387,124 @@ struct KidDeviceView: View {
         return UIImage(cgImage: cg)
     }
 }
+
+// MARK: - Year in Review
+
+/// The family's year on ChoreStar, Dec 15 to Jan 31 (web
+/// lib/year-review/compute.ts reviewYearFor). /api/year-review/link decides
+/// the season, whether the family did enough for a recap, and signs the link;
+/// the recap itself is a web page, opened in Safari so Save the image and
+/// Share work there. Dismissed per year on this device.
+struct YearReviewCard: View {
+    @EnvironmentObject var manager: SupabaseManager
+    @Environment(\.openURL) private var openURL
+    @AppStorage("yearReviewDismissed") private var dismissedYear = 0
+    @State private var review: YearReviewLink?
+
+    var body: some View {
+        Group {
+            if let review, review.year != dismissedYear, !manager.isChildSession, let url = URL(string: review.url ?? "") {
+                card(review, url: url)
+                    .transition(.opacity)
+            }
+        }
+        .task { await load() }
+    }
+
+    func card(_ review: YearReviewLink, url: URL) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Your \(String(review.year)) on ChoreStar")
+                        .font(.display(20, weight: .bold))
+                        .foregroundColor(.white)
+                    Text(review.summary)
+                        .font(.subheadline)
+                        .foregroundColor(.white.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Button {
+                    withAnimation { dismissedYear = review.year }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(.white.opacity(0.85))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Hide your \(String(review.year)) recap"))
+                .padding(.top, -12)
+                .padding(.trailing, -12)
+            }
+
+            Button {
+                openURL(url)
+            } label: {
+                Text("See your year")
+                    .font(.subheadline)
+                    .fontWeight(.bold)
+                    .foregroundColor(Color(red: 0.31, green: 0.27, blue: 0.90))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(
+            // The celebration gradient (indigo-600 to purple-600): white text passes AA on both ends.
+            LinearGradient(
+                colors: [Color(red: 0.31, green: 0.27, blue: 0.90), Color(red: 0.49, green: 0.23, blue: 0.93)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+
+    private func load() async {
+        guard !manager.isChildSession, review == nil else { return }
+        guard let (data, status) = await manager.parentAPI("/api/year-review/link"),
+              status == 200,
+              let answer = try? JSONDecoder().decode(YearReviewLink.self, from: data),
+              answer.inSeason, answer.eligible == true, answer.url != nil else { return }
+        withAnimation { review = answer }
+    }
+}
+
+struct YearReviewLink: Decodable, Equatable {
+    struct Totals: Decodable, Equatable {
+        let choresDone: Int
+        let routinesDone: Int
+    }
+    let inSeason: Bool
+    let year: Int
+    let eligible: Bool?
+    let url: String?
+    let totals: Totals?
+
+    enum CodingKeys: String, CodingKey { case inSeason, year, eligible, url, totals }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        inSeason = try c.decode(Bool.self, forKey: .inSeason)
+        year = try c.decodeIfPresent(Int.self, forKey: .year) ?? 0
+        eligible = try c.decodeIfPresent(Bool.self, forKey: .eligible)
+        url = try c.decodeIfPresent(String.self, forKey: .url)
+        totals = try c.decodeIfPresent(Totals.self, forKey: .totals)
+    }
+
+    /// "273 chores and 50 routines checked off. See the highlights."
+    var summary: String {
+        let chores = totals?.choresDone ?? 0
+        let routines = totals?.routinesDone ?? 0
+        if routines > 0 {
+            return String(localized: "\(chores) chores and \(routines) routines done this year. Each kid's highlights, ready to save or share.")
+        }
+        return String(localized: "\(chores) chores done this year. Each kid's highlights, ready to save or share.")
+    }
+}
