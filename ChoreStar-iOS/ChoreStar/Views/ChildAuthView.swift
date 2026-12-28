@@ -42,7 +42,7 @@ struct ChildAuthView: View {
                         .font(.system(size: 36, weight: .bold, design: .rounded))
                         .foregroundColor(.choreStarTextPrimary)
                     
-                    Text("Tap your name to continue")
+                    Text(selectedChild == nil ? "Tap your name to continue" : "Enter your secret PIN")
                         .font(.headline)
                         .foregroundColor(.choreStarTextSecondary)
                 }

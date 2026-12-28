@@ -1,6 +1,7 @@
-Version 2.8.1: seasonal themes change on the same days everywhere.
+Version 2.8.2: start a routine with Siri.
 
-• With Auto on, your iPhone, iPad, Android and chorestar.app now switch themes on the same dates. New Year starts December 28, and winter runs until spring arrives in March
-• An iPad left open, say in kid mode on the counter, picks up the new theme at midnight
+• Say "Start Emma's Morning Routine in ChoreStar" or "Run Bedtime in ChoreStar". On your phone, kid mode opens on that kid's PIN pad and the routine starts after the PIN. On a kid's own tablet it starts right away
+• You'll find it in the Shortcuts app too, ready for a Home Screen button or an automation at 7am
+• The kid login screen now asks for the PIN when the kid is already picked
 
 Questions or feedback are welcome at hi@chorestar.app

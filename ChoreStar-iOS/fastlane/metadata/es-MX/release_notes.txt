@@ -1,6 +1,7 @@
-Versión 2.8.1: los temas de temporada cambian los mismos días en todas partes.
+Versión 2.8.2: empieza una rutina con Siri.
 
-• Con Automático activado, tu iPhone, iPad, Android y chorestar.app cambian de tema en las mismas fechas. Año Nuevo empieza el 28 de diciembre, y el invierno dura hasta que llega la primavera en marzo
-• Un iPad que se queda abierto, por ejemplo en modo niños sobre la mesa, toma el tema nuevo a medianoche
+• Di "Empezar Rutina de la mañana de Emma en ChoreStar". En tu teléfono, el modo niños se abre en el PIN de ese niño y la rutina empieza después del PIN. En la tableta del niño empieza de inmediato
+• También está en la app Atajos, lista para un botón en la pantalla de inicio o una automatización a las 7 a. m.
+• La pantalla de acceso para niños ahora pide el PIN cuando el niño ya está elegido
 
 Escríbenos con tus preguntas o comentarios a hi@chorestar.app
