@@ -197,6 +197,125 @@ struct AddChoreIntent: AppIntent {
     }
 }
 
+// MARK: - Routines (2.8.2)
+
+/// One kid's routine. Siri hears "Start Maya's morning routine", so the kid's
+/// name rides along as a synonym and in the subtitle for disambiguation when
+/// siblings both have a "Morning Routine".
+struct RoutineEntity: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Routine"
+    static var defaultQuery = RoutineEntityQuery()
+
+    let id: String
+    let name: String
+    let childId: String
+    let childName: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(
+            title: "\(name)",
+            subtitle: "\(childName)",
+            // Spoken forms, kept verbatim (not catalog keys): "Maya Morning Routine",
+            // "Maya's Morning Routine", and the "Morning Routine de Maya" order.
+            synonyms: [
+                LocalizedStringResource(stringLiteral: "\(childName) \(name)"),
+                LocalizedStringResource(stringLiteral: "\(childName)'s \(name)"),
+                LocalizedStringResource(stringLiteral: "\(name) \(childName)"),
+            ]
+        )
+    }
+}
+
+struct RoutineEntityQuery: EntityStringQuery {
+    func entities(for identifiers: [String]) async throws -> [RoutineEntity] {
+        await RoutineShortcuts.all().filter { identifiers.contains($0.id) }
+    }
+
+    func suggestedEntities() async throws -> [RoutineEntity] {
+        await RoutineShortcuts.all()
+    }
+
+    func entities(matching string: String) async throws -> [RoutineEntity] {
+        await RoutineShortcuts.all().filter { RoutineShortcuts.matches($0, query: string) }
+    }
+}
+
+enum RoutineShortcuts {
+    /// Every active routine the device can see: all kids' for a parent, the
+    /// signed-in kid's on a kid device. Loads once when the app has none yet.
+    static func all() async -> [RoutineEntity] {
+        let manager = SupabaseManager.shared
+        if await MainActor.run(body: { manager.routines.isEmpty && !manager.isChildSession }) {
+            if !(await MainActor.run { manager.isAuthenticated }) { await manager.checkAuthStatus() }
+            if await MainActor.run(body: { manager.isAuthenticated }) { await manager.loadRemoteData() }
+        }
+        return await MainActor.run {
+            entities(routines: manager.routines, children: manager.children, currentChild: manager.currentChild)
+        }
+    }
+
+    static func entities(routines: [Routine], children: [Child], currentChild: Child?) -> [RoutineEntity] {
+        routines.filter(\.isActive).compactMap { routine in
+            let kid = children.first(where: { $0.id == routine.childId })
+                ?? (currentChild?.id == routine.childId ? currentChild : nil)
+            guard let kid else { return nil }
+            return RoutineEntity(id: routine.id.uuidString.lowercased(), name: routine.name,
+                                 childId: kid.id.uuidString.lowercased(), childName: kid.name)
+        }
+    }
+
+    /// "morning", "Maya morning" and "Maya's morning routine" all find Maya's Morning Routine.
+    static func matches(_ routine: RoutineEntity, query: String) -> Bool {
+        let haystack = "\(routine.name) \(routine.childName)".lowercased()
+        let words = query.lowercased()
+            .replacingOccurrences(of: "'s", with: "")
+            .replacingOccurrences(of: "\u{2019}s", with: "")
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(String.init)
+            // English, Spanish and Portuguese filler ("rutina de Maya", "rotina da Maya").
+            .filter { !["for", "the", "a", "an", "and", "to", "routine", "de", "del", "la", "el", "da", "do", "o"].contains($0) }
+        guard !words.isEmpty else { return false }
+        return words.allSatisfy { haystack.contains($0) }
+    }
+
+    /// Why Siri won't open it, or nil to open the routine.
+    @MainActor
+    static func blocker(childId: String, manager: SupabaseManager) -> String? {
+        guard manager.isChildSession else { return nil }
+        guard let current = manager.currentChild else { return nil }
+        if current.id.uuidString.lowercased() == childId { return nil }
+        return String(localized: "\(current.name) is signed in on this device. Sign out of kid mode to start another kid's routine.")
+    }
+}
+
+struct StartRoutineIntent: AppIntent {
+    static var title: LocalizedStringResource = "Start a Routine"
+    static var description = IntentDescription("Opens one of your kid's routines, step by step. On a parent's phone the kid enters their PIN first.")
+    static var openAppWhenRun = true
+
+    @Parameter(title: "Routine")
+    var routine: RoutineEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Start \(\.$routine)")
+    }
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let manager = SupabaseManager.shared
+        if let reason = RoutineShortcuts.blocker(childId: routine.childId, manager: manager) {
+            return .result(dialog: IntentDialog(stringLiteral: reason))
+        }
+        guard let routineId = UUID(uuidString: routine.id), let childId = UUID(uuidString: routine.childId) else {
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "That routine isn't available anymore.")))
+        }
+        DeepLinkRouter.shared.pendingRoutine = .init(routineId: routineId, childId: childId)
+        return .result(dialog: IntentDialog(stringLiteral: String(localized: "Opening \(routine.name) for \(routine.childName).")))
+    }
+}
+
 // MARK: - Phrases
 
 struct ChoreStarShortcuts: AppShortcutsProvider {
@@ -223,6 +342,16 @@ struct ChoreStarShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Today's Progress",
             systemImageName: "chart.bar.fill"
+        )
+        AppShortcut(
+            intent: StartRoutineIntent(),
+            phrases: [
+                "Start \(\.$routine) in \(.applicationName)",
+                "Run \(\.$routine) in \(.applicationName)",
+                "Start a routine in \(.applicationName)",
+            ],
+            shortTitle: "Start a Routine",
+            systemImageName: "sparkles"
         )
         AppShortcut(
             intent: OpenKidModeIntent(),

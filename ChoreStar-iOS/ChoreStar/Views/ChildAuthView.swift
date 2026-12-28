@@ -7,6 +7,8 @@ struct ChildAuthView: View {
     @State private var enteredPin: String = ""
     @State private var errorMessage: String?
     @State private var isAuthenticating = false
+    /// Siri's routine shortcut opens straight onto this kid's PIN pad.
+    var preselectedChildId: UUID? = nil
     
     private var childrenWithAccess: [Child] {
         manager.children.filter { manager.childHasPin($0.id) }
@@ -189,6 +191,10 @@ struct ChildAuthView: View {
                 
                 Spacer()
             }
+        }
+        .onAppear {
+            guard selectedChild == nil, let id = preselectedChildId else { return }
+            selectedChild = childrenWithAccess.first(where: { $0.id == id })
         }
     }
     

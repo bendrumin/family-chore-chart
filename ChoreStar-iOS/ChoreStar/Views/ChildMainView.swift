@@ -9,6 +9,7 @@ struct ChildMainView: View {
     @ObservedObject private var themeManager = ThemeManager.shared
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var activeRoutine: Routine?
+    @ObservedObject private var deepLinks = DeepLinkRouter.shared
     /// The iPhone Duo's fold while it is half-open (Book), in this view's
     /// coordinates; nil when flat, closed, or not a Duo.
     @State private var foldFrame: CGRect?
@@ -266,6 +267,19 @@ struct ChildMainView: View {
             .readFold($foldFrame)
             .fullScreenCover(item: $activeRoutine) { routine in
                 RoutinePlayerView(routine: routine, childId: child.id)
+            }
+            // Siri "Start Maya's morning routine": open it once routines load.
+            .task(id: deepLinks.pendingRoutine) {
+                guard let pending = deepLinks.pendingRoutine, pending.childId == child.id else { return }
+                for _ in 0..<40 {
+                    if let routine = childRoutines.first(where: { $0.id == pending.routineId }) {
+                        deepLinks.pendingRoutine = nil
+                        activeRoutine = routine
+                        return
+                    }
+                    try? await Task.sleep(nanoseconds: 250_000_000)
+                }
+                deepLinks.pendingRoutine = nil
             }
             #if DEBUG
             // Screenshot tooling: `-chorestar-kid <name> -chorestar-routine`

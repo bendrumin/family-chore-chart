@@ -301,3 +301,56 @@ final class SeasonalCalendarTests: XCTestCase {
         XCTAssertEqual(SeasonalTheme.current(date: date), .newYear)
     }
 }
+
+/// Siri "Start Maya's morning routine" (2.8.2).
+@MainActor
+final class RoutineShortcutTests: XCTestCase {
+    private func kid(_ name: String) -> Child {
+        Child(id: UUID(), name: name, age: 8, avatarColor: "blue", avatarUrl: nil, avatarFile: nil,
+              avatarPhotoPath: nil, userId: UUID(), createdAt: Date(), updatedAt: Date())
+    }
+
+    private func routine(_ name: String, for child: Child, active: Bool = true) -> Routine {
+        Routine(id: UUID(), childId: child.id, name: name, type: "morning", icon: "sun", color: "#f59e0b",
+                rewardCents: 0, isActive: active, createdAt: Date(), updatedAt: Date(), steps: [])
+    }
+
+    func testEntitiesNameTheKidAndSkipInactive() {
+        let maya = kid("Maya"), leo = kid("Leo")
+        let entities = RoutineShortcuts.entities(
+            routines: [routine("Morning Routine", for: maya), routine("Bedtime", for: leo), routine("Old", for: leo, active: false)],
+            children: [maya, leo], currentChild: nil)
+        XCTAssertEqual(entities.map(\.name), ["Morning Routine", "Bedtime"])
+        XCTAssertEqual(entities.first?.childName, "Maya")
+        XCTAssertEqual(entities.first?.childId, maya.id.uuidString.lowercased())
+    }
+
+    func testKidDeviceUsesTheSignedInKid() {
+        let maya = kid("Maya")
+        let entities = RoutineShortcuts.entities(routines: [routine("Morning Routine", for: maya)], children: [], currentChild: maya)
+        XCTAssertEqual(entities.first?.childName, "Maya")
+    }
+
+    func testMatchingFindsTheKidsRoutine() {
+        let maya = RoutineEntity(id: "1", name: "Morning Routine", childId: "m", childName: "Maya")
+        let leo = RoutineEntity(id: "2", name: "Morning Routine", childId: "l", childName: "Leo")
+        XCTAssertTrue(RoutineShortcuts.matches(maya, query: "Maya's morning routine"))
+        XCTAssertTrue(RoutineShortcuts.matches(maya, query: "morning"))
+        XCTAssertTrue(RoutineShortcuts.matches(maya, query: "Maya\u{2019}s morning routine"))
+        XCTAssertFalse(RoutineShortcuts.matches(leo, query: "Maya's morning routine"))
+        XCTAssertFalse(RoutineShortcuts.matches(maya, query: "bedtime"))
+        let rutina = RoutineEntity(id: "3", name: "Rutina de mañana", childId: "m", childName: "Maya")
+        XCTAssertTrue(RoutineShortcuts.matches(rutina, query: "rutina de mañana de Maya"))
+    }
+
+    func testDeepLinkSetsThePendingRoutine() {
+        let router = DeepLinkRouter.shared
+        router.pendingRoutine = nil
+        let r = UUID(), c = UUID()
+        router.handle(URL(string: "chorestar://routine/\(r.uuidString)?child=\(c.uuidString)")!)
+        XCTAssertEqual(router.pendingRoutine, .init(routineId: r, childId: c))
+        router.pendingRoutine = nil
+        router.handle(URL(string: "chorestar://routine/not-a-uuid?child=\(c.uuidString)")!)
+        XCTAssertNil(router.pendingRoutine)
+    }
+}

@@ -71,6 +71,15 @@ final class DeepLinkRouter: ObservableObject {
     /// Open kid mode: the on-device kid picker when a parent is signed in,
     /// kid login when not (`chorestar://kid-mode`).
     @Published var wantKidMode = false
+    /// A routine to open (Siri "Start Maya's morning routine"). A parent's
+    /// device opens kid mode with that kid picked; once the kid is in,
+    /// ChildMainView opens the routine and clears this.
+    @Published var pendingRoutine: PendingRoutine?
+
+    struct PendingRoutine: Equatable {
+        let routineId: UUID
+        let childId: UUID
+    }
 
     private init() {}
 
@@ -92,6 +101,16 @@ final class DeepLinkRouter: ObservableObject {
 
         if host == "kid-mode" {
             wantKidMode = true
+            return
+        }
+
+        // chorestar://routine/<routineId>?child=<childId>, the same path as
+        // Siri's Start a Routine.
+        if host == "routine", let idString = parts.first, let routineId = UUID(uuidString: idString),
+           let childString = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+               .queryItems?.first(where: { $0.name == "child" })?.value,
+           let childId = UUID(uuidString: childString) {
+            pendingRoutine = PendingRoutine(routineId: routineId, childId: childId)
             return
         }
 

@@ -310,6 +310,8 @@ struct MainTabs: View {
     @State private var showingAddChore = false
     @State private var showingChoreLimitPaywall = false
     @State private var showingKidMode = false
+    /// The kid a Siri routine is for: kid mode opens on their PIN pad.
+    @State private var kidModeChildId: UUID?
 
     // First-run wizard: shown once per ACCOUNT (keyed by user id, not per
     // device — a brand-new family on a phone that saw the wizard before must
@@ -349,6 +351,13 @@ struct MainTabs: View {
         }
         if deepLinks.wantKidMode {
             deepLinks.wantKidMode = false
+            kidModeChildId = nil
+            showingKidMode = true
+        }
+        // Siri "Start Maya's morning routine": kid mode on Maya's PIN pad; the
+        // routine opens in ChildMainView once she's in (pendingRoutine stays set).
+        if let pending = deepLinks.pendingRoutine, !showingKidMode {
+            kidModeChildId = pending.childId
             showingKidMode = true
         }
         // Waits for data: with no children yet, Add Chore has nobody to
@@ -441,6 +450,9 @@ struct MainTabs: View {
         .onChange(of: deepLinks.wantKidMode) { _, want in
             if want { applyDeepLinks() }
         }
+        .onChange(of: deepLinks.pendingRoutine) { _, pending in
+            if pending != nil { applyDeepLinks() }
+        }
         .sheet(item: $deepLinkChild) { child in
             NavigationStack {
                 ChildDetailView(child: child)
@@ -452,8 +464,13 @@ struct MainTabs: View {
         .sheet(isPresented: $showingChoreLimitPaywall) {
             PaywallView.choreLimit(manager.choreLimit)
         }
-        .sheet(isPresented: $showingKidMode) {
-            ChildAuthView()
+        .sheet(isPresented: $showingKidMode, onDismiss: {
+            // Backed out of the PIN pad: drop the routine so it doesn't pop up
+            // the next time someone enters kid mode.
+            if !manager.isChildSession { deepLinks.pendingRoutine = nil }
+            kidModeChildId = nil
+        }) {
+            ChildAuthView(preselectedChildId: kidModeChildId)
         }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { goToFamily in

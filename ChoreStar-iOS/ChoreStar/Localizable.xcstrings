@@ -28136,6 +28136,138 @@
           }
         }
       }
+    },
+    "Start a Routine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar una rutina"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar uma rotina"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدء روتين"
+          }
+        }
+      }
+    },
+    "Opens one of your kid's routines, step by step. On a parent's phone the kid enters their PIN first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una de las rutinas de tu hijo, paso a paso. En el teléfono de un padre o madre, el niño ingresa su PIN primero."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre uma das rotinas do seu filho, passo a passo. No celular de um responsável, a criança digita o PIN primeiro."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح أحد روتينات طفلك خطوة بخطوة. على هاتف الوالد يُدخل الطفل رمزه أولًا."
+          }
+        }
+      }
+    },
+    "Start ${routine}" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar ${routine}"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar ${routine}"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدء ${routine}"
+          }
+        }
+      }
+    },
+    "%@ is signed in on this device. Sign out of kid mode to start another kid's routine." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tiene la sesión iniciada en este dispositivo. Sal del modo niños para empezar la rutina de otro niño."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está conectado neste aparelho. Saia do modo criança para começar a rotina de outra criança."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ مسجّل الدخول على هذا الجهاز. اخرج من وضع الأطفال لبدء روتين طفل آخر."
+          }
+        }
+      }
+    },
+    "That routine isn't available anymore." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa rutina ya no está disponible."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa rotina não está mais disponível."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الروتين لم يعد متاحًا."
+          }
+        }
+      }
+    },
+    "Opening %@ for %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abriendo %1$@ para %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrindo %1$@ para %2$@."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ فتح %1$@ لـ %2$@."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
