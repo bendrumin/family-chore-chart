@@ -69,4 +69,9 @@ class Prefs(context: Context) {
     var yearlyUpsellSnoozedUntil: Long
         get() = sp.getLong("yearlyUpsell.snoozedUntil", 0L)
         set(v) = sp.edit().putLong("yearlyUpsell.snoozedUntil", v).apply()
+
+    /** The year whose Year in Review card was hidden on this device. */
+    var yearReviewDismissed: Int
+        get() = sp.getInt("yearReview.dismissed", 0)
+        set(v) = sp.edit().putInt("yearReview.dismissed", v).apply()
 }

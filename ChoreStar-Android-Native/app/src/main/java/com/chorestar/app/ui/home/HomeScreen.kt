@@ -109,6 +109,8 @@ fun HomeScreen(vm: DashboardViewModel, state: DashboardState, onOpenChores: () -
             item(key = "plan") {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     com.chorestar.app.ui.settings.PlanLimitsCard(vm, state, onPaywall = { onNavigate(com.chorestar.app.ui.main.Routes.paywall(it)) })
+                    // Dec 15 to Jan 31, for families with a recap.
+                    YearReviewCard(isKidSession = false)
                     com.chorestar.app.ui.settings.YearlyUpsellCard(state)
                 }
             }

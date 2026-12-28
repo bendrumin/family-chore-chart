@@ -33,5 +33,7 @@ export async function GET(request: Request) {
     eligible: review.eligible,
     url: yearReviewUrl(effectiveUserId, year, origin),
     totals: review.totals,
+    // The whole recap for the native apps' own screen (iOS YearReviewView).
+    ...(new URL(request.url).searchParams.get('full') === '1' ? { review } : {}),
   })
 }

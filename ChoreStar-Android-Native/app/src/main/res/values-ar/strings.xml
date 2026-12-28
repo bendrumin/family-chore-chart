@@ -557,4 +557,10 @@
     <string name="wizard_new_chore_placeholder">مهمة جديدة</string>
     <string name="wizard_notes_placeholder">هل هناك ما يجب أن يعرفه طفلك؟</string>
     <string name="back_label">رجوع</string>
+    <!-- Year in Review card (Home) -->
+    <string name="year_review_title">عامك %1$s على ChoreStar</string>
+    <string name="year_review_body_routines">%1$d مهمة و%2$d روتين أُنجزت هذا العام. أبرز لحظات كل طفل، جاهزة للحفظ أو المشاركة.</string>
+    <string name="year_review_body">%1$d مهمة أُنجزت هذا العام. أبرز لحظات كل طفل، جاهزة للحفظ أو المشاركة.</string>
+    <string name="year_review_open">شاهد عامك</string>
+    <string name="year_review_hide">إخفاء ملخص %1$s</string>
 </resources>

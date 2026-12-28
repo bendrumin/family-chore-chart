@@ -549,4 +549,10 @@
     <string name="wizard_new_chore_placeholder">Nueva tarea</string>
     <string name="wizard_notes_placeholder">¿Algo que tu hijo deba saber?</string>
     <string name="back_label">Atrás</string>
+    <!-- Year in Review card (Home) -->
+    <string name="year_review_title">Tu %1$s en ChoreStar</string>
+    <string name="year_review_body_routines">%1$d tareas y %2$d rutinas hechas este año. Lo mejor de cada niño, listo para guardar o compartir.</string>
+    <string name="year_review_body">%1$d tareas hechas este año. Lo mejor de cada niño, listo para guardar o compartir.</string>
+    <string name="year_review_open">Ver tu año</string>
+    <string name="year_review_hide">Ocultar el resumen de %1$s</string>
 </resources>

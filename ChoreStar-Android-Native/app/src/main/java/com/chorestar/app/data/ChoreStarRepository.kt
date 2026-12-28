@@ -78,6 +78,7 @@ class ChoreStarRepository(
     val premium: PremiumApi by lazy { PremiumApi(web) { accessToken } }
     val planLimits: PlanLimitsApi by lazy { PlanLimitsApi(web) { accessToken } }
     val pets: PetApi by lazy { PetApi(web) { accessToken } }
+    val yearReview: YearReviewApi by lazy { YearReviewApi(web) { accessToken } }
 
     // ── Auth ────────────────────────────────────────────────────────────────
 
