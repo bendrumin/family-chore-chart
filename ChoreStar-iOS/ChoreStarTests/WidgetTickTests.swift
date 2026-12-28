@@ -245,7 +245,16 @@ final class YearReviewScreenTests: XCTestCase {
         let link = try JSONDecoder().decode(YearReviewLink.self, from: Data(Self.sample.utf8))
         let review = try XCTUnwrap(try JSONDecoder().decode(Answer.self, from: Data(Self.sample.utf8)).review)
         let money: (Int) -> String = { String(format: "$%.2f", Double($0) / 100) }
-        for (scheme, name) in [(ColorScheme.light, "light"), (.dark, "dark")] {
+        let theme = ThemeManager.shared
+        let saved = (theme.activeTheme, theme.customAccentHex)
+        defer { theme.activeTheme = saved.0; theme.customAccentHex = saved.1 }
+        let looks: [(ColorScheme, String, SeasonalTheme?, String?)] = [
+            (.light, "light", nil, nil), (.dark, "dark", nil, nil),
+            (.light, "winter", .winter, nil), (.dark, "teal", nil, "#0d9488"),
+        ]
+        for (scheme, name, seasonal, accent) in looks {
+            theme.activeTheme = seasonal
+            theme.customAccentHex = accent
             let view = YearReviewContent(review: review, link: link, image: Image(systemName: "photo"), money: money)
                 .padding(20)
                 .frame(width: 402)

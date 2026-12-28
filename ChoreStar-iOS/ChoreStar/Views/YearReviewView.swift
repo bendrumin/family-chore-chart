@@ -38,7 +38,7 @@ struct YearReviewView: View {
                 }
 
                 if showConfetti {
-                    ConfettiView(palette: [.yearReviewFrom, .yearReviewTo, .choreStarAccent, .yellow, .white])
+                    ConfettiView(palette: [ThemeManager.shared.primaryColor, ThemeManager.shared.secondaryColor, .choreStarAccent, .yellow, .white])
                         .allowsHitTesting(false)
                 }
             }
@@ -88,6 +88,7 @@ struct YearReviewView: View {
 /// The recap's cards, in order. Separate from the screen so it can be
 /// rendered in tests (ImageRenderer can't draw a ScrollView).
 struct YearReviewContent: View {
+    @ObservedObject private var theme = ThemeManager.shared
     let review: FamilyYearReview
     let link: YearReviewLink
     let image: Image?
@@ -140,7 +141,16 @@ struct YearReviewContent: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(22)
-        .background(LinearGradient(colors: [.yearReviewFrom, .yearReviewTo], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .background(
+            // The family's theme, like Home's hero: AA-safe under white text,
+            // brand indigo to purple when no theme is set.
+            ZStack {
+                theme.gradient
+                if let glyph = ThemeParticleOverlay.glyph(for: theme.activeTheme) {
+                    ThemeParticleOverlay(glyph: glyph)
+                }
+            }
+        )
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -174,9 +184,9 @@ struct YearReviewContent: View {
                     HStack(spacing: 12) {
                         Image(systemName: fact.symbol)
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.choreStarPrimary)
+                            .foregroundColor(theme.accentInk)
                             .frame(width: 34, height: 34)
-                            .background(Color.choreStarPrimary.opacity(0.12))
+                            .background(theme.accentColor.opacity(0.14))
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .accessibilityHidden(true)
                         Text(fact.text)
@@ -211,7 +221,7 @@ struct YearReviewContent: View {
                             .foregroundColor(.white)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 44)
-                            .background(Color.choreStarFill)
+                            .background(ThemeManager.whiteInkSafe(theme.accentColor))
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                 } else {
@@ -454,10 +464,4 @@ struct FamilyYearReview: Decodable {
         }
         return out
     }
-}
-
-extension Color {
-    /// The celebration gradient (web indigo-600 to purple-600): white text passes AA on both ends.
-    static let yearReviewFrom = Color(red: 0.31, green: 0.27, blue: 0.90)
-    static let yearReviewTo = Color(red: 0.49, green: 0.23, blue: 0.93)
 }

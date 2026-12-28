@@ -396,6 +396,7 @@ struct KidDeviceView: View {
 /// The recap opens natively (YearReviewView). Dismissed per year on this device.
 struct YearReviewCard: View {
     @EnvironmentObject var manager: SupabaseManager
+    @ObservedObject private var theme = ThemeManager.shared
     @AppStorage("yearReviewDismissed") private var dismissedYear = 0
     @State private var review: YearReviewLink?
     @State private var showingRecap = false
@@ -448,7 +449,7 @@ struct YearReviewCard: View {
                 Text("See your year")
                     .font(.subheadline)
                     .fontWeight(.bold)
-                    .foregroundColor(.yearReviewFrom)
+                    .foregroundColor(ThemeManager.whiteInkSafe(theme.primaryColor))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Color.white)
@@ -459,11 +460,9 @@ struct YearReviewCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
         .background(
-            // The celebration gradient (indigo-600 to purple-600): white text passes AA on both ends.
-            LinearGradient(
-                colors: [.yearReviewFrom, .yearReviewTo],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
+            // The family's theme, like Home's hero: AA-safe under white text,
+            // brand indigo to purple when no theme is set.
+            theme.gradient
         )
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .contain)
