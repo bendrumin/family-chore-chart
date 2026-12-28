@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, useMemo } from 'react'
+import { YearReviewSettingsLink } from '@/components/dashboard/year-review-card'
 import { useEntitlements } from '@/lib/hooks/use-entitlements'
 import { PremiumGate } from '@/components/settings/premium-gate'
 import { createClient } from '@/lib/supabase/client'
@@ -392,6 +393,8 @@ export function InsightsTab() {
           Track your family's progress and achievements
         </p>
       </div>
+
+      <YearReviewSettingsLink />
 
       {/* Analytics Cards — 2-up on phones so the row doesn't become a
           full-screen stack before the charts. min-w-0 on every card: a grid

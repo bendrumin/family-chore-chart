@@ -88,3 +88,71 @@ export function YearReviewCard({ className = '' }: { className?: string }) {
     </section>
   )
 }
+
+/**
+ * Settings > Insights' way back to the recap, so dismissing the dashboard
+ * card never loses it. Shown while a recap is in season, dismissed or not.
+ */
+export function YearReviewSettingsLink() {
+  const [link, setLink] = useState<LinkResponse | null>(null)
+  const [hidden, setHidden] = useState(false)
+
+  useEffect(() => {
+    const year = reviewYearFor(new Date())
+    if (!year) return
+    try {
+      setHidden(!!localStorage.getItem(dismissKey(year)))
+    } catch {
+      // Storage blocked: nothing to bring back.
+    }
+    let active = true
+    fetch('/api/year-review/link', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: LinkResponse | null) => active && data?.inSeason && data.eligible && setLink(data))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  if (!link?.url || !link.year) return null
+
+  const showAgain = () => {
+    try {
+      localStorage.removeItem(dismissKey(link.year!))
+    } catch {
+      // Nothing stored.
+    }
+    setHidden(false)
+  }
+
+  return (
+    <section
+      className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 flex flex-wrap items-center gap-3"
+      aria-labelledby="year-review-settings-title"
+      data-testid="year-review-settings-link"
+    >
+      <div className="flex-1 min-w-[12rem]">
+        <h4 id="year-review-settings-title" className="font-semibold text-gray-900 dark:text-white">
+          Your {link.year} on ChoreStar
+        </h4>
+        <p className="text-sm text-gray-600 dark:text-gray-300">Each kid&apos;s highlights, ready to save or share.</p>
+      </div>
+      {hidden && (
+        <button
+          type="button"
+          onClick={showAgain}
+          className="min-h-[44px] px-3 rounded-[10px] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          Show the card on the dashboard again
+        </button>
+      )}
+      <a
+        href={link.url}
+        className="inline-flex items-center min-h-[44px] px-4 rounded-[10px] font-semibold accent-fill accent-fill-hover"
+      >
+        See your year
+      </a>
+    </section>
+  )
+}
