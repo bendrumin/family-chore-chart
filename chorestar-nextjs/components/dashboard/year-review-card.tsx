@@ -53,7 +53,7 @@ export function YearReviewCard({ className = '' }: { className?: string }) {
 
   return (
     <section
-      className={`relative rounded-xl overflow-hidden text-white shadow-sm bg-gradient-to-br from-indigo-600 to-purple-600 ${className}`}
+      className={`relative rounded-xl overflow-hidden text-white shadow-sm bg-gradient-to-br from-indigo-600 to-[#7c3aed] ${className}`}
       aria-labelledby="year-review-card-title"
       data-testid="year-review-card"
     >

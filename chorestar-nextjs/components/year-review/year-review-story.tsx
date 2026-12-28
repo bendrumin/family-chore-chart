@@ -5,7 +5,9 @@ import Link from 'next/link'
 import confetti from 'canvas-confetti'
 import { Download, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { ChoreStarLogo } from '@/components/brand/logo'
+import { SiteNav } from '@/components/layout/site-nav'
+import { PublicPageShell } from '@/components/layout/public-page-shell'
+import { SiteFooter } from '@/components/layout/site-footer'
 import { ChoreIcon } from '@/components/ui/chore-icon'
 import { formatMoney } from '@/lib/constants/currencies'
 import { ROUTINE_ICONS, type RoutineIconKey } from '@/lib/constants/routine-icons'
@@ -138,16 +140,15 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
   if (review.totals.badges > 0) facts.push(`${plural(review.totals.badges, 'badge')} earned.`)
 
   return (
-    <main className="min-h-screen bg-[var(--bg-secondary,#f8fafc)] dark:bg-gray-950 px-4 py-8 sm:py-12">
+    <PublicPageShell>
+    <SiteNav />
+    <main className="px-4 py-8 sm:py-12">
       <div className="max-w-2xl mx-auto space-y-5">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-lg font-bold text-gray-900 dark:text-white">
-          <ChoreStarLogo size={24} /> ChoreStar
-        </Link>
 
         {review.eligible ? (
           <>
             {/* The one bold surface: a celebration card, per docs/DESIGN.md. */}
-            <section className="rounded-2xl p-6 sm:p-8 text-white shadow-sm bg-gradient-to-br from-indigo-600 to-purple-600" aria-labelledby="yr-title">
+            <section className="rounded-2xl p-6 sm:p-8 text-white shadow-sm bg-gradient-to-br from-indigo-600 to-[#7c3aed]" aria-labelledby="yr-title">
               <p className="text-sm font-semibold uppercase tracking-wider text-white">{review.year} on ChoreStar</p>
               <h1 id="yr-title" className="font-display text-3xl sm:text-4xl font-bold mt-2 text-white">{title}</h1>
               <dl className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -235,5 +236,7 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
         </p>
       </div>
     </main>
+    <SiteFooter />
+    </PublicPageShell>
   )
 }
