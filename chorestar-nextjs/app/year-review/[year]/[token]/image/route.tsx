@@ -4,6 +4,7 @@ import { formatMoney } from '@/lib/constants/currencies'
 import { verifyYearReviewToken } from '@/lib/year-review/token'
 import { loadFamilyYear } from '@/lib/year-review/load'
 import { familyTitle } from '@/lib/year-review/compute'
+import { resolveActiveTheme, themeCssVars } from '@/lib/utils/resolve-theme'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -19,7 +20,18 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
   const familyId = Number.isInteger(year) ? verifyYearReviewToken(token, year) : null
   if (!familyId) return new Response('Not found', { status: 404 })
 
-  const review = await loadFamilyYear(createServiceRoleClient(), familyId, year)
+  const admin = createServiceRoleClient()
+  const [review, { data: settings }] = await Promise.all([
+    loadFamilyYear(admin, familyId, year),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- custom_theme is json
+    (admin as any).from('family_settings').select('custom_theme').eq('user_id', familyId).maybeSingle(),
+  ])
+  // The family's theme, like their dashboard hero: the AA-checked hero pair
+  // under white text. Brand indigo to purple when no theme is set.
+  const theme = resolveActiveTheme(settings?.custom_theme ?? null, new Date(Date.UTC(year, 11, 31)))
+  const vars = theme ? themeCssVars(theme.colors, false) : null
+  const from = vars?.['--hero-fill'] ?? '#4f46e5'
+  const to = vars?.['--hero-secondary-fill'] ?? '#7c3aed'
   if (!review.eligible) return new Response('Not found', { status: 404 })
   const money = (c: number) => formatMoney(c, review.currencyCode)
 
@@ -30,7 +42,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', padding: '80px', background: 'linear-gradient(160deg, #4f46e5 0%, #7c3aed 100%)', color: 'white', fontFamily: 'system-ui, sans-serif' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', padding: '80px', background: `linear-gradient(160deg, ${from} 0%, ${to} 100%)`, color: 'white', fontFamily: 'system-ui, sans-serif' }}>
         <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', opacity: 0.9 }}>{`${year} on ChoreStar`}</div>
         <div style={{ display: 'flex', fontSize: 84, fontWeight: 800, marginTop: 20, lineHeight: 1.05, letterSpacing: -2 }}>{familyTitle(review.familyName)}</div>
 
@@ -46,7 +58,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto', gap: 18 }}>
           {kids.map((k) => (
             <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 22, background: 'rgba(255,255,255,0.14)', borderRadius: 28, padding: '22px 30px' }}>
-              <div style={{ display: 'flex', width: 64, height: 64, borderRadius: 32, background: 'white', color: '#5e61e5', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 800 }}>
+              <div style={{ display: 'flex', width: 64, height: 64, borderRadius: 32, background: 'white', color: from, alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 800 }}>
                 {k.name.charAt(0).toUpperCase()}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
