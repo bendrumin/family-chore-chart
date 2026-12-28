@@ -1,1 +1,1 @@
-New in 2.7.0: copy chores and routines to every kid at once, and pick an icon for any routine step.
+New in 2.8.0: see your family's 2026 in one screen and share it, and check off chores by asking Siri.

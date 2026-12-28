@@ -1,1 +1,1 @@
-Nuevo en 2.7.0: copia tareas y rutinas a todos tus hijos a la vez y elige un ícono para cada paso de rutina.
+Nuevo en 2.8.0: mira el 2026 de tu familia en una pantalla y compártelo, y marca tareas pidiéndoselo a Siri.

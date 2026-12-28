@@ -1,7 +1,7 @@
-Versión 2.7.0: copia tareas y rutinas a tus otros hijos y elige un ícono para cualquier paso de una rutina.
+Versión 2.8.0: el año de tu familia en ChoreStar, y Siri.
 
-• Nueva tarea: elige "Todos los niños lo hacen" y cada uno recibe su propia copia en un solo paso
-• Al editar una tarea o rutina: "Copiar a otros niños" la agrega a los niños que elijas y omite a quien ya la tenga
-• Los pasos de rutina que escribes tú mismo reciben un ícono a juego, y puedes tocar el ícono para elegir otro
+• Tu pantalla de inicio tiene una tarjeta de tu 2026: tareas, rutinas, rachas y lo favorito de cada niño. Toca "Ver tu año" y comparte la imagen con tu familia
+• Pregúntale a Siri: "Marcar Hacer la cama en ChoreStar" o "Cómo van los niños en ChoreStar". Siri también abre el modo niños o agrega una tarea, y todo está en la app Atajos
+• El resumen usa el tema de tu familia
 
 Escríbenos con tus preguntas o comentarios a hi@chorestar.app

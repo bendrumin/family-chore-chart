@@ -18,6 +18,7 @@
 		5747C0DE00000000000000B1 /* StarterChoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5747C0DE00000000000000F1 /* StarterChoresView.swift */; };
 		5773CB03D3861228AEBD485E /* CopyToKidsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78866E7501CA00B4BAC2DCE1 /* CopyToKidsSheet.swift */; };
 		58282D57D5719FD63139F235 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9BF1F9D206F53790FB05FAFB /* OFL.txt */; };
+		5FAADA0E15B70514D2A4975C /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DEF06DB3A59965DA1712ED94 /* AppShortcuts.xcstrings */; };
 		600613C0DE000000000000B1 /* GoogleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600613C0DE000000000000F1 /* GoogleSignIn.swift */; };
 		600613C0DE000000000000B2 /* GoogleSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600613C0DE000000000000F2 /* GoogleSignInTests.swift */; };
 		65B1C559ED958A291DB7ECB8 /* GettingStartedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF062E6C36EB859125D2F801 /* GettingStartedCard.swift */; };
@@ -263,6 +264,7 @@
 		C0FFEE2600000000000000D6 /* StarPets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StarPets.swift; sourceTree = "<group>"; };
 		C0FFEE2600000000000000D8 /* PlanLimitsCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlanLimitsCard.swift; sourceTree = "<group>"; };
 		C0FFEE2600000000000000DA /* TrialCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrialCard.swift; sourceTree = "<group>"; };
+		DEF06DB3A59965DA1712ED94 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		E2167E66D62CE6E13213A5D3 /* ReviewPrompterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReviewPrompterTests.swift; sourceTree = "<group>"; };
 		F00D2A5C0000000000000002 /* FamilyJoin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FamilyJoin.swift; sourceTree = "<group>"; };
 		F00D2A5C0000000000000004 /* FamilyJoinTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FamilyJoinTests.swift; sourceTree = "<group>"; };
@@ -421,6 +423,7 @@
 				FD5C4A47D33D172A27E212BC /* Logic */,
 				E136A6C17A7F3066D68D1E33 /* Fonts */,
 				9BEF9FFA231ED5273FC43D20 /* Intents */,
+				DEF06DB3A59965DA1712ED94 /* AppShortcuts.xcstrings */,
 			);
 			path = ChoreStar;
 			sourceTree = "<group>";
@@ -737,6 +740,7 @@
 				6CAC4C97D8DBCFD9E9530759 /* BricolageGrotesque-Bold.ttf in Resources */,
 				872128E9FDA90F7721851566 /* BricolageGrotesque-ExtraBold.ttf in Resources */,
 				58282D57D5719FD63139F235 /* OFL.txt in Resources */,
+				5FAADA0E15B70514D2A4975C /* AppShortcuts.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1034,7 +1038,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_BUILD = 56;
-				APP_VERSION = 2.7.0;
+				APP_VERSION = 2.8.0;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -1103,7 +1107,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_BUILD = 56;
-				APP_VERSION = 2.7.0;
+				APP_VERSION = 2.8.0;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;

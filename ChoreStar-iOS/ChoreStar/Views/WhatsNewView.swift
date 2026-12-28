@@ -3,7 +3,7 @@ import SwiftUI
 /// iOS release notes. Bump `latestVersion` and prepend an entry when shipping
 /// user-facing features — the sheet auto-shows once per version on the dashboard.
 enum Changelog {
-    static let latestVersion = "2.7.0"
+    static let latestVersion = "2.8.0"
 
     struct Feature: Identifiable {
         let icon: String
@@ -21,6 +21,23 @@ enum Changelog {
     }
 
     static let entries: [Entry] = [
+        Entry(
+            version: "2.8.0",
+            date: "December 2026",
+            title: "Your Year, and Siri",
+            features: [
+                Feature(
+                    icon: "🎉",
+                    title: "Your year on ChoreStar",
+                    description: "Your Home screen has a card for your family's year: chores, routines, streaks and each kid's favorites. Tap \"See your year\" to open it, then share the picture with your family or keep it."
+                ),
+                Feature(
+                    icon: "🗣️",
+                    title: "Ask Siri",
+                    description: "Say \"Check off Make bed in ChoreStar\" or \"How are the kids doing in ChoreStar\". Siri can also open kid mode or start a new chore. You'll find them all in the Shortcuts app too."
+                ),
+            ]
+        ),
         Entry(
             version: "2.7.0",
             date: "December 2026",
