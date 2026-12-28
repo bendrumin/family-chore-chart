@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { YEAR_REVIEW_HERO, YEAR_REVIEW_HERO_INK } from '@/lib/year-review/hero-style'
 import { X } from 'lucide-react'
 import { reviewYearFor } from '@/lib/year-review/compute'
 
@@ -53,23 +54,25 @@ export function YearReviewCard({ className = '' }: { className?: string }) {
 
   return (
     <section
-      className={`relative rounded-xl overflow-hidden text-white shadow-sm bg-gradient-to-br from-indigo-600 to-[#7c3aed] ${className}`}
+      className={`relative rounded-xl overflow-hidden shadow-sm ${className}`}
+      style={YEAR_REVIEW_HERO}
       aria-labelledby="year-review-card-title"
       data-testid="year-review-card"
     >
       <div className="p-5 pr-12">
-        <p className="text-xs font-semibold uppercase tracking-wider text-white">Year in Review</p>
-        <h2 id="year-review-card-title" className="font-display text-xl font-bold mt-1 text-white">
+        <p className="text-xs font-semibold uppercase tracking-wider">Year in Review</p>
+        <h2 id="year-review-card-title" className="font-display text-xl font-bold mt-1">
           Your {link.year} on ChoreStar
         </h2>
-        <p className="mt-1 text-white">
+        <p className="mt-1">
           {checkoffs.toLocaleString()} check-offs, each kid&apos;s most-done chore, best streaks and badges.
         </p>
         <a
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center min-h-[44px] px-4 rounded-[10px] font-semibold bg-white text-indigo-700 hover:bg-indigo-50"
+          className="mt-3 inline-flex items-center min-h-[44px] px-4 rounded-[10px] font-semibold bg-white hover:bg-white/90"
+          style={YEAR_REVIEW_HERO_INK}
         >
           See your year
         </a>
@@ -78,7 +81,7 @@ export function YearReviewCard({ className = '' }: { className?: string }) {
         type="button"
         onClick={dismiss}
         aria-label="Hide Year in Review"
-        className="absolute top-2 right-2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-white hover:bg-white/15"
+        className="absolute top-2 right-2 w-11 h-11 inline-flex items-center justify-center rounded-lg hover:bg-white/15"
       >
         <X className="w-5 h-5" aria-hidden />
       </button>

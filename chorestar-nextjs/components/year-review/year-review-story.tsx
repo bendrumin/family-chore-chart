@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { SiteNav } from '@/components/layout/site-nav'
 import { PublicPageShell } from '@/components/layout/public-page-shell'
 import { SiteFooter } from '@/components/layout/site-footer'
+import { YEAR_REVIEW_HERO } from '@/lib/year-review/hero-style'
 import { ChoreIcon } from '@/components/ui/chore-icon'
 import { formatMoney } from '@/lib/constants/currencies'
 import { ROUTINE_ICONS, type RoutineIconKey } from '@/lib/constants/routine-icons'
@@ -148,24 +149,24 @@ export function YearReviewStory({ review, imageUrl }: { review: FamilyYear; imag
         {review.eligible ? (
           <>
             {/* The one bold surface: a celebration card, per docs/DESIGN.md. */}
-            <section className="rounded-2xl p-6 sm:p-8 text-white shadow-sm bg-gradient-to-br from-indigo-600 to-[#7c3aed]" aria-labelledby="yr-title">
-              <p className="text-sm font-semibold uppercase tracking-wider text-white">{review.year} on ChoreStar</p>
-              <h1 id="yr-title" className="font-display text-3xl sm:text-4xl font-bold mt-2 text-white">{title}</h1>
+            <section className="rounded-2xl p-6 sm:p-8 shadow-sm" style={YEAR_REVIEW_HERO} aria-labelledby="yr-title">
+              <p className="text-sm font-semibold uppercase tracking-wider">{review.year} on ChoreStar</p>
+              <h1 id="yr-title" className="font-display text-3xl sm:text-4xl font-bold mt-2">{title}</h1>
               <dl className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <div>
-                  <dt className="text-sm text-white">Chores checked off</dt>
-                  <dd className="font-display text-4xl font-bold text-white tabular-nums">{review.totals.choresDone.toLocaleString()}</dd>
+                  <dt className="text-sm">Chores checked off</dt>
+                  <dd className="font-display text-4xl font-bold tabular-nums">{review.totals.choresDone.toLocaleString()}</dd>
                 </div>
                 {review.totals.routinesDone > 0 && (
                   <div>
-                    <dt className="text-sm text-white">Routines finished</dt>
-                    <dd className="font-display text-4xl font-bold text-white tabular-nums">{review.totals.routinesDone.toLocaleString()}</dd>
+                    <dt className="text-sm">Routines finished</dt>
+                    <dd className="font-display text-4xl font-bold tabular-nums">{review.totals.routinesDone.toLocaleString()}</dd>
                   </div>
                 )}
                 {review.totals.earnedCents > 0 && (
                   <div>
-                    <dt className="text-sm text-white">Earned together</dt>
-                    <dd className="font-display text-4xl font-bold text-white tabular-nums">{money(review.totals.earnedCents)}</dd>
+                    <dt className="text-sm">Earned together</dt>
+                    <dd className="font-display text-4xl font-bold tabular-nums">{money(review.totals.earnedCents)}</dd>
                   </div>
                 )}
               </dl>
