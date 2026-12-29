@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { GRADIENT, GRADIENT_TEXT, ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
+import { GRADIENT_TEXT, ACCENT_SURFACE_STYLE } from '@/lib/constants/brand'
 import {
   Menu, X, Home, LayoutDashboard, BookOpen, Handshake,
   HelpCircle, Mail, Sparkles, LogOut, Tablet,
@@ -13,7 +13,6 @@ import {
 import { ChoreStarLogo } from '@/components/brand/logo'
 import { applyThemeMode, clearStoredThemeMode, clearStoredThemeVars } from '@/lib/utils/theme-mode'
 
-const FAQModal = dynamic(() => import('@/components/help/faq-modal').then(m => ({ default: m.FAQModal })), { ssr: false })
 const NewFeaturesModal = dynamic(() => import('@/components/help/new-features-modal').then(m => ({ default: m.NewFeaturesModal })), { ssr: false })
 const ContactModal = dynamic(() => import('@/components/help/contact-modal').then(m => ({ default: m.ContactModal })), { ssr: false })
 
@@ -21,7 +20,6 @@ export function SiteNav() {
   const router = useRouter()
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null)
   const [isNavOpen, setIsNavOpen] = useState(false)
-  const [isFAQOpen, setIsFAQOpen] = useState(false)
   const [isContactOpen, setIsContactOpen] = useState(false)
   const [isNewFeaturesOpen, setIsNewFeaturesOpen] = useState(false)
 
@@ -117,7 +115,7 @@ export function SiteNav() {
             )}
             {isLoggedIn ? (
               <Link href="/" className="text-xl font-black flex items-center gap-1.5">
-                <ChoreStarLogo size={28} variant="white" /> ChoreStar
+                <ChoreStarLogo size={28} variant="white" /> <span className="max-[479px]:sr-only">ChoreStar</span>
               </Link>
             ) : (
               <Link href="/" className="text-xl font-black flex items-center gap-1.5" style={GRADIENT_TEXT}>
@@ -125,15 +123,16 @@ export function SiteNav() {
               </Link>
             )}
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 lg:gap-3">
             {isLoggedIn === false && (
-              <div className="hidden md:flex items-center gap-4 text-sm font-medium text-gray-600 dark:text-gray-300">
+              <div className="hidden md:flex items-center gap-2 lg:gap-4 text-sm font-medium text-gray-600 dark:text-gray-300">
                 <Link href="/compare" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                   Compare
                 </Link>
                 <Link href="/how-to" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                   How-to
                 </Link>
+                <Link href="/faq" className="hover:text-indigo-600 dark:hover:text-indigo-400">FAQ</Link>
                 <Link href="/blog" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                   Blog
                 </Link>
@@ -178,13 +177,21 @@ export function SiteNav() {
                   className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg text-sm font-semibold text-white whitespace-nowrap transition-all hover:opacity-90 hover:shadow-md"
                   style={ACCENT_SURFACE_STYLE}
                 >
-                  <span className="sm:hidden">Sign Up</span>
-                  <span className="hidden sm:inline">Create Account</span>
+                  <span className="sm:hidden md:inline lg:hidden">Sign Up</span>
+                  <span className="hidden sm:inline md:hidden lg:inline">Create Account</span>
                 </Link>
               </>
             )}
           </div>
         </div>
+        {isLoggedIn === false && (
+          <div className="flex justify-center gap-5 border-t border-gray-100 text-sm font-semibold text-gray-700 md:hidden dark:border-gray-800 dark:text-gray-200">
+            <Link className="py-3" href="/how-to">How-to guides</Link>
+            <Link className="py-3" href="/faq">FAQ</Link>
+            <Link className="py-3" href="/support">Support</Link>
+            <Link className="py-3" href="/blog">Blog</Link>
+          </div>
+        )}
       </nav>
 
       {/* Slide-out nav drawer for logged-in users */}
@@ -225,7 +232,7 @@ export function SiteNav() {
 
               <div className="my-2 border-t border-gray-200 dark:border-gray-700" role="separator" />
 
-              <NavButton icon={<HelpCircle className="w-5 h-5 shrink-0" />} label="FAQ & Help" onClick={() => { setIsFAQOpen(true); setIsNavOpen(false) }} />
+              <NavLink href="/faq" icon={<HelpCircle className="w-5 h-5 shrink-0" />} label="FAQ & Help" onClick={() => setIsNavOpen(false)} />
               <NavButton icon={<Mail className="w-5 h-5 shrink-0" />} label="Contact Us" onClick={() => { setIsContactOpen(true); setIsNavOpen(false) }} />
               <NavButton icon={<Sparkles className="w-5 h-5 shrink-0" />} label="What's New" onClick={() => { setIsNewFeaturesOpen(true); setIsNavOpen(false) }} />
             </div>
@@ -245,7 +252,6 @@ export function SiteNav() {
       )}
 
       {/* Modals */}
-      <FAQModal open={isFAQOpen} onOpenChange={setIsFAQOpen} />
       <NewFeaturesModal open={isNewFeaturesOpen} onOpenChange={setIsNewFeaturesOpen} />
       <ContactModal open={isContactOpen} onOpenChange={setIsContactOpen} />
     </>

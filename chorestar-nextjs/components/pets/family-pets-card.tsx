@@ -2,6 +2,7 @@
 
 import { Crown, PawPrint } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PetPortrait } from './pet-portrait'
 import { PetArt } from '@/components/pets/pet-art'
 import { openPremiumBilling } from '@/components/settings/premium-gate'
 import { useAndroidShell } from '@/lib/utils/platform'
@@ -67,7 +68,7 @@ export function FamilyPetsCard({ refreshKey, className }: { refreshKey?: unknown
         </div>
       </div>
 
-      <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
         {kids.map(({ childId, childName, pet }) => {
           const p = pet!
           return (
@@ -76,16 +77,13 @@ export function FamilyPetsCard({ refreshKey, className }: { refreshKey?: unknown
               className="flex items-center gap-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 p-2"
             >
               {p.adopted && p.species ? (
-                <PetArt
+                <PetPortrait
                   species={p.species}
                   stage={p.stage}
-                  mood={p.mood}
                   star={p.star}
                   equipped={p.equipped}
                   size={56}
-                  animated={false}
                   title={`${childName}'s pet ${p.name}`}
-                  className="shrink-0"
                 />
               ) : (
                 <PetArt species="pup" stage="baby" size={56} animated={false} className="shrink-0 opacity-40 grayscale" />

@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState, memo } from 'react'
+import { useState, memo } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { formatMoney } from '@/lib/constants/currencies'
 import { Circle, CircleCheck, Clock } from 'lucide-react'
 import { ChoreIcon } from '@/components/ui/chore-icon'
 import { playSound } from '@/lib/utils/sound'
@@ -14,14 +15,15 @@ type ChoreCompletion = Database['public']['Tables']['chore_completions']['Row']
 
 interface TodayChoreRowProps {
   chore: Chore
-  completions: ChoreCompletion[]
+  todayRow?: ChoreCompletion
+  currencyCode?: string | null
   weekStart: string
   /** Today's day_of_week (0=Sun … 6=Sat). */
   dayOfWeek: number
   rewardMode?: 'flat' | 'per_chore'
-  onRefresh: () => void
+  onRefresh: () => Promise<void>
   iconTint?: string | null
-  childName?: string | null
+  childName: string
 }
 
 /**
@@ -30,7 +32,8 @@ interface TodayChoreRowProps {
  */
 export const TodayChoreRow = memo(function TodayChoreRow({
   chore,
-  completions,
+  todayRow,
+  currencyCode,
   weekStart,
   dayOfWeek,
   rewardMode = 'flat',
@@ -38,19 +41,12 @@ export const TodayChoreRow = memo(function TodayChoreRow({
   iconTint,
   childName,
 }: TodayChoreRowProps) {
-  const todayRow = completions.find(
-    c => c.chore_id === chore.id && c.day_of_week === dayOfWeek && c.week_start === weekStart
-  )
   // A kid's tick waiting for the parent's OK (migration 016).
   const awaiting = todayRow?.status === 'pending'
-  const serverDone = Boolean(todayRow) && !awaiting
+  const serverDone = !!todayRow && (!todayRow.status || todayRow.status === 'approved')
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
   const [pending, setPending] = useState(false)
   const done = optimistic ?? serverDone
-
-  useEffect(() => {
-    if (!pending) setOptimistic(null)
-  }, [completions, pending])
 
   const toggle = async () => {
     if (pending) return
@@ -59,14 +55,14 @@ export const TodayChoreRow = memo(function TodayChoreRow({
     if (awaiting && todayRow) {
       setPending(true)
       const ok = await reviewCompletion(todayRow.id, 'approve')
-      setPending(false)
       if (ok) {
         playSound('success')
         toast.success(`Approved ${chore.name}`)
-        onRefresh()
+        await onRefresh()
       } else {
         toast.error('Could not approve that one')
       }
+      setPending(false)
       return
     }
 
@@ -86,11 +82,8 @@ export const TodayChoreRow = memo(function TodayChoreRow({
     try {
       const supabase = createClient()
       if (wasDone) {
-        const completion = completions.find(
-          c => c.day_of_week === dayOfWeek && c.week_start === weekStart && c.chore_id === chore.id
-        )
-        if (completion) {
-          const { error } = await supabase.from('chore_completions').delete().eq('id', completion.id)
+        if (todayRow) {
+          const { error } = await supabase.from('chore_completions').delete().eq('id', todayRow.id)
           if (error) throw error
         }
       } else {
@@ -111,13 +104,13 @@ export const TodayChoreRow = memo(function TodayChoreRow({
           }),
         }).catch(() => {})
       }
-      onRefresh()
+      await onRefresh()
     } catch (error: unknown) {
       console.error('Error toggling today completion:', error)
-      setOptimistic(wasDone)
       toast.error('Failed to update completion')
       playSound('error')
     } finally {
+      setOptimistic(null)
       setPending(false)
     }
   }
@@ -127,24 +120,24 @@ export const TodayChoreRow = memo(function TodayChoreRow({
       type="button"
       onClick={toggle}
       aria-pressed={done}
-      aria-label={`${chore.name}${childName ? ` for ${childName}` : ''}, ${
+      aria-busy={pending}
+      aria-label={`${chore.name} for ${childName}, ${
         awaiting ? 'waiting for your OK, tap to approve' : done ? 'done, tap to undo' : 'not done, tap to complete'
       }`}
-      className={`w-full flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-opacity duration-150 touch-manipulation ${
-        done ? 'opacity-75' : 'opacity-100'
-      } hover:bg-black/[0.02] dark:hover:bg-white/[0.04] active:opacity-90 ${
+      className={`min-w-0 w-full flex items-center gap-2 rounded-2xl px-3 py-3.5 text-left transition-colors duration-150 touch-manipulation ${
+        done ? 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950' : 'bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10'
+      } active:opacity-90 ${
         awaiting ? 'ring-2 ring-inset ring-amber-400/70 dark:ring-amber-500/60' : ''
       }`}
-      style={{ background: 'var(--card-bg)' }}
     >
       <span
         className={`shrink-0 grid place-items-center ${awaiting ? 'text-amber-600 dark:text-amber-400' : ''}`}
-        style={awaiting ? undefined : { color: done ? 'var(--primary)' : 'var(--text-tertiary, var(--text-secondary))' }}
+        style={awaiting ? undefined : { color: done ? undefined : 'var(--text-tertiary, var(--text-secondary))' }}
       >
         {awaiting ? (
           <Clock className="w-7 h-7" strokeWidth={2.25} aria-hidden />
         ) : done ? (
-          <CircleCheck className="w-7 h-7" strokeWidth={2.25} aria-hidden />
+          <CircleCheck className="w-7 h-7 text-emerald-700 dark:text-emerald-400" strokeWidth={2.25} aria-hidden />
         ) : (
           <Circle className="w-7 h-7 opacity-45" strokeWidth={2} aria-hidden />
         )}
@@ -162,20 +155,16 @@ export const TodayChoreRow = memo(function TodayChoreRow({
 
       <span className="min-w-0 flex-1">
         <span
-          className={`block text-[0.95rem] font-medium leading-snug truncate ${done ? 'line-through' : ''}`}
+          className={`block text-[0.95rem] font-semibold leading-snug break-words ${done ? 'line-through' : ''}`}
           style={{ color: done ? 'var(--text-secondary)' : 'var(--text-primary)' }}
         >
           {chore.name}
         </span>
         {awaiting ? (
-          <span className="block text-xs font-semibold mt-0.5 truncate text-amber-700 dark:text-amber-300">
-            {childName ? `${childName} · ` : ''}Waiting for your OK{todayRow?.proof_path ? ' · photo in the tray' : ''}
+          <span className="block text-xs font-semibold mt-0.5 text-amber-700 dark:text-amber-300">
+            Waiting for your OK{todayRow?.proof_path ? ' · photo in the tray' : ''}
           </span>
-        ) : childName && (
-          <span className="block text-xs font-medium mt-0.5 truncate" style={{ color: 'var(--text-secondary)' }}>
-            {childName}
-          </span>
-        )}
+        ) : null}
       </span>
 
       {rewardMode === 'per_chore' && (
@@ -183,7 +172,7 @@ export const TodayChoreRow = memo(function TodayChoreRow({
           className="shrink-0 text-sm font-semibold tabular-nums"
           style={{ color: done ? 'var(--primary)' : 'var(--text-secondary)' }}
         >
-          ${((chore.reward_cents || 0) / 100).toFixed(2)}
+          {formatMoney(chore.reward_cents || 0, currencyCode)}
         </span>
       )}
     </button>

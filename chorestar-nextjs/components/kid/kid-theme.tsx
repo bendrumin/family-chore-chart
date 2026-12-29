@@ -1,10 +1,9 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect } from 'react'
 import { resolveActiveTheme, themeCssVars, THEME_CSS_VAR_NAMES } from '@/lib/utils/resolve-theme'
 import { accessiblePairPreferWhite } from '@/lib/utils/contrast'
 import { accentScale } from '@/lib/utils/accent-scale'
-import { particleGlyph } from '@/components/dashboard/theme-particles'
 import type { CustomTheme } from '@/lib/supabase/database.types'
 
 /**
@@ -16,8 +15,8 @@ import type { CustomTheme } from '@/lib/supabase/database.types'
  *
  * Kid surfaces stay white-on-gradient (the by-design exception in CLAUDE.md).
  * What changes is WHICH gradient: the theme's hero fill pair becomes the page
- * background, the accent drives the Done ticks and progress, and the season's
- * particles drift over the page instead of the parent hero.
+ * background, the accent drives the Done ticks and progress, and the theme ID
+ * selects the illustrated landscape.
  *
  * The theme arrives with the kid's own session (/api/kid/child), because a kid
  * device has no parent settings in localStorage. It is cached per device so the
@@ -100,18 +99,10 @@ function cacheTheme(theme: CustomTheme | null): void {
  * then refreshes it from the kid's session.
  */
 export function KidThemeLoader() {
-  const [themeId, setThemeId] = useState<string | null>(null)
-
   useEffect(() => {
     let active = true
 
-    const paint = (customTheme: CustomTheme | null) => {
-      const resolved = kidThemeVars(customTheme)
-      applyKidThemeVars(resolved)
-      if (active) setThemeId(resolved.id)
-    }
-
-    paint(readCachedTheme())
+    applyKidThemeVars(kidThemeVars(readCachedTheme()))
 
     let kidToken: string | null = null
     try {
@@ -132,7 +123,7 @@ export function KidThemeLoader() {
         const data = await res.json()
         const theme = (data?.theme ?? null) as CustomTheme | null
         cacheTheme(theme)
-        paint(theme)
+        applyKidThemeVars(kidThemeVars(theme))
       } catch {
         // Keep whatever is painted.
       }
@@ -151,56 +142,10 @@ export function KidThemeLoader() {
       if (cached?.autoSeasonal) {
         const resolved = kidThemeVars(cached)
         applyKidThemeVars(resolved)
-        setThemeId(resolved.id)
       }
     }, 60 * 60 * 1000)
     return () => clearInterval(timer)
   }, [])
 
-  return <KidThemeParticles themeId={themeId} />
-}
-
-/**
- * The season's glyphs drifting down the whole kid page. Same generator as the
- * parent hero's ThemeParticles, minus the settings context (kids have none).
- */
-function KidThemeParticles({ themeId, count = 24 }: { themeId: string | null; count?: number }) {
-  const glyph = particleGlyph(themeId)
-  const particles = useMemo(() => {
-    if (!glyph) return []
-    return Array.from({ length: count }, (_, i) => {
-      const seed = (i + 1) * 23
-      return {
-        id: i,
-        left: ((seed * 37) % 92) + 4,
-        delay: ((seed * 13) % 50) / 10,
-        duration: 9 + ((seed * 7) % 8),
-        size: 14 + (seed % 14),
-        opacity: 0.16 + ((seed % 5) * 0.04),
-      }
-    })
-  }, [glyph, count])
-
-  if (!glyph || particles.length === 0) return null
-
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-      {particles.map(p => (
-        <span
-          key={p.id}
-          className="absolute theme-particle select-none text-white"
-          style={{
-            left: `${p.left}%`,
-            top: '-8%',
-            fontSize: p.size,
-            opacity: p.opacity,
-            animationDuration: `${p.duration}s`,
-            animationDelay: `${p.delay}s`,
-          }}
-        >
-          {glyph}
-        </span>
-      ))}
-    </div>
-  )
+  return null
 }

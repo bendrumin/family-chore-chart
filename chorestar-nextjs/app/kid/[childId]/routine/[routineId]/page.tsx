@@ -3,7 +3,6 @@
 import { use, useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FloatingSparkles } from '@/components/kid/floating-sparkles';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProgressDots } from '@/components/routines/progress-dots';
@@ -363,9 +362,6 @@ export default function RoutinePlayerPage({
           </motion.div>
         </AnimatePresence>
       </div>
-
-      {/* Background Decorations */}
-      <FloatingSparkles count={15} drift="around" />
     </div>
   );
 }

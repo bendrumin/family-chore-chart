@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { KID_LOGIN, REWARDS, SHARED_SCREEN } from '@/lib/constants/faq'
+import { SharedScreenLink } from '@/components/help/help-header'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { SiteNav } from '@/components/layout/site-nav'
@@ -8,7 +10,7 @@ import { ChoreStarLogo } from '@/components/brand/logo'
 import { HomeHero } from '@/components/home/home-hero'
 import { Check, X } from 'lucide-react'
 import { AppStoreBadge, AndroidBetaBadge, APP_STORE_URL, APP_STORE_REVIEW_URL } from '@/components/home/app-store-badge'
-import { GRADIENT, GRADIENT_TEXT, ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
+import { GRADIENT_TEXT, ACCENT_SURFACE_STYLE } from '@/lib/constants/brand'
 import { BLOG_POSTS } from '@/lib/constants/blog-posts'
 import { AppStoreReviews } from '@/components/home/app-store-reviews'
 import { appStoreLink } from '@/lib/utils/app-store-link'
@@ -48,20 +50,24 @@ const PREMIUM_GROUPS = [
 
 const FAQS = [
   {
-    q: 'Does my child need their own account or email?',
-    a: 'No. Kids log in using a special family link and a simple PIN you set for them. No email address or account is needed for kids. They just tap their name and enter their PIN.',
+    q: 'How do kids sign in without an email?',
+    a: KID_LOGIN,
+  },
+  {
+    q: 'How do we use a shared tablet or smart fridge?',
+    a: SHARED_SCREEN,
   },
   {
     q: 'What devices does ChoreStar work on?',
-    a: 'ChoreStar works in any web browser on a phone, tablet, or computer. No app download is required. Bookmark the page and it works like an app on any device. There\'s also a native iPhone and iPad app on the App Store, and a native Android app you can join the beta for at chorestar.app/android-beta. All of them sync to the same family account.',
+    a: 'Use ChoreStar in a browser on a phone, tablet or computer. The iPhone and iPad app and the Android beta use the same family account.',
   },
   {
     q: 'Can I add chores that repeat daily or weekly?',
     a: 'Yes. You can create routines with daily or weekly chores for each child. Chores reset automatically so you never have to set them up again.',
   },
   {
-    q: 'How does the allowance tracking work?',
-    a: 'Choose your reward mode in Settings. "Flat Daily Rate" pays a set amount for each day with any completions. "Per Chore" tallies up each chore\'s individual reward as kids complete them, so a bigger chore can be worth more than a quick one. You can also set a Full Week Bonus Reward (like "ice cream" or "movie night") that pops up as a celebration when kids complete everything all 7 days.',
+    q: 'How does allowance tracking work?',
+    a: REWARDS,
   },
   {
     q: 'Can two parents manage the same family?',
@@ -195,9 +201,12 @@ export default async function HomePage() {
       <SiteNav />
 
       <main id="main-content">
-      <div className="container mx-auto px-4 py-16">
+      <div className="container mx-auto px-4 py-8 sm:py-12">
 
         <HomeHero />
+        <div className="mx-auto mb-14 max-w-4xl">
+          <SharedScreenLink />
+        </div>
 
         {/* How it works */}
         <div className="max-w-4xl mx-auto mb-16">
@@ -210,12 +219,12 @@ export default async function HomePage() {
               {
                 step: '1',
                 title: 'Add your family',
-                desc: 'Create your account and add each child with their name and avatar. Takes less than 2 minutes.',
+                desc: 'Add each child, pick an avatar together and set a PIN for Kid Mode.',
               },
               {
                 step: '2',
                 title: 'Assign chores',
-                desc: 'Build daily and weekly routines for each child. Set a reward amount so kids always know what they\'re earning.',
+                desc: 'Choose what’s due each day. Try making the bed on weekdays and watering the plants on Saturdays.',
               },
               {
                 step: '3',
@@ -225,7 +234,7 @@ export default async function HomePage() {
             ].map(({ step, title, desc }) => (
               <div
                 key={step}
-                className="relative bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg text-center border border-indigo-100 dark:border-indigo-900"
+                className="relative bg-white dark:bg-gray-800 rounded-3xl p-7 shadow-sm text-center border border-indigo-100 dark:border-indigo-900"
               >
                 <div
                   className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-black shadow-md"
@@ -262,7 +271,7 @@ export default async function HomePage() {
                 <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Kids check off chores without reminders</li>
                 <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Fair, automatic allowance tracking</li>
                 <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Visual progress motivates completion</li>
-                <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Always accessible on any device</li>
+                <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Check the chart from a phone, tablet or computer</li>
                 <li className="flex items-start gap-2"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />Clear expectations = less conflict</li>
               </ul>
             </div>
@@ -282,7 +291,7 @@ export default async function HomePage() {
               { title: 'Set up in minutes', desc: 'Add your kids, pick their chores, and you\'re done.' },
               { title: 'Kids actually use it', desc: 'Big buttons, confetti, a pet that grows. Kids check off their own chores.' },
               { title: 'Fair allowance', desc: 'Flat daily rate or per-chore rewards, you choose. Bigger chores can earn more. ChoreStar tallies it all automatically.' },
-              { title: 'Works everywhere', desc: 'Any browser, plus the iPhone and iPad app. Everyone sees the same chart.' },
+              { title: 'One family chart', desc: 'Use a browser or the app. Each child signs in with their own PIN.' },
               { title: 'Built for real families', desc: 'Different chores and rewards for each kid.' },
               { title: 'Private', desc: 'No ads. We never share or sell your family\'s data.' },
             ].map(({ title, desc }) => (
@@ -303,9 +312,7 @@ export default async function HomePage() {
             How ChoreStar compares
           </h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-            Search &ldquo;chore app&rdquo; on the App Store and you&apos;ll find pages of them.
-            Most are a phone-only checklist with a surprise paywall. ChoreStar was built
-            differently.
+            Compare how kids sign in, where your family can use the chart and how rewards work.
           </p>
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-indigo-100 dark:border-indigo-900 overflow-x-auto">
             <table className="w-full min-w-[36rem] text-sm">
@@ -324,7 +331,7 @@ export default async function HomePage() {
                 </tr>
                 <tr className="border-b border-gray-100 dark:border-gray-700/60">
                   <td className="p-4 font-semibold text-gray-900 dark:text-white">How kids log in</td>
-                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>Family code + secret PIN. No email, no account, works on any device</span></span></td>
+                  <td className="p-4 bg-indigo-50/60 dark:bg-indigo-900/20"><span className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /><span>Family code + secret PIN. No child email or separate account needed</span></span></td>
                   <td className="p-4">A profile inside the parent&apos;s app, on the parent&apos;s phone.</td>
                 </tr>
                 <tr className="border-b border-gray-100 dark:border-gray-700/60">
@@ -525,9 +532,9 @@ export default async function HomePage() {
             ))}
           </div>
           <p className="text-center mt-6 text-sm text-gray-500 dark:text-gray-400">
-            More questions?{' '}
+            <Link href="/faq" className="font-semibold underline">Search all FAQs</Link> or{' '}
             <Link href="/how-to" className="underline hover:text-indigo-600 transition-colors">
-              Check out our How-to guides
+              browse the how-to guides
             </Link>
           </p>
         </div>

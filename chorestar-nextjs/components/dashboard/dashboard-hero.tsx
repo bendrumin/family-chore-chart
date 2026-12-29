@@ -1,8 +1,8 @@
 'use client'
 
-import { Users, Plus, Pencil } from 'lucide-react'
+import { useDaylight } from '@/lib/hooks/use-daylight'
+import { Users, Plus, Pencil, Check, Star } from 'lucide-react'
 import { ChoreIcon } from '@/components/ui/chore-icon'
-import { ThemeParticles } from '@/components/dashboard/theme-particles'
 import { ChildAvatarContent } from '@/components/children/child-avatar-content'
 import { formatMoney } from '@/lib/constants/currencies'
 import { parseLocalDate } from '@/lib/utils/date-helpers'
@@ -34,8 +34,8 @@ interface DashboardHeroProps {
  * slot is distinguishable at a glance; the old evening icon was 🌆 (cityscape
  * at dusk), which renders as a dark skyline and read as night.
  */
-function greeting(): { text: string; icon: string } {
-  const h = new Date().getHours()
+function greeting(h: number): { text: string; icon: string } {
+
   if (h < 12) return { text: 'Good morning', icon: '🌅' }
   if (h < 17) return { text: 'Good afternoon', icon: '☀️' }
   if (h < 21) return { text: 'Good evening', icon: '🌇' }
@@ -51,7 +51,7 @@ function HeroRing({ done, total, child, resting }: { done: number; total: number
   const R = 31
   const C = 2 * Math.PI * R
   const p = total > 0 ? done / total : 0
-  const color = child.avatar_color || '#6366f1'
+  const color = child.avatar_color || 'var(--primary-fill)'
   return (
     <div className={`relative h-[64px] w-[64px] sm:h-[72px] sm:w-[72px] ${resting ? 'opacity-[0.85]' : ''}`}>
       {!resting && (
@@ -70,10 +70,15 @@ function HeroRing({ done, total, child, resting }: { done: number; total: number
       )}
       <div
         className="absolute inset-[7px] grid place-items-center overflow-hidden rounded-full text-lg font-bold"
-        style={{ background: `linear-gradient(180deg, ${color} 0%, ${color}dd 100%)` }}
+        style={{ background: color }}
       >
         <ChildAvatarContent child={child} name={child.name} />
       </div>
+      {!resting && total > 0 && done === total && (
+        <span aria-hidden className="absolute bottom-0 end-0 grid size-6 place-items-center rounded-full bg-[var(--hero-foreground)] text-[var(--hero-fill)] ring-2 ring-current">
+          <Check size={15} strokeWidth={3} />
+        </span>
+      )}
     </div>
   )
 }
@@ -90,8 +95,7 @@ function formatThrough(endsOn: string): string {
 /**
  * Family-first hero: the family name leads, each kid carries their own
  * progress as an activity ring around their avatar, and the family total
- * sits to the right. Seasonal feel comes from the themed fill,
- * ThemeParticles, and the page aurora, all unchanged.
+ * sits to the right over the family’s chosen landscape.
  */
 export function DashboardHero({
   familyName,
@@ -110,14 +114,15 @@ export function DashboardHero({
   onEndVacation,
 }: DashboardHeroProps) {
   // On vacation the greeting slot states the mode instead of the time of day.
+  const { hour, sky } = useDaylight()
   const { text: greetingText, icon: greetingIcon } = vacation
     ? { text: 'On vacation', icon: '🏖️' }
-    : greeting()
+    : greeting(hour)
   const hasKids = children.length > 0
 
   return (
     <div
-      className="relative overflow-hidden rounded-[1.25rem] px-4 py-4 sm:px-6 sm:py-5"
+      className="relative overflow-hidden rounded-[1.75rem] p-4 sm:px-7 sm:py-6"
       style={{
         // iOS ThemeManager.gradient + white type. Fills are nudged just enough
         // for white ink to clear WCAG AA (summer teal darkens slightly rather
@@ -137,11 +142,11 @@ export function DashboardHero({
         }}
       />
 
-      <ThemeParticles />
+      <div aria-hidden data-sky={sky} className="family-landscape dashboard-scene" />
 
-      <div className="relative">
+      <div className="dashboard-content relative">
         {/* Greeting left, date right */}
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <div className="flex items-center gap-1.5 text-sm font-medium opacity-90">
             <ChoreIcon emoji={greetingIcon} className="w-4 h-4" />
             <span>{greetingText}</span>
@@ -155,8 +160,8 @@ export function DashboardHero({
 
         {/* The family leads; the family total sits opposite it, so the ring
             row below gets the full width. */}
-        <div className="mt-1 flex items-end justify-between gap-3">
-          <h2 className="min-w-0 text-2xl sm:text-[1.75rem] font-extrabold tracking-tight">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 className="min-w-0 break-words text-3xl sm:text-4xl font-black tracking-tight">
             {familyName}
             {isSharedMember && (
               <span
@@ -168,7 +173,7 @@ export function DashboardHero({
             )}
           </h2>
           {hasKids && (vacation ? (
-            <div className="flex flex-none flex-col items-end text-right">
+            <div className="flex max-w-full flex-col sm:items-end sm:text-right">
               <div className="text-sm font-bold leading-tight">
                 Nothing due. Streaks are safe.
               </div>
@@ -183,9 +188,10 @@ export function DashboardHero({
               )}
             </div>
           ) : (
-            <div className="flex flex-none flex-col items-end text-right">
-              <div className="font-display text-lg sm:text-2xl font-extrabold tracking-tight tabular-nums leading-tight">
-                {done} of {total}
+            <div className="flex max-w-full flex-col sm:items-end sm:text-right">
+              <div className="flex items-center gap-2 font-display text-lg sm:text-2xl font-extrabold tracking-tight tabular-nums leading-tight">
+                <Star aria-hidden size={21} className="text-amber-200" fill="currentColor" />
+                {done} of {total} done
               </div>
               <div className="text-xs font-semibold opacity-85 tabular-nums whitespace-nowrap">
                 {total > 0
@@ -196,8 +202,25 @@ export function DashboardHero({
           ))}
         </div>
 
+        {hasKids && !vacation && total > 0 && (
+          <div
+            role="progressbar"
+            aria-label="Family chores completed today"
+            aria-valuenow={done}
+            aria-valuemin={0}
+            aria-valuemax={total}
+            className="mt-3 h-2.5 overflow-hidden rounded-full"
+            style={{ background: 'color-mix(in srgb, currentColor 25%, transparent)' }}
+          >
+            <div
+              className="h-full rounded-full bg-current motion-safe:transition-[width] motion-safe:duration-500"
+              style={{ width: `${Math.min(100, Math.max(0, done / total * 100))}%` }}
+            />
+          </div>
+        )}
+
         {hasKids ? (
-          <div className="mt-3">
+          <div className="mt-4">
             {/* The ring row IS the child switcher: All, each kid (with their
                 own progress), Add. Tapping a selected kid returns to All. */}
             <div className="flex items-start gap-3 overflow-x-auto pb-1 sm:gap-5">
@@ -232,7 +255,7 @@ export function DashboardHero({
                 const dimmed = selectedChildId !== null && !isSelected
                 const ring = (
                   <>
-                    <HeroRing done={prog.done} total={prog.total} child={child} resting={Boolean(vacation)} />
+                    <HeroRing done={prog.done} total={prog.total} child={child} resting={Boolean(vacation || child.paused_by_plan)} />
                     <div
                       className="rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap"
                       style={isSelected ? { background: 'color-mix(in srgb, currentColor 18%, transparent)' } : undefined}

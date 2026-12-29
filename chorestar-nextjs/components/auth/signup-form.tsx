@@ -81,7 +81,7 @@ export function SignupForm({ next = '/dashboard' }: { next?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <AppleSignInButton label="Sign up with Apple" />
         <GoogleSignInButton label="Sign up with Google" />

@@ -1,5 +1,6 @@
 'use client'
 
+import { Constellation } from '@/components/challenges/constellation'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Users, Gift, Check } from 'lucide-react'
@@ -165,8 +166,8 @@ export function KidChallenges({ kidToken, refreshKey = 0 }: { kidToken: string; 
               </span>
             </div>
 
+            <Constellation current={c.current} goal={c.goal} />
             <div
-              className="mt-4"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}

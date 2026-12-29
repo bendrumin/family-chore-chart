@@ -379,3 +379,8 @@ export function contributionLabel(kid: KidContribution, mode: ChallengeMode): st
   if (mode === 'each') return kid.done ? 'Done!' : `${kid.count} so far, ${kid.toGo} to go`
   return kid.count === 0 ? 'Ready to help' : `Helped ${kid.count}x`
 }
+
+/** Use counts, since rounded percentages can reach 100 before the goal. */
+export function constellationStars(current: number, goal: number): number {
+  return goal > 0 ? Math.min(6, Math.floor(6 * Math.max(0, current) / goal)) : 0
+}

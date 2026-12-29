@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { getWeekStart } from '@/lib/utils/date-helpers'
+import { formatLocalDate, getWeekStart } from '@/lib/utils/date-helpers'
 import { childDayEarningsCents, type EarningsSettings } from '@/lib/utils/earnings'
 import {
   dueToday,
@@ -10,7 +10,7 @@ import {
   type VacationSettings,
   type VacationWindow,
 } from '@/lib/utils/schedule'
-import type { Child } from '@/lib/types'
+import type { Child, Chore, ChoreCompletion } from '@/lib/types'
 
 export interface TodaySnapshot {
   familyDone: number
@@ -19,20 +19,37 @@ export interface TodaySnapshot {
   /** childId -> today's { done, total } */
   perChild: Record<string, { done: number; total: number }>
   loading: boolean
+  failed: boolean
+  chores: Chore[]
+  completions: Map<string, ChoreCompletion>
+  approved: Set<string>
 }
 
-const EMPTY: TodaySnapshot = { familyDone: 0, familyTotal: 0, earnedTodayCents: 0, perChild: {}, loading: true }
+const EMPTY: TodaySnapshot = {
+  familyDone: 0, familyTotal: 0, earnedTodayCents: 0, perChild: {},
+  loading: true, failed: false, chores: [], completions: new Map(), approved: new Set(),
+}
 
-/**
- * Read-only summary of the family's chore progress *today* — used by the
- * dashboard hero and the child-switcher rings. Purely additive: it never writes
- * and degrades to zeros on any error so it can't break the dashboard. Live via
- * a chore_completions subscription, mirroring WeeklyStats.
- */
+// One read for the hero, rings, badge and chore list. Pending checks remain
+// visible in the list but only approved completions count toward progress.
 export function useTodaySnapshot(
   children: Child[],
   settings?: (EarningsSettings & VacationSettings) | null
-): TodaySnapshot {
+) {
+  const generation = useRef(0)
+  // A dashboard can stay open overnight on a kitchen display.
+  const [date, setDate] = useState(() => formatLocalDate(new Date()))
+  useEffect(() => {
+    const now = new Date()
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    const checkDate = () => setDate(formatLocalDate(new Date()))
+    const timer = window.setTimeout(checkDate, midnight.getTime() - now.getTime() + 100)
+    document.addEventListener('visibilitychange', checkDate)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', checkDate)
+    }
+  }, [date])
   const [snapshot, setSnapshot] = useState<TodaySnapshot>(EMPTY)
   const childIds = children.map(c => c.id).sort().join(',')
   // Only the reward rules and the vacation window matter here; depend on them
@@ -47,6 +64,7 @@ export function useTodaySnapshot(
   const vacationEndsOn = vacationWindow?.ends_on ?? null
 
   const load = useCallback(async () => {
+    const request = ++generation.current
     const ids = childIds ? childIds.split(',') : []
     if (ids.length === 0) {
       setSnapshot({ ...EMPTY, loading: false })
@@ -54,14 +72,19 @@ export function useTodaySnapshot(
     }
     try {
       const supabase = createClient()
-      const weekStart = getWeekStart()
-      const today = new Date().getDay() // 0=Sun … matches schema day_of_week
+      const now = new Date()
+      const weekStart = getWeekStart(now)
+      const today = now.getDay() // 0=Sun … matches schema day_of_week
 
-      const { data: chores } = await supabase
+      const { data: chores, error: choreError } = await supabase
         .from('chores')
-        .select('id, reward_cents, child_id, days_of_week')
+        .select('*')
         .in('child_id', ids)
         .eq('is_active', true)
+        .order('sort_order', { ascending: true, nullsFirst: false })
+        .order('name')
+      if (request !== generation.current) return
+      if (choreError) throw choreError
 
       // Today's list is the chores DUE today. A Tuesday-only chore is not a
       // hole in Wednesday's ring, and on vacation nothing at all is due, so
@@ -70,21 +93,23 @@ export function useTodaySnapshot(
         vacationStartsOn && vacationEndsOn
           ? [{ starts_on: vacationStartsOn, ends_on: vacationEndsOn }]
           : []
-      const choreList = dueToday(chores ?? [], new Date(), vacations)
+      const choreList = dueToday(chores ?? [], now, vacations)
       if (choreList.length === 0) {
         const perChild: TodaySnapshot['perChild'] = {}
         ids.forEach(id => { perChild[id] = { done: 0, total: 0 } })
-        setSnapshot({ familyDone: 0, familyTotal: 0, earnedTodayCents: 0, perChild, loading: false })
+        setSnapshot({ ...EMPTY, perChild, loading: false })
         return
       }
 
       const choreIds = choreList.map(c => c.id)
-      const { data: completions } = await supabase
+      const { data: completions, error: completionError } = await supabase
         .from('chore_completions')
-        .select('chore_id, status')
+        .select('*')
         .in('chore_id', choreIds)
         .eq('week_start', weekStart)
         .eq('day_of_week', today)
+      if (request !== generation.current) return
+      if (completionError) throw completionError
 
       // A tick waiting for a parent's OK is not done yet (migration 016).
       const doneChoreIds = new Set(
@@ -119,13 +144,20 @@ export function useTodaySnapshot(
       const familyTotal = choreList.length
       const familyDone = doneChoreIds.size
 
-      setSnapshot({ familyDone, familyTotal, earnedTodayCents, perChild, loading: false })
+      setSnapshot({
+        familyDone, familyTotal, earnedTodayCents, perChild, loading: false, failed: false,
+        chores: choreList, approved: doneChoreIds,
+        completions: new Map((completions ?? []).map(row => [row.chore_id, row])),
+      })
     } catch {
-      setSnapshot({ ...EMPTY, loading: false })
+      if (request === generation.current) setSnapshot({ ...EMPTY, loading: false, failed: true })
     }
   }, [childIds, rewardMode, dailyReward, weeklyBonus, vacationStartsOn, vacationEndsOn])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    setSnapshot(EMPTY)
+    void load()
+  }, [date, load])
 
   // Keep the hero/rings live as chores get checked off elsewhere on the page.
   useEffect(() => {
@@ -138,5 +170,5 @@ export function useTodaySnapshot(
     return () => { supabase.removeChannel(channel) }
   }, [childIds, load])
 
-  return snapshot
+  return { ...snapshot, refresh: load }
 }

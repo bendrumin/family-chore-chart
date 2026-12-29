@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- family_challenges (031) is newer than the generated types */
+import { Constellation } from '@/components/challenges/constellation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
@@ -57,6 +58,7 @@ export function FamilyChallengesCard({
 }) {
   const [premium, setPremium] = useState<boolean | null>(null)
   const [available, setAvailable] = useState(true)
+  const [memories, setMemories] = useState<ChallengeRow[]>([])
   const [list, setList] = useState<ChallengeWithProgress[]>([])
   const [builderOpen, setBuilderOpen] = useState(false)
   const [template, setTemplate] = useState<ChallengeTemplate | null>(null)
@@ -86,7 +88,9 @@ export function FamilyChallengesCard({
       }
       setAvailable(true)
       const now = Date.now()
-      const rows = ((res.data ?? []) as ChallengeRow[]).filter(
+      const all = (res.data ?? []) as ChallengeRow[]
+      setMemories(all.filter(r => r.status === 'delivered' && r.delivered_at))
+      const rows = all.filter(
         r => r.status === 'active' || (r.delivered_at && now - Date.parse(r.delivered_at) < RECENT_MS)
       )
       const inputs = await loadChallengeInputs(supabase, rows, timeZone)
@@ -195,7 +199,7 @@ export function FamilyChallengesCard({
   // Premium but the table isn't there yet: nothing to show or create.
   if (premium && !available) return null
   // A one-kid family has no team yet; don't advertise what they can't use.
-  if (kids.length < 2 && list.length === 0) return null
+  if (kids.length < 2 && list.length === 0 && memories.length === 0) return null
 
   return (
     <section
@@ -203,7 +207,7 @@ export function FamilyChallengesCard({
       className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${className ?? ''}`}
       style={{ background: 'var(--card-bg)', borderColor: 'hsl(var(--border))' }}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <span className="w-9 h-9 rounded-lg grid place-items-center bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
             <Trophy className="w-5 h-5" aria-hidden />
@@ -233,7 +237,7 @@ export function FamilyChallengesCard({
           {list.length === 0 ? (
             <div className="rounded-xl border border-dashed p-4 border-gray-300 dark:border-gray-600">
               <p className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>
-                Pick an idea to start this week&apos;s team goal:
+                Pick a family adventure for this week.
               </p>
               <TemplateChips onPick={tpl => openBuilder(tpl)} />
             </div>
@@ -252,6 +256,20 @@ export function FamilyChallengesCard({
                 />
               ))}
             </ul>
+          )}
+          {memories.length > 0 && (
+            <details className="mt-4 rounded-xl bg-amber-50 p-3 text-amber-950 dark:bg-amber-950 dark:text-amber-50">
+              <summary className="cursor-pointer py-1 font-bold"><Trophy className="mr-1 inline" size={18}/> Recent family wins</summary>
+              {memories.map(win => <div key={win.id} className="mt-3 break-words text-sm">
+                <p className="font-bold">{win.emoji} {win.title}</p>
+                <p>{new Date(win.delivered_at!).toLocaleDateString()} · {win.reward_text}</p>
+                <button type="button" className="min-h-11 font-bold underline" onClick={() => openBuilder({
+                  key: win.id, emoji: win.emoji || '🏆', title: win.title, reward_text: win.reward_text,
+                  metric: win.metric, mode: win.mode, target: win.target,
+                  chore_filter: win.chore_filter ?? 'any', routine_type: win.routine_type ?? null,
+                })}>Plan another like this</button>
+              </div>)}
+            </details>
           )}
         </>
       )}
@@ -363,6 +381,7 @@ function ChallengeRowView({
       </div>
 
       <div className="space-y-1.5">
+        <Constellation current={progress.current} goal={progress.goal} />
         <ProgressBar percent={progress.percent} won={won} />
         <div className="flex items-center justify-between gap-3 text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
           <span className="tabular-nums">{progress.current} of {progress.goal}</span>
@@ -422,6 +441,7 @@ function LockedPreview({ kids }: { kids: Child[] }) {
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>50 chores together for pizza night</p>
           </div>
         </div>
+        <Constellation current={44} goal={50} />
         <ProgressBar percent={88} won={false} />
         <div className="flex flex-wrap gap-2">
           {sampleKids.map((k, i) => (

@@ -11,9 +11,19 @@ export interface ChangelogEntry {
   features: ChangelogFeature[]
 }
 
-export const LATEST_CHANGELOG_VERSION = '2026.12.4'
+export const LATEST_CHANGELOG_VERSION = '2026.12.5'
 
 export const CHANGELOG_DATA: Record<string, ChangelogEntry> = {
+  '2026.12.5': {
+    version: '2026.12.5',
+    date: 'December 2026',
+    title: 'Welcome to the new ChoreStar',
+    features: [
+      { icon: '🌅', title: 'A new view of today', description: 'See everyone’s chores together. Pick a family landscape in Appearance and watch the light change throughout the day.' },
+      { icon: '🐾', title: 'Meet your fuzzy Star Pets', description: 'Your pet keeps its name, progress and wardrobe. Try your favorite outfit or switch to the animated view in Kid Mode.' },
+      { icon: '🏕️', title: 'Family adventures', description: 'Premium families can plan a living room campout, revisit recent wins and customize the family dashboard with Dashboard Studio.' },
+    ],
+  },
   '2026.12.4': {
     version: '2026.12.4',
     date: 'December 2026',

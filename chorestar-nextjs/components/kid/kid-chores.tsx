@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Camera, Clock } from 'lucide-react'
+import { Check, Camera, Clock, LoaderCircle, Star } from 'lucide-react'
 import { ChoreIcon } from '@/components/ui/chore-icon'
 import { getWeekStart } from '@/lib/utils/date-helpers'
 import { dueOn } from '@/lib/utils/schedule'
@@ -54,6 +54,8 @@ const prepareProofJpeg = (file: File) => preparePhotoJpeg(file, 1280)
 export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
   const [chores, setChores] = useState<KidChore[] | null>(null)
   const [ticks, setTicks] = useState<Map<string, TickState>>(new Map())
+  // Keep the latest server responses available to simultaneous saves.
+  const confirmed = useRef(new Map<string, TickState>())
   const [pending, setPending] = useState<Set<string>>(new Set())
   const [photoFor, setPhotoFor] = useState<KidChore | null>(null)
   // The bonus chore a sibling just beat this kid to, shown until the next tap.
@@ -83,6 +85,7 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
           if (c.day_of_week !== dayOfWeek) continue
           next.set(c.chore_id, c.status === 'pending' ? 'pending' : 'approved')
         }
+        confirmed.current = next
         setTicks(next)
       } catch {
         // Leave as loading-failed; routines below still work.
@@ -93,12 +96,11 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
   }, [kidToken])
 
   const setTick = (choreId: string, state: TickState | null) => {
-    setTicks(prev => {
-      const next = new Map(prev)
-      if (state) next.set(choreId, state)
-      else next.delete(choreId)
-      return next
-    })
+    const next = new Map(confirmed.current)
+    if (state) next.set(choreId, state)
+    else next.delete(choreId)
+    confirmed.current = next
+    setTicks(next)
   }
 
   const markBusy = (choreId: string, busy: boolean) => {
@@ -110,21 +112,20 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
     })
   }
 
-  const celebrateIfDayDone = (choreId: string, newState: TickState) => {
-    // Only approved ticks finish the day; a pending one is a promise.
-    if (newState !== 'approved' || !chores) return
-    const approvedCount = chores.filter(c => (c.id === choreId ? true : ticks.get(c.id) === 'approved')).length
-    if (approvedCount === chores.length) {
-      playSound('celebration')
-      import('@/lib/utils/celebrations')
-        .then(({ getCelebrationManager }) => getCelebrationManager().celebrateWithConfetti('perfect'))
-        .catch(() => {})
-    }
+  const celebrateApproved = (chore: KidChore) => {
+    const perfect = chores?.every(c => confirmed.current.get(c.id) === 'approved')
+    playSound(perfect ? 'celebration' : 'success')
+    import('@/lib/utils/celebrations')
+      .then(({ getCelebrationManager }) => perfect
+        ? getCelebrationManager().celebrateWithConfetti('perfect')
+        : getCelebrationManager().celebrateChoreCompletion('', chore.name))
+      .catch(() => {})
   }
 
   const toggle = async (chore: KidChore) => {
     if (pending.has(chore.id)) return
-    const current = ticks.get(chore.id) ?? null
+    setBonusTaken(null)
+    const current = confirmed.current.get(chore.id) ?? null
     const wasDone = current !== null
 
     // Ticking a photo chore: camera first, the tick rides along with the photo.
@@ -134,20 +135,7 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
       return
     }
 
-    // Optimistic flip; revert on failure. A new tick shows as approved until
-    // the server says otherwise.
-    setTick(chore.id, wasDone ? null : 'approved')
     markBusy(chore.id, true)
-
-    if (!wasDone) {
-      playSound('success')
-      import('@/lib/utils/celebrations')
-        .then(({ getCelebrationManager }) => getCelebrationManager().celebrateChoreCompletion('', chore.name))
-        .catch(() => {})
-    } else {
-      playSound('notification')
-    }
-
     try {
       const res = await fetch('/api/kid/chores/toggle', {
         method: 'POST',
@@ -162,7 +150,6 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
       })
       if (res.status === 409) {
         // A brother or sister finished this bonus chore first today.
-        setTick(chore.id, current)
         setBonusTaken(chore.id)
         playSound('error')
         onChanged?.()
@@ -173,11 +160,14 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
       if (!wasDone) {
         const state: TickState = data.status === 'pending' ? 'pending' : 'approved'
         setTick(chore.id, state)
-        celebrateIfDayDone(chore.id, state)
+        if (state === 'approved') celebrateApproved(chore)
+        else playSound('notification')
+      } else {
+        setTick(chore.id, null)
+        playSound('notification')
       }
       onChanged?.()
     } catch {
-      setTick(chore.id, current)
       playSound('error')
     } finally {
       markBusy(chore.id, false)
@@ -191,7 +181,6 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
     if (!chore || !file) return
 
     markBusy(chore.id, true)
-    setTick(chore.id, 'pending')
     try {
       const jpeg = await prepareProofJpeg(file)
       if (!jpeg) throw new Error('decode')
@@ -206,13 +195,10 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
         body: form,
       })
       if (!res.ok) throw new Error(String(res.status))
-      playSound('success')
-      import('@/lib/utils/celebrations')
-        .then(({ getCelebrationManager }) => getCelebrationManager().celebrateChoreCompletion('', chore.name))
-        .catch(() => {})
+      setTick(chore.id, 'pending')
+      playSound('notification')
       onChanged?.()
     } catch {
-      setTick(chore.id, null)
       playSound('error')
     } finally {
       markBusy(chore.id, false)
@@ -239,7 +225,7 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
         onChange={e => void handlePhoto(e.target.files?.[0] ?? null)}
       />
 
-      <div className="flex items-baseline justify-between mb-4 px-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1" aria-live="polite">
         <h2 className="text-2xl font-black text-white drop-shadow-sm">{t('chores.title')}</h2>
         <span className="text-white/90 font-bold tabular-nums">
           {t('chores.doneCount', { done: doneCount, total: chores.length })}
@@ -247,10 +233,21 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
         </span>
       </div>
 
+      <div className="mb-4 mt-2 flex items-center gap-2" aria-hidden>
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/25">
+          <div
+            className="h-full rounded-full bg-white motion-safe:transition-[width] motion-safe:duration-500"
+            style={{ width: `${doneCount / chores.length * 100}%` }}
+          />
+        </div>
+        <Star className={doneCount === chores.length ? 'fill-yellow-300 text-yellow-300' : 'text-white'} />
+      </div>
+
       <div className="space-y-3">
         {chores.map((chore, i) => {
           const state = ticks.get(chore.id) ?? null
           const done = state === 'approved'
+          const saving = pending.has(chore.id)
           const waiting = state === 'pending'
           return (
             <motion.button
@@ -260,11 +257,13 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
               transition={{ delay: i * 0.05 }}
               onClick={() => toggle(chore)}
               aria-pressed={done || waiting}
+              aria-busy={saving}
+              disabled={saving}
               aria-label={`${chore.name}, ${
                 waiting ? t('chores.ariaWaiting') : done ? t('chores.ariaDone') : chore.requires_photo ? t('chores.ariaNotDonePhoto') : t('chores.ariaNotDone')
               }`}
-              className={`w-full flex items-center gap-4 rounded-2xl p-4 text-start shadow-lg transition-all active:scale-[0.98] ${
-                done ? 'bg-white/70' : waiting ? 'bg-amber-50' : 'bg-white'
+              className={`w-full flex items-center gap-4 rounded-2xl p-4 text-start shadow-md motion-safe:transition-transform motion-safe:active:scale-[0.98] ${
+                done ? 'bg-white/90' : waiting ? 'bg-amber-50' : 'bg-white'
               }`}
             >
               {chore.icon && (
@@ -276,8 +275,8 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
               )}
               <span className="flex-1 min-w-0">
                 <span
-                  className={`block text-xl font-bold truncate ${
-                    done ? 'text-gray-400 line-through' : 'text-gray-900'
+                  className={`block text-lg font-bold break-words ${
+                    done ? 'text-gray-600 line-through' : 'text-gray-900'
                   }`}
                 >
                   {chore.name}
@@ -306,9 +305,10 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
                 }`}
                 aria-hidden
               >
-                {done && <Check className="h-6 w-6 stroke-[3]" />}
-                {waiting && <Clock className="h-6 w-6 stroke-[2.5]" />}
-                {!done && !waiting && chore.requires_photo && <Camera className="h-5 w-5 text-gray-400" />}
+                {saving ? <LoaderCircle className="size-6 motion-safe:animate-spin" />
+                  : done ? <Check className="h-6 w-6 stroke-[3]" />
+                  : waiting ? <Clock className="h-6 w-6 stroke-[2.5]" />
+                  : chore.requires_photo && <Camera className="h-5 w-5 text-gray-400" />}
               </span>
             </motion.button>
           )

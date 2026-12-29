@@ -1,3 +1,4 @@
+import { softPortrait } from './soft'
 import { ImageResponse } from 'next/og'
 import { PetArtSvg } from '@/components/pets/pet-art'
 import { svgToString } from '@/lib/pets/svg-string'
@@ -32,6 +33,17 @@ export async function GET(request: Request) {
       return [slot, item && item.slot === slot ? item.id : null]
     })
   )
+
+  // Versioned separately so native caches keep legacy illustrations distinct.
+  if (q.get('style') === 'soft-v1') {
+    const png = await softPortrait(species, stage, equipped, q.get('star') === '1', Math.round(size))
+    return new Response(new Uint8Array(png), {
+      headers: {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+      },
+    })
+  }
 
   const svg = svgToString(
     <PetArtSvg

@@ -149,7 +149,7 @@ export function PetArtSvg({
         <g transform={`translate(100 ${GROUND}) scale(${s.scale}) translate(-100 -${GROUND})`}>
           {/* Tail */}
           <g transform={`translate(${100 + s.bodyRx * 0.86} ${bodyCy + s.bodyRy * 0.25})`}>
-            <g className={species === 'pup' || species === 'kitty' ? 'cs-pet-wag' : undefined}>{tailArt(species, p)}</g>
+            <g className={mood !== 'sleepy' && (species === 'pup' || species === 'kitty') ? 'cs-pet-wag' : undefined}>{tailArt(species, p)}</g>
           </g>
 
           {/* Feet */}
@@ -188,22 +188,25 @@ export function PetArtSvg({
             </>
           )}
 
-          {/* Head, in head-local units: origin at the head's centre, radius 40 */}
-          <g transform={`translate(100 ${headCy}) scale(${k})`}>
-            {earsBehind(species, p)}
-            <circle cx="0" cy="0" r="40" fill={p.body} stroke={INK} strokeWidth={3 / k} />
-            {earsFront(species, p, k)}
-            <Face species={species} mood={mood} eyeR={s.eyeR} p={p} k={k} />
-            {faceAccessory && accessory && faceAccessoryArt(accessory)}
+          {/* Keep the face and wearables together while listening. */}
+          <g className={mood === 'playful' || mood === 'relaxed' ? 'cs-pet-listen' : undefined}>
+            {/* Head, in head-local units: origin at the head's centre, radius 40 */}
+            <g transform={`translate(100 ${headCy}) scale(${k})`}>
+              {earsBehind(species, p)}
+              <circle cx="0" cy="0" r="40" fill={p.body} stroke={INK} strokeWidth={3 / k} />
+              {earsFront(species, p, k)}
+              <Face species={species} mood={mood} eyeR={s.eyeR} p={p} k={k} />
+              {faceAccessory && accessory && faceAccessoryArt(accessory)}
+            </g>
+
+            {/* Neck accessory: just under the chin, over the head's lower edge */}
+            {accessory && !faceAccessory && (
+              <g transform={`translate(100 ${neckY}) scale(${s.bodyRx / 44})`}>{neckAccessoryArt(accessory)}</g>
+            )}
+
+            {/* Hat, in head-local units with the origin at the top of the head */}
+            {hat && <g transform={`translate(100 ${headTop}) scale(${k})`}>{hatArt(hat)}</g>}
           </g>
-
-          {/* Neck accessory: just under the chin, over the head's lower edge */}
-          {accessory && !faceAccessory && (
-            <g transform={`translate(100 ${neckY}) scale(${s.bodyRx / 44})`}>{neckAccessoryArt(accessory)}</g>
-          )}
-
-          {/* Hat, in head-local units with the origin at the top of the head */}
-          {hat && <g transform={`translate(100 ${headTop}) scale(${k})`}>{hatArt(hat)}</g>}
 
           {/* Mood extras */}
           {mood === 'sleepy' && (
@@ -246,7 +249,9 @@ export function PetArtSvg({
 }
 
 const PET_CSS = `
-.cs-pet-bob,.cs-pet-hop,.cs-pet-breathe,.cs-pet-wag,.cs-pet-blink,.cs-pet-z,.cs-pet-float,.cs-pet-twinkle,.cs-pet-pulse{transform-box:fill-box}
+.cs-pet-listen,.cs-pet-bob,.cs-pet-hop,.cs-pet-breathe,.cs-pet-wag,.cs-pet-blink,.cs-pet-z,.cs-pet-float,.cs-pet-twinkle,.cs-pet-pulse{transform-box:fill-box}
+.cs-pet-listen{transform-origin:50% 86%;animation:cs-pet-listen 7s ease-in-out infinite}
+@keyframes cs-pet-listen{0%,35%,57%,100%{transform:rotate(0)}42%,50%{transform:rotate(-7deg)}}
 .cs-pet-bob{animation:cs-pet-bob 2.8s ease-in-out infinite}
 .cs-pet-hop{animation:cs-pet-hop 1.6s ease-in-out infinite}
 .cs-pet-breathe{transform-origin:50% 100%;animation:cs-pet-breathe 3.6s ease-in-out infinite}
@@ -267,7 +272,7 @@ const PET_CSS = `
 @keyframes cs-pet-twinkle{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
 @keyframes cs-pet-pulse{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.03)}}
 .cs-pet-still *{animation:none!important}
-@media (prefers-reduced-motion: reduce){.cs-pet-bob,.cs-pet-hop,.cs-pet-breathe,.cs-pet-wag,.cs-pet-blink,.cs-pet-z,.cs-pet-float,.cs-pet-twinkle,.cs-pet-pulse{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.cs-pet-listen,.cs-pet-bob,.cs-pet-hop,.cs-pet-breathe,.cs-pet-wag,.cs-pet-blink,.cs-pet-z,.cs-pet-float,.cs-pet-twinkle,.cs-pet-pulse{animation:none!important}}
 `
 
 // ---------------------------------------------------------------------------
@@ -524,7 +529,7 @@ function Face({ species, mood, eyeR, p, k }: { species: PetSpecies; mood: PetMoo
 // Cosmetics
 // ---------------------------------------------------------------------------
 
-const FACE_ACCESSORIES = new Set(['star_glasses', 'heart_glasses', 'sunglasses'])
+export const FACE_ACCESSORIES = new Set(['star_glasses', 'heart_glasses', 'sunglasses'])
 
 /** Hats: origin at the top of the head, head radius 40 (spans x -40..40, y 0..80). */
 function hatArt(id: string): ReactNode {
@@ -717,7 +722,7 @@ function faceAccessoryArt(id: string): ReactNode {
 }
 
 /** Habitats: full 200 x 200 backgrounds, clipped to a circle by the caller. */
-function habitatArt(id: string | null, uid: string): ReactNode {
+export function habitatArt(id: string | null, uid: string): ReactNode {
   switch (id) {
     case 'meadow':
       return (

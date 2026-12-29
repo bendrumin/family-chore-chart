@@ -3,6 +3,7 @@
  * Slow-paced recording for use in how-to videos and newsletters.
  * Features shown: kid login page, family code entry, PIN keypad, kid dashboard.
  */
+import { enterKidPin } from './kid-keypad';
 import { test, expect } from '@playwright/test';
 
 test.describe('Tutorial — Kid Login', () => {
@@ -43,17 +44,7 @@ test.describe('Tutorial — Kid Login', () => {
     await page.waitForTimeout(1500); // Let viewer see the PIN keypad
 
     // ── ENTER PIN ON KEYPAD ───────────────────────────────────────────────────
-    for (const digit of pin) {
-      const digitBtn = page.getByRole('button', { name: digit }).first();
-      await digitBtn.hover();
-      await page.waitForTimeout(300);
-      await digitBtn.click();
-      await page.waitForTimeout(500); // Slow, deliberate PIN entry
-    }
-
-    // ── WAIT FOR KID DASHBOARD ────────────────────────────────────────────────
-    await page.waitForURL(/\/kid\/[a-f0-9-]+$/, { timeout: 15_000 });
-    await expect(page.getByRole('heading', { name: /hi,/i })).toBeVisible({ timeout: 5000 });
+    await enterKidPin(page, pin, 500);
     await page.waitForTimeout(2500); // Show the kid dashboard
   });
 });

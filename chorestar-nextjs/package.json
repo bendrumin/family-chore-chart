@@ -30,6 +30,8 @@
     "test:tutorials:family-settings": "RUN_ID=$(date +%Y-%m-%d-%H-%M-%S) playwright test --project=tutorial-family-settings",
     "test:e2e:per-chore-rewards": "RUN_ID=$(date +%Y-%m-%d-%H-%M-%S) playwright test --project=per-chore-rewards",
     "a11y": "node scripts/a11y-audit.mjs",
+    "test:e2e:accounts": "playwright test --config=playwright.accounts.config.ts",
+    "test:e2e:ui": "playwright test --config=playwright.ui.config.ts",
     "test:e2e:features": "playwright test --project=features"
   },
   "dependencies": {
@@ -53,6 +55,7 @@
     "react-dom": "^19.0.0",
     "recharts": "^3.8.0",
     "resend": "^6.9.2",
+    "sharp": "0.35.5",
     "sonner": "^1.7.3",
     "stripe": "^20.3.1",
     "tailwind-merge": "^2.5.5",

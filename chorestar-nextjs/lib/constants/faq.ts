@@ -4,7 +4,12 @@ export interface FAQItem {
   category: string
   question: string
   answer: string
+  guide?: string
 }
+
+export const KID_LOGIN = 'Kids use a family code and their own PIN. They do not need an email address. In Settings → Family, find the Kid Login Link and set a PIN for each child in the child editor. Open the link on the shared screen to go straight to the PIN pad.'
+export const SHARED_SCREEN = 'Open chorestar.app/kid-login in the screen’s browser. Enter your family code, then the child’s PIN. On Samsung Family Hub, try the Internet app and bookmark the login page. Browser support varies by model. If a TV or fridge cannot load the page or accept a PIN, use a tablet or computer instead.'
+export const REWARDS = 'With a flat daily rate, a child earns the day’s amount when all chores due that day are approved. With per-chore rewards, each approved chore earns its own amount. A chore waiting for a grown-up does not count yet.'
 
 export const FAQ_DATA: FAQItem[] = [
   {
@@ -15,12 +20,46 @@ export const FAQ_DATA: FAQItem[] = [
   {
     category: 'Getting Started',
     question: 'How do I create chores?',
-    answer: 'Select a child from the sidebar, then click "Add Chore" in their chore list. You can set the chore name, category, and reward amount.'
+    answer: 'Choose a child on the dashboard, then click "Add Chore" in their chore list. You can set the chore name, category, and reward amount.'
+  },
+  {
+    category: 'Shared Screens',
+    question: 'Can we use ChoreStar on a smart fridge, TV or family tablet?',
+    answer: SHARED_SCREEN,
+    guide: 'shared-screen',
+  },
+  {
+    category: 'Shared Screens',
+    question: 'Where do I find our family code?',
+    answer: 'In the parent dashboard, open Settings → Family. The last part of the Kid Login Link, after /kid-login/, is your family code. You can also open the full link to skip typing the code.',
+    guide: 'kid-login',
+  },
+  {
+    category: 'Shared Screens',
+    question: 'How do siblings switch on the same device?',
+    answer: 'Tap Logout in Kid Mode. The next child enters their own PIN. If the browser asks for a family code again, open your saved Kid Login Link. Sign out of the parent account before handing over a shared device.',
+    guide: 'shared-screen',
+  },
+  {
+    category: 'Shared Screens',
+    question: 'Do we need Premium or a separate display app?',
+    answer: 'Kid login works on the free plan through a compatible browser. Each child sees their own day. For a whole-family view, open the parent dashboard on a device you supervise. Anyone using an unlocked parent dashboard can access parent controls.',
+  },
+  {
+    category: 'Shared Screens',
+    question: 'Why does the screen ask for a PIN again?',
+    answer: 'Kid sessions last up to eight hours. A browser that clears site data can ask sooner. Bookmark the Kid Login Link so the next sign-in starts at the PIN pad.',
+  },
+  {
+    category: 'Chores',
+    question: 'What does waiting for a grown-up mean?',
+    answer: 'The child has submitted the chore. A parent can review it on the dashboard. Photo chores always need review. Approved chores count toward progress and earnings.',
+    guide: 'approval-mode',
   },
   {
     category: 'Chores',
     question: 'How do chore rewards work?',
-    answer: 'Choose between two reward modes in Settings → Family. "Flat Daily Rate" pays a set amount for any day with completions. "Per Chore" adds up each individual chore\'s reward as kids complete them, great for making bigger chores worth more. Either way, you can set a Full Week Bonus Reward (like "pizza night") that shows as a celebration when kids nail every chore every day of the week.'
+    answer: REWARDS,
   },
   {
     category: 'Chores',
@@ -45,12 +84,13 @@ export const FAQ_DATA: FAQItem[] = [
   {
     category: 'Settings',
     question: 'How does kid login work?',
-    answer: 'Get your unique kid login link in Settings > Family. Share that link with kids. They enter their 4–6 digit PIN (set per child in Edit Children) and see only your family\'s routines.'
+    answer: KID_LOGIN,
+    guide: 'kid-login',
   },
   {
     category: 'Account',
     question: 'What\'s included in Premium?',
-    answer: 'Premium includes unlimited children and chores (the free plan has 3 kids and 20 chores), chores that rotate between your kids each week, bonus chores the first kid to finish earns, 10 extra routine templates, a weekly family report email, unlimited reward store items and savings goals, family sharing with a co-parent, PDF and CSV export reports, advanced analytics, and the premium themes. Printable chore charts stay free. Upgrade in Settings > Billing.'
+    answer: 'Premium includes unlimited children and chores (the free plan has 3 kids and 20 chores), chores that rotate between your kids each week, bonus chores the first kid to finish earns, 10 extra routine templates, a weekly family report email, unlimited reward store items and savings goals, family sharing with a co-parent, PDF and CSV export reports, advanced analytics, and premium themes, family challenges and all six Star Pets. Printable chore charts stay free. Upgrade in Settings > Billing.'
   },
   {
     category: 'Account',
@@ -80,7 +120,7 @@ export const FAQ_DATA: FAQItem[] = [
   {
     category: 'Tracking',
     question: 'How are streaks calculated?',
-    answer: 'Streaks count consecutive days with at least one chore completion. Completing chores every day keeps the streak going.'
+    answer: 'Finish every chore due that day to add a day to the streak. Vacation days and days without chores are skipped. Today stays open until the day ends.',
   },
   {
     category: 'Tracking',
@@ -89,8 +129,8 @@ export const FAQ_DATA: FAQItem[] = [
   },
   {
     category: 'Account',
-    question: 'Is my data safe?',
-    answer: 'Yes. All your data is securely stored and encrypted. Only you can access your family\'s information.'
+    question: 'How can I keep our family information private?',
+    answer: 'Use Kid Mode on shared screens and keep your parent sign-in private. Only invite trusted adults to manage your family. See our privacy policy for how ChoreStar handles family information.',
   },
   {
     category: 'Account',
@@ -100,7 +140,7 @@ export const FAQ_DATA: FAQItem[] = [
   {
     category: 'Family Sharing',
     question: 'What is Family Sharing?',
-    answer: 'Family Sharing lets you invite a co-parent or guardian to access your ChoreStar family. Shared members get full access to manage children, chores, and routines, perfect for two-parent households or blended families.'
+    answer: 'With Premium, Family Sharing lets you invite a co-parent or guardian to access your ChoreStar family. Shared members get full access to manage children, chores, and routines, perfect for two-parent households or blended families.'
   },
   {
     category: 'Family Sharing',

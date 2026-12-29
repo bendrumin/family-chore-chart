@@ -1,3 +1,5 @@
+@import "./theme-scenes.css";
+
 /* Fonts load via next/font in app/layout.tsx: self-hosted, no render-blocking
    request to fonts.googleapis.com, and the faces are named by CSS variable. */
 
@@ -834,39 +836,6 @@ html[data-theme="dark"] header.glass {
 
   .kid-button {
     transition: none !important;
-  }
-}
-
-/* Theme particles — soft drift inside the dashboard hero (Track B) */
-@keyframes theme-particle-fall {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(12px, 120%, 0) rotate(18deg);
-    opacity: 0;
-  }
-}
-
-.theme-particle {
-  animation-name: theme-particle-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-particle {
-    animation: none !important;
-    opacity: 0.18 !important;
-    top: 18% !important;
   }
 }
 

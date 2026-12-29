@@ -30,6 +30,16 @@ export const CHALLENGE_TEMPLATES: ChallengeTemplate[] = [
     routine_type: null,
   },
   {
+    key: 'campout', emoji: '🏕️', title: 'Camp under the stars',
+    reward_text: 'Living room campout', metric: 'chores', mode: 'team',
+    target: 12, chore_filter: 'any', routine_type: null,
+  },
+  {
+    key: 'kindness', emoji: '⭐', title: 'Helping hands',
+    reward_text: 'Choose a family adventure together', metric: 'chores', mode: 'team',
+    target: 3, chore_filter: 'bonus', routine_type: null,
+  },
+  {
     key: 'movie_night',
     emoji: '🎬',
     title: 'Movie Night',

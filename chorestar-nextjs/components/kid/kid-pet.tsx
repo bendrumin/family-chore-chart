@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Lock, Pencil, Sparkles, Gift } from 'lucide-react'
+import { PetPortrait } from '@/components/pets/pet-portrait'
 import { PetArt } from '@/components/pets/pet-art'
 import { playSound } from '@/lib/utils/sound'
 import { useKidT, type KidKey } from '@/lib/i18n/kid'
@@ -57,6 +58,7 @@ export function KidPet({ kidToken, refreshKey = 0 }: { kidToken: string; refresh
   const t = useKidT()
   const [childId, setChildId] = useState<string | null>(null)
   const [pet, setPet] = useState<PetState | null>(null)
+  const [animated, setAnimated] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -211,15 +213,17 @@ export function KidPet({ kidToken, refreshKey = 0 }: { kidToken: string; refresh
           transition={{ type: 'spring', bounce: 0.55, duration: 0.8 }}
           className="shrink-0"
         >
-          <PetArt
-            species={species}
-            stage={pet.stage}
-            mood={pet.mood}
-            star={pet.star}
-            equipped={pet.equipped}
-            size={190}
-            title={`${name}, ${speciesName(t, species)}`}
-          />
+          {animated ? (
+            <PetArt species={species} stage={pet.stage} mood={pet.mood} star={pet.star}
+              equipped={pet.equipped} size={190} title={`${name}, ${speciesName(t, species)}`} />
+          ) : (
+            <PetPortrait species={species} mood={pet.mood} stage={pet.stage} star={pet.star}
+              equipped={pet.equipped} size={190} title={`${name}, ${speciesName(t, species)}`} />
+          )}
+          <button type="button" onClick={() => setAnimated(v => !v)}
+            className="mx-auto mt-2 block min-h-11 rounded-full bg-indigo-50 px-4 text-sm font-bold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">
+            {t(animated ? 'pet.showPortrait' : 'pet.showAnimation')}
+          </button>
         </motion.div>
 
         <div className="min-w-0 flex-1 w-full">
@@ -269,7 +273,7 @@ export function KidPet({ kidToken, refreshKey = 0 }: { kidToken: string; refresh
 
       <p className="mt-3 text-xs font-semibold text-gray-500 text-center">{t('pet.howToGrow')}</p>
 
-      {!pet.premium && !pet.heldBack && (
+      {!pet.premium && !pet.heldBack && !pet.drop?.locked && (
         <p className="mt-3 rounded-2xl bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-800 text-center">{t('pet.askGrownUp')}</p>
       )}
 
@@ -336,7 +340,7 @@ function SpeciesPicker({
                 selected ? 'border-indigo-500 bg-indigo-50' : 'border-gray-100 bg-gray-50 hover:border-indigo-200'
               } ${opt.locked ? 'opacity-60' : ''}`}
             >
-              <PetArt species={opt.id} stage={stage} mood="playful" size={72} animated={selected} showHabitat={false} />
+              <PetPortrait species={opt.id} stage={stage} size={72} title="" />
               <span className="text-sm font-black text-gray-800">{speciesName(t, opt.id)}</span>
               {opt.locked && (
                 <span className="absolute top-1 end-1 rounded-full bg-white p-1 shadow">
@@ -495,7 +499,7 @@ function DropCard({ pet, busy, onCollect }: { pet: PetState; busy: boolean; onCo
   return (
     <div className="mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-pink-50 to-amber-50 p-3">
       <div className="shrink-0 rounded-2xl bg-white p-1 shadow-sm">
-        <PetArt species={pet.species!} stage={pet.stage} mood="playful" equipped={preview} size={72} animated={false} />
+        <PetPortrait species={pet.species!} stage={pet.stage} equipped={preview} size={72} title="" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-xs font-black uppercase tracking-wide text-pink-600 flex items-center gap-1">

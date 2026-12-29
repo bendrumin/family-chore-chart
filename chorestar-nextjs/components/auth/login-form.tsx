@@ -59,7 +59,7 @@ export function LoginForm({ next = '/dashboard' }: { next?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <AppleSignInButton label="Sign in with Apple" />
         <GoogleSignInButton label="Sign in with Google" />
@@ -99,7 +99,7 @@ export function LoginForm({ next = '/dashboard' }: { next?: string }) {
       </div>
 
       {/* Remember Me & Forgot Password */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2">
           <input
             type="checkbox"

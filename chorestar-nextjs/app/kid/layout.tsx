@@ -14,7 +14,7 @@ export default function KidLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {/* Paints the family's theme onto every kid page (dashboard and routine
-          player alike) and drifts the season's particles over it. */}
+          player alike). */}
       <KidThemeLoader />
       {/* Flips to dir="rtl" after hydration when the kid locale is Arabic. */}
       <KidDirection>{children}</KidDirection>

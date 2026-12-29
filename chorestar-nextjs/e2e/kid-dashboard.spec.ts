@@ -1,3 +1,4 @@
+import { enterKidPin } from './kid-keypad';
 import { test, expect } from '@playwright/test';
 
 test.describe('Kid Dashboard (recording flow)', () => {
@@ -14,14 +15,7 @@ test.describe('Kid Dashboard (recording flow)', () => {
     await page.goto(`/kid-login/${familyCode}`);
     await expect(page.getByRole('heading', { name: /welcome/i })).toBeVisible({ timeout: 5000 });
 
-    for (const digit of pin) {
-      await page.getByRole('button', { name: digit }).click();
-      await page.waitForTimeout(200);
-    }
-
-    // Land on kid dashboard
-    await page.waitForURL(/\/kid\/[a-f0-9-]+$/, { timeout: 15_000 });
-    await expect(page.getByRole('heading', { name: /hi,/i })).toBeVisible({ timeout: 5000 });
+    await enterKidPin(page, pin, 200);
 
     // Wait for routine cards to load and show the Start button
     const startBtn = page.getByRole('button', { name: /start/i }).first();

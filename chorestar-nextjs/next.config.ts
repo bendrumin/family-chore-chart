@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   distDir: '.next',
   // Set output file tracing root to parent directory (resolves lockfile warning)
   outputFileTracingRoot: path.join(__dirname, '..'),
+  outputFileTracingIncludes: {
+    '/api/pets/art': ['./components/pets/portraits/*.png'],
+  },
   images: {
     domains: ['api.dicebear.com'],
     remotePatterns: [

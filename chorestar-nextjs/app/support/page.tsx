@@ -1,4 +1,7 @@
+import { PublicPageShell } from '@/components/layout/public-page-shell'
 import Link from 'next/link'
+import { KID_LOGIN, REWARDS, SHARED_SCREEN } from '@/lib/constants/faq'
+import { SharedScreenLink, HelpHeader } from '@/components/help/help-header'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { Mail, BookOpen, ShieldCheck, MessageCircle } from 'lucide-react'
@@ -27,16 +30,20 @@ export const metadata: Metadata = {
 
 const FAQS = [
   {
-    q: 'How do my kids log in?',
-    a: 'Kids don\'t need an email or account. In Settings → Family you\'ll find your unique family code, and you set a 4-digit PIN for each child in their edit screen. Your child opens the app (or chorestar.app/kid-login), enters the family code and their PIN, and lands on their own chore view.',
+    q: 'How do kids sign in without an email?',
+    a: KID_LOGIN,
   },
   {
-    q: 'How do I set or reset a child\'s PIN?',
-    a: 'Open the child\'s edit screen from the Family list and enter a new 4–6 digit PIN. You can change it anytime; PINs are stored securely and never in plain text.',
+    q: 'How do we use a shared tablet or smart fridge?',
+    a: SHARED_SCREEN,
   },
   {
-    q: 'How does allowance work?',
-    a: 'Choose a reward mode in Settings, either a flat daily amount or a custom amount per chore. ChoreStar automatically tallies each child\'s earnings as chores are completed, so it\'s always clear how much they\'ve earned.',
+    q: 'How do I reset a child’s PIN?',
+    a: 'Open Settings → Family on your parent dashboard, edit the child’s profile and save a new PIN. On the web, choose a PIN with four to six digits.',
+  },
+  {
+    q: 'How does allowance tracking work?',
+    a: REWARDS,
   },
   {
     q: 'What are routines?',
@@ -56,13 +63,13 @@ const FAQS = [
   },
   {
     q: 'Is my family\'s data private?',
-    a: 'Yes. We never sell or share your data, and children never provide an email or personal information. They sign in with a family code and PIN only. See our Privacy Policy for full details.',
+    a: 'Kids sign in with a family code and PIN. On a shared device, sign out of your parent account before opening Kid Mode. Read the privacy policy for details.',
   },
 ]
 
 export default function SupportPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <PublicPageShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -79,15 +86,13 @@ export default function SupportPage() {
       />
       <SiteNav />
 
-      <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl">
-        <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2">Support &amp; help</h1>
-        <p className="text-lg text-gray-600 dark:text-gray-300 mb-10">
-          We&apos;re here to help you and your family get the most out of ChoreStar.
-        </p>
+      <main id="main-content" className="mx-auto max-w-4xl px-4 py-8">
+        <HelpHeader title="Support & help" description="Find a setup guide or get in touch. For browser issues, tell us which screen and browser you use. Leave out family codes and PINs." />
+        <SharedScreenLink />
 
         {/* Contact */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-indigo-100 dark:border-indigo-900 shadow-sm p-6 mb-6">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-indigo-50 dark:bg-indigo-900/30">
               <Mail className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
             </div>
@@ -98,8 +103,7 @@ export default function SupportPage() {
               </p>
               <a
                 href="mailto:hi@chorestar.app"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-white hover:opacity-90 transition-opacity"
-                style={{ background: 'linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%)' }}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold accent-fill accent-fill-hover"
               >
                 <Mail className="w-5 h-5" />
                 hi@chorestar.app
@@ -141,6 +145,7 @@ export default function SupportPage() {
           ))}
         </div>
 
+        <Link href="/faq" className="mt-5 inline-block font-bold text-indigo-700 underline dark:text-indigo-300">Search all frequently asked questions</Link>
         <p className="mt-10 text-center text-sm text-gray-500 dark:text-gray-400">
           Still stuck? Email{' '}
           <a href="mailto:hi@chorestar.app" className="underline hover:text-indigo-600 transition-colors">hi@chorestar.app</a>
@@ -150,6 +155,6 @@ export default function SupportPage() {
       </main>
 
       <SiteFooter />
-    </div>
+    </PublicPageShell>
   )
 }

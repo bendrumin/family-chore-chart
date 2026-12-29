@@ -1,19 +1,16 @@
-'use client'
-
 import Link from 'next/link'
 import { PublicPageShell } from '@/components/layout/public-page-shell'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
-import { GRADIENT, ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
+import { HelpHeader } from '@/components/help/help-header'
 import {
-  UserPlus, Shuffle, Palette, Sun, ListChecks, PenLine,
+  MonitorSmartphone, Bookmark, LogOut, UserPlus, Shuffle, Palette, Sun, ListChecks, PenLine,
   PlusCircle, Key, Link2, Smartphone, Play, CheckCircle2,
   PartyPopper, Settings, Copy, Edit3,
   Wallet, Banknote, HandCoins, Target, Gift, Camera, CalendarDays,
   Volume2, Timer, Wand2, Radio,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { FAMILIES_LABEL } from '@/lib/constants/stats'
 
 interface TutorialStep {
   text: string
@@ -26,28 +23,25 @@ interface Tutorial {
   intro: string
   steps: TutorialStep[]
   tip: string
-  accent: string
 }
 
 const tutorials: Tutorial[] = [
   {
-    title: 'Vacation mode',
-    slug: 'vacation-mode',
-    accent: '#0ea5e9',
-    intro:
-      'Going away? Vacation mode pauses the whole chart for a date range: nothing is due, streaks and perfect weeks stay safe, and there is no wall of red to come home to.',
+    title: 'Set up a shared screen',
+    slug: 'shared-screen',
+    intro: 'Use a web browser on a family tablet, computer or compatible smart display. Kid login is free and each child gets their own view.',
     steps: [
-      { text: 'Open Settings and go to the Family tab.', icon: <Settings className="w-4 h-4" /> },
-      { text: 'Turn on Vacation mode and pick your dates, or tap a preset like Rest of this week.', icon: <CalendarDays className="w-4 h-4" /> },
-      { text: 'That is it. While you are away the dashboard says so, kids see that their streak is safe, and the reward store stays open.', icon: <CheckCircle2 className="w-4 h-4" /> },
-      { text: 'Home early? Tap End vacation early on the dashboard and chores pick up the next day.', icon: <Play className="w-4 h-4" /> },
+      { text: 'On your own device, sign in as a parent. Open Settings → Family, set a PIN for each child in the editor and find the Kid Login Link.', icon: <Settings /> },
+      { text: 'On the shared screen, sign out of any parent account. Open the web browser. On a Samsung Family Hub fridge, look for the Internet app.', icon: <MonitorSmartphone /> },
+      { text: 'Go to chorestar.app/kid-login and enter the family code from the end of your Kid Login Link. If you open the full link, you can skip the code.', icon: <Link2 /> },
+      { text: 'Bookmark the PIN page. Each child enters their PIN and taps Go if prompted. They can check off chores and start routines here.', icon: <Bookmark /> },
+      { text: 'Tap Logout when finished so the next child can enter their own PIN. Use your phone to approve chores and manage rewards.', icon: <LogOut /> },
     ],
-    tip: 'It ends on its own after the last date, so nobody has to remember to turn it off.',
+    tip: 'Some TV and fridge browsers cannot load the page or use the PIN pad. Try a tablet or computer, or connect a computer to a larger screen. Keep the parent dashboard on a device you supervise.',
   },
   {
     title: 'Adding your first child',
     slug: 'add-child',
-    accent: '#8b5cf6',
     intro:
       'Adding a child to ChoreStar takes less than two minutes, and the fun part is picking their avatar.',
     steps: [
@@ -62,7 +56,6 @@ const tutorials: Tutorial[] = [
   {
     title: 'Creating a morning routine',
     slug: 'create-routine',
-    accent: '#f59e0b',
     intro:
       "If mornings in your house feel like herding cats, ChoreStar's routines are about to become your new best friend.",
     steps: [
@@ -77,26 +70,24 @@ const tutorials: Tutorial[] = [
   {
     title: 'Kid login setup',
     slug: 'kid-login',
-    accent: '#3b82f6',
     intro:
       "ChoreStar's Kid Zone lets kids access their routines independently, no email or password needed.",
     steps: [
       { text: 'Tap the Settings gear icon, then go to the Family tab.', icon: <Settings className="w-4 h-4" /> },
       { text: 'Copy your Kid Login Link. This is the unique URL for your family.', icon: <Copy className="w-4 h-4" /> },
-      { text: 'Open the editor and set a 4-digit PIN for each child.', icon: <Key className="w-4 h-4" /> },
+      { text: 'Open the editor and set a 4–6 digit PIN for each child.', icon: <Key className="w-4 h-4" /> },
       { text: 'Share the link with your kid: bookmark it on the family tablet, text it to their phone, or make it a home screen shortcut.', icon: <Smartphone className="w-4 h-4" /> },
       { text: 'When they visit the link and enter their PIN, they land directly in their ChoreStar.', icon: <CheckCircle2 className="w-4 h-4" /> },
     ],
-    tip: "Kids see only their own routines. No confusing menus, no sibling mix-ups.",
+    tip: "Each child sees their own chores, routines and rewards. Use Logout to switch children.",
   },
   {
     title: "Running a routine (the kid's view)",
     slug: 'run-routine',
-    accent: '#ec4899',
     intro:
       "Curious what the experience looks like on your child's end? Here's the full flow from their perspective.",
     steps: [
-      { text: 'Kid visits the Kid Login Link and enters their 4-digit PIN.', icon: <Key className="w-4 h-4" /> },
+      { text: 'Kid visits the Kid Login Link and enters their PIN.', icon: <Key className="w-4 h-4" /> },
       { text: 'They see their routine cards with a big, friendly Start button.', icon: <Play className="w-4 h-4" /> },
       { text: 'Tapping Start begins the routine, one step shown at a time.', icon: <ListChecks className="w-4 h-4" /> },
       { text: 'Each step shows clearly on screen; when done, they tap to move to the next.', icon: <CheckCircle2 className="w-4 h-4" /> },
@@ -107,7 +98,6 @@ const tutorials: Tutorial[] = [
   {
     title: 'Picture routines for pre-readers and ADHD-friendly routines',
     slug: 'picture-routines',
-    accent: '#d946ef',
     intro:
       "Kids who can't read yet, or who lose the thread halfway through, do better with one clear picture, a voice, and a calm clock. Here is how to set a routine up that way.",
     steps: [
@@ -122,9 +112,8 @@ const tutorials: Tutorial[] = [
   {
     title: 'Family settings and the share link',
     slug: 'family-settings',
-    accent: '#10b981',
     intro:
-      'The Family Settings section is your command center for keeping everything organized.',
+      'Find the family link or reset a forgotten PIN.',
     steps: [
       { text: 'Tap the Settings gear icon from anywhere in the app.', icon: <Settings className="w-4 h-4" /> },
       { text: 'Select the Family tab to find your Kid Login Link.', icon: <Link2 className="w-4 h-4" /> },
@@ -137,7 +126,6 @@ const tutorials: Tutorial[] = [
   {
     title: 'Seeing and paying out allowance',
     slug: 'allowance-payout',
-    accent: '#f97316',
     intro:
       "ChoreStar keeps a running balance for every child: everything they have ever earned, minus everything you have already handed over. Here is where to find it and how to settle up.",
     steps: [
@@ -152,9 +140,8 @@ const tutorials: Tutorial[] = [
   {
     title: "Kids' goals and the reward store",
     slug: 'goals-store',
-    accent: '#06b6d4',
     intro:
-      'New in 2.0: allowance finally has somewhere to go. Kids save toward a goal they picked, or spend in a store you stocked with things money cannot buy.',
+      'Kids can save toward a goal or spend their earnings on rewards you choose.',
     steps: [
       { text: 'Open Settings, then the Rewards tab, to stock your Reward Store.', icon: <Settings className="w-4 h-4" /> },
       { text: 'Add items like 30 minutes of screen time or picking the family movie, and set your own prices.', icon: <Gift className="w-4 h-4" /> },
@@ -167,7 +154,6 @@ const tutorials: Tutorial[] = [
   {
     title: 'Approve chores first',
     slug: 'approval-mode',
-    accent: '#14b8a6',
     intro:
       'Want a look before a tick counts? Approval mode holds kid check-offs for your OK. It is optional and off by default.',
     steps: [
@@ -182,7 +168,6 @@ const tutorials: Tutorial[] = [
   {
     title: 'Chores on their own days',
     slug: 'chore-days',
-    accent: '#6366f1',
     intro:
       'Trash goes out on Tuesday, piano is Monday and Wednesday. Every chore can live on its own schedule.',
     steps: [
@@ -194,128 +179,96 @@ const tutorials: Tutorial[] = [
     ],
     tip: 'Existing chores keep working exactly as before: a chore with no schedule is simply due every day.',
   },
+  {
+    title: 'Vacation mode',
+    slug: 'vacation-mode',
+    intro:
+      'Going away? Vacation mode pauses the whole chart for a date range: nothing is due, streaks and perfect weeks stay safe, and there is no wall of red to come home to.',
+    steps: [
+      { text: 'Open Settings and go to the Family tab.', icon: <Settings className="w-4 h-4" /> },
+      { text: 'Turn on Vacation mode and pick your dates, or tap a preset like Rest of this week.', icon: <CalendarDays className="w-4 h-4" /> },
+      { text: 'That is it. While you are away the dashboard says so, kids see that their streak is safe, and the reward store stays open.', icon: <CheckCircle2 className="w-4 h-4" /> },
+      { text: 'Home early? Tap End vacation early on the dashboard and chores pick up the next day.', icon: <Play className="w-4 h-4" /> },
+    ],
+    tip: 'It ends on its own after the last date, so nobody has to remember to turn it off.',
+  },
 ]
+
+const howToJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'ChoreStar How-To Guides',
+  url: 'https://chorestar.app/how-to',
+  numberOfItems: tutorials.length,
+  itemListElement: tutorials.map((tutorial, index) => ({
+    '@type': 'HowTo',
+    position: index + 1,
+    name: tutorial.title,
+    description: tutorial.intro,
+    url: `https://chorestar.app/how-to#${tutorial.slug}`,
+    step: tutorial.steps.map(({ text }, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+  })),
+}
+
+function GuideLinks() {
+  return (
+    <nav aria-label="Jump to a guide" className="grid sm:grid-cols-2 lg:grid-cols-1">
+      {tutorials.map(t => (
+        <a key={t.slug} href={`#${t.slug}`} className="rounded-xl px-2 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-200 dark:hover:bg-gray-700">{t.title}</a>
+      ))}
+    </nav>
+  )
+}
 
 export default function HowToPage() {
   return (
     <PublicPageShell>
-
       <SiteNav />
-
-      <div className="container mx-auto px-4 py-16 max-w-4xl">
-
-        {/* Header */}
-        <header className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3">
-            How-to guides
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Step-by-step walkthroughs to get the most out of ChoreStar.
-          </p>
-        </header>
-
-        {/* Quick Nav */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-5 mb-10 border border-indigo-100 dark:border-indigo-900 themed-border">
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">Jump to a tutorial</p>
-          <div className="flex flex-wrap gap-2">
-            {tutorials.map((t) => (
-              <a
-                key={t.slug}
-                href={`#${t.slug}`}
-                className="px-3 py-1.5 bg-indigo-50 dark:bg-gray-700 text-indigo-700 dark:text-indigo-300 rounded-full text-xs font-medium hover:bg-indigo-100 dark:hover:bg-gray-600 transition-colors themed-surface themed-surface-hover themed-text"
-              >
-                {t.title}
-              </a>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-8">
+        <HelpHeader title="How-to guides" description="Start with the screen your family already uses. Then add chores, build routines and choose rewards together." />
+        <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <details className="rounded-2xl bg-white p-4 shadow-sm lg:hidden dark:bg-gray-800">
+            <summary className="cursor-pointer font-bold text-gray-900 dark:text-white">Jump to a guide</summary>
+            <GuideLinks />
+          </details>
+          <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto rounded-3xl border border-indigo-100 bg-white p-4 shadow-sm lg:block dark:border-gray-700 dark:bg-gray-800">
+            <p className="mb-2 px-2 text-sm font-bold text-gray-500 dark:text-gray-300">Jump to a guide</p>
+            <GuideLinks />
+          </aside>
+          <div className="min-w-0 space-y-6">
+            {tutorials.map(tutorial => (
+              <section key={tutorial.slug} id={tutorial.slug} className="scroll-mt-32 md:scroll-mt-24 rounded-3xl border border-indigo-100 bg-white p-5 text-gray-900 shadow-sm target:ring-2 target:ring-indigo-400 sm:p-8 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                <h2 className="mb-2 text-2xl font-extrabold tracking-tight">{tutorial.title}</h2>
+                <p className="leading-relaxed text-gray-600 dark:text-gray-300">{tutorial.intro}</p>
+                <ol className="my-5 space-y-4">
+                  {tutorial.steps.map((step, i) => (
+                    <li key={i} className="flex items-start gap-3 leading-relaxed">
+                      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200 [&>svg]:size-5">{step.icon}</span>
+                      <div className="min-w-0 pt-1 [overflow-wrap:anywhere]">
+                        <span className="me-2 font-extrabold">{i + 1}.</span>{step.text}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="rounded-2xl bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100">{tutorial.tip}</p>
+                {tutorial.slug === 'shared-screen' && (
+                  <div className="mt-5 flex flex-wrap items-center gap-5">
+                    <Link href="/kid-login" className="accent-fill accent-fill-hover rounded-xl px-5 py-3 font-bold">Open kid login</Link>
+                    <Link href="/faq#shared-screens" className="font-semibold underline">Shared screen FAQ</Link>
+                  </div>
+                )}
+              </section>
             ))}
           </div>
         </div>
-
-        {/* Tutorial Sections */}
-        <div className="space-y-8">
-          {tutorials.map((tutorial, index) => (
-            <section key={tutorial.slug} id={tutorial.slug}>
-              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700">
-                {/* Section Header — compact with accent color strip */}
-                <div className="flex items-center gap-3 px-5 py-3.5" style={{ borderBottom: `3px solid ${tutorial.accent}` }}>
-                  <div className="flex-1">
-                    <h2 className="text-lg font-bold text-gray-900 dark:text-white">{tutorial.title}</h2>
-                  </div>
-                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{tutorial.steps.length} steps</span>
-                </div>
-
-                <div className="px-5 py-4">
-                  {/* Intro */}
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 leading-relaxed">
-                    {tutorial.intro}
-                  </p>
-
-                  {/* Timeline Steps */}
-                  <div className="relative ml-3">
-                    {/* Vertical timeline line */}
-                    <div
-                      className="absolute left-[11px] top-3 bottom-3 w-0.5 rounded-full"
-                      style={{ backgroundColor: `${tutorial.accent}25` }}
-                    />
-
-                    <div className="space-y-0">
-                      {tutorial.steps.map((step, i) => (
-                        <div key={i} className="relative flex items-start gap-3 py-1.5">
-                          {/* Timeline dot */}
-                          <div
-                            className="relative z-10 flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-white"
-                            style={{ backgroundColor: tutorial.accent }}
-                          >
-                            {step.icon}
-                          </div>
-
-                          {/* Step text */}
-                          <p className="text-sm text-gray-700 dark:text-gray-300 pt-0.5 leading-snug">
-                            {step.text}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Tip */}
-                  <div className="mt-3 flex items-start gap-2 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-700/30">
-                    <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Tip</span>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
-                      {tutorial.tip}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-          ))}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-gray-900 dark:text-white">
+          <Link href="/signup" className="accent-fill accent-fill-hover rounded-xl px-6 py-3 font-bold">Start free</Link>
+          <Link href="/login" className="font-bold underline">Sign in</Link>
+          <Link href="/support" className="font-bold underline">Contact support</Link>
         </div>
-
-        {/* CTA */}
-        <div className="mt-12 rounded-2xl shadow-2xl p-10 text-center text-white" style={ACCENT_SURFACE_STYLE}>
-          <h3 className="text-2xl font-bold mb-3">
-            Set up your family in minutes
-          </h3>
-          <p className="text-lg mb-6">
-            Free to try, no credit card needed.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/signup"
-              className="px-8 py-3 bg-white dark:bg-gray-800 rounded-xl font-bold text-base hover:scale-105 transition-all shadow-lg hover:shadow-xl text-indigo-600 dark:text-indigo-400 themed-text"
-            >
-              Start free
-            </Link>
-            <Link
-              href="/login"
-              className="px-8 py-3 bg-white text-indigo-700 border-2 border-white rounded-xl font-semibold text-base hover:bg-indigo-50 transition-colors text-center"
-            >
-              Sign In
-            </Link>
-          </div>
-        </div>
-
-        <SiteFooter />
-      </div>
+      </main>
+      <SiteFooter />
     </PublicPageShell>
   )
 }

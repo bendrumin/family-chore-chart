@@ -1,0 +1,109 @@
+/* Only named themes supply an illustration. Custom colors and the default
+   keep the brand hills. Kid Mode uses its own session, even on a parent device. */
+[data-seasonal-theme="winter"], [data-preview="winter"] { --family-art: url('/themes/winter.svg'); }
+[data-kid-theme="winter"] { --kid-art: url('/themes/winter.svg'); }
+[data-seasonal-theme="christmas"], [data-preview="christmas"] { --family-art: url('/themes/christmas.svg'); }
+[data-kid-theme="christmas"] { --kid-art: url('/themes/christmas.svg'); }
+[data-seasonal-theme="aurora"], [data-preview="aurora"] { --family-art: url('/themes/aurora.svg'); }
+[data-kid-theme="aurora"] { --kid-art: url('/themes/aurora.svg'); }
+[data-seasonal-theme="forest"], [data-preview="forest"] { --family-art: url('/themes/forest.svg'); }
+[data-kid-theme="forest"] { --kid-art: url('/themes/forest.svg'); }
+[data-seasonal-theme="ocean"], [data-preview="ocean"] { --family-art: url('/themes/ocean.svg'); }
+[data-kid-theme="ocean"] { --kid-art: url('/themes/ocean.svg'); }
+[data-seasonal-theme="coral"], [data-preview="coral"] { --family-art: url('/themes/coral.svg'); }
+[data-kid-theme="coral"] { --kid-art: url('/themes/coral.svg'); }
+[data-seasonal-theme="sunset"], [data-preview="sunset"] { --family-art: url('/themes/sunset.svg'); }
+[data-kid-theme="sunset"] { --kid-art: url('/themes/sunset.svg'); }
+[data-seasonal-theme="summer"], [data-preview="summer"] { --family-art: url('/themes/summer.svg'); }
+[data-kid-theme="summer"] { --kid-art: url('/themes/summer.svg'); }
+[data-seasonal-theme="lavender"], [data-preview="lavender"] { --family-art: url('/themes/lavender.svg'); }
+[data-kid-theme="lavender"] { --kid-art: url('/themes/lavender.svg'); }
+[data-seasonal-theme="spring"], [data-preview="spring"] { --family-art: url('/themes/spring.svg'); }
+[data-kid-theme="spring"] { --kid-art: url('/themes/spring.svg'); }
+[data-seasonal-theme="fall"], [data-preview="fall"] { --family-art: url('/themes/fall.svg'); }
+[data-kid-theme="fall"] { --kid-art: url('/themes/fall.svg'); }
+[data-seasonal-theme="thanksgiving"], [data-preview="thanksgiving"] { --family-art: url('/themes/thanksgiving.svg'); }
+[data-kid-theme="thanksgiving"] { --kid-art: url('/themes/thanksgiving.svg'); }
+[data-seasonal-theme="halloween"], [data-preview="halloween"] { --family-art: url('/themes/halloween.svg'); }
+[data-kid-theme="halloween"] { --kid-art: url('/themes/halloween.svg'); }
+[data-seasonal-theme="newYear"], [data-preview="newYear"] { --family-art: url('/themes/newYear.svg'); }
+[data-kid-theme="newYear"] { --kid-art: url('/themes/newYear.svg'); }
+[data-seasonal-theme="valentine"], [data-preview="valentine"] { --family-art: url('/themes/valentine.svg'); }
+[data-kid-theme="valentine"] { --kid-art: url('/themes/valentine.svg'); }
+[data-seasonal-theme="easter"], [data-preview="easter"] { --family-art: url('/themes/easter.svg'); }
+[data-kid-theme="easter"] { --kid-art: url('/themes/easter.svg'); }
+[data-seasonal-theme="stPatricks"], [data-preview="stPatricks"] { --family-art: url('/themes/stPatricks.svg'); }
+[data-kid-theme="stPatricks"] { --kid-art: url('/themes/stPatricks.svg'); }
+
+.family-landscape {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--family-art, url('/home/family-hills.svg')) bottom right / 100% 70% no-repeat;
+}
+
+/* Fade the artwork into the existing contrast-checked heading fill. */
+:is(html[data-seasonal-theme]:not([data-seasonal-theme^="#"]), [data-preview]:not([data-preview="default"])) .family-landscape {
+  background-size: auto 100%;
+  mask-image: linear-gradient(to right, transparent 5%, #0003 48%, #0009 100%);
+}
+
+.kid-landscape {
+  background-image: var(--kid-art, url('/home/family-hills.svg'));
+  background-size: 100% 80%;
+}
+html[data-kid-theme]:not([data-kid-theme^="#"]) .kid-landscape {
+  background-image: linear-gradient(90deg, var(--kid-bg-a) 4%, rgb(0 0 0 / 0.52) 60%, rgb(0 0 0 / 0.42)), var(--kid-art);
+  background-size: 100% 100%, auto 100%;
+  background-position: right bottom;
+  background-color: var(--kid-bg-a);
+}
+
+@media (min-width: 1024px) {
+  html[data-seasonal-theme]:not([data-seasonal-theme^="#"]) .dashboard-scene {
+    background-size: auto 100%;
+    mask-image: linear-gradient(to right, transparent 60%, #000 82%);
+  }
+  html[data-seasonal-theme]:not([data-seasonal-theme^="#"]) .dashboard-content {
+    max-width: 63%;
+  }
+}
+
+.theme-default-art {
+  background-image: url('/home/family-hills.svg'), linear-gradient(120deg, #5e61e5, #8b5cf6);
+}
+.theme-sample {
+  --hero-fill: #5e61e5;
+  --hero-secondary-fill: #8b5cf6;
+  --hero-foreground: white;
+}
+.theme-sample > section {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  padding-top: 0;
+  box-shadow: none;
+}
+[data-preview="default"] { --family-art: url('/home/family-hills.svg'); }
+@media (max-width: 1023px), (max-height: 700px) {
+  .theme-sample .sample-chores { display: none; }
+  .theme-sample .sample-heading { padding-block: 0.8rem; }
+}
+
+@media (max-height: 600px) {
+  .theme-gallery-preview { position: static; }
+}
+
+/* Tint only the landscape, keeping the theme's contrast pair for text. */
+.dashboard-scene[data-sky], .kid-landscape[data-sky] { background-blend-mode: normal; }
+[data-sky="dawn"] { --sky-wash: rgb(255 179 78 / .31); }
+[data-sky="sunset"] { --sky-wash: rgb(245 91 54 / .36); }
+[data-sky="night"] { --sky-wash: rgb(24 28 105 / .58); }
+.dashboard-scene[data-sky]::after, .kid-landscape[data-sky]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 48%, var(--sky-wash, transparent));
+}
+.kid-landscape[data-sky] { position: relative; isolation: isolate; }
+.kid-landscape[data-sky]::after { z-index: -1; }

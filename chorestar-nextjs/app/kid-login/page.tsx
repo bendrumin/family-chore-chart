@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { FloatingSparkles } from '@/components/kid/floating-sparkles';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -49,75 +49,50 @@ export default function KidLoginPage() {
   if (!ready) return <div className="min-h-screen kid-mode-bg" aria-hidden />;
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 kid-mode-bg">
-      <div className="w-full max-w-md">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', duration: 0.6 }}
-          className="text-center"
-        >
-          <div className="text-8xl mb-6">👋</div>
-          <h1 className="text-4xl font-black text-white mb-2">{t('login.title')}</h1>
-          <p className="text-xl text-white mb-8">
-            {t('login.subtitle')}
-          </p>
-          <p className="text-sm text-white/90 mb-6">
-            {t('login.linkHint')}<br />
-            <code className="bg-white/20 px-2 py-1 rounded">chorestar.app/kid-login/abc12345</code>
-          </p>
-        </motion.div>
-
-        <motion.form
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          onSubmit={handleSubmit}
-          className="space-y-4"
-        >
-          <div>
-            <Label htmlFor="familyCode" className="text-white font-semibold">
-              {t('login.codeLabel')}
-            </Label>
-            <Input
-              id="familyCode"
-              type="text"
-              value={familyCode}
-              onChange={(e) => {
-                setFamilyCode(e.target.value);
-                setError(null);
-              }}
-              placeholder={t('login.codePlaceholder')}
-              className="mt-2 h-14 text-lg font-mono bg-white/90"
-              maxLength={12}
-            />
-            <div aria-live="polite" aria-atomic="true">
-              {error && (
-                <p role="alert" className="text-red-200 text-sm mt-2">{error}</p>
-              )}
-            </div>
+    <AuthShell title={t('login.title')} subtitle={t('login.subtitle')} footer={t('login.parentsHint')}>
+      <motion.form
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        onSubmit={handleSubmit}
+        className="space-y-4"
+      >
+        <div>
+          <Label htmlFor="familyCode" className="font-semibold">
+            {t('login.codeLabel')}
+          </Label>
+          <Input
+            id="familyCode"
+            type="text"
+            value={familyCode}
+            onChange={(e) => {
+              setFamilyCode(e.target.value);
+              setError(null);
+            }}
+            placeholder={t('login.codePlaceholder')}
+            className="mt-2 h-14 text-lg font-mono"
+            maxLength={12}
+          />
+          <div aria-live="polite" aria-atomic="true">
+            {error && (
+              <p role="alert" className="text-red-700 dark:text-red-300 text-sm mt-2">{error}</p>
+            )}
           </div>
-          <Button
-            type="submit"
-            variant="gradient"
-            size="lg"
-            className="w-full h-14 text-xl font-bold text-white"
-          >
-            {t('login.continue')}
-          </Button>
-        </motion.form>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-8 text-center text-white/90 text-sm"
+        </div>
+        <Button
+          type="submit"
+          variant="gradient"
+          size="lg"
+          className="w-full h-14 text-xl font-bold text-white"
         >
-          {t('login.parentsHint')}
-        </motion.p>
+          {t('login.continue')}
+        </Button>
+      </motion.form>
 
-        <FloatingSparkles />
-      </div>
-    </div>
+      <p className="mt-5 text-center text-sm text-gray-600 dark:text-gray-300">
+        {t('login.linkHint')}<br />
+        <code className="mt-1 inline-block break-all rounded-lg bg-indigo-50 p-2 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">chorestar.app/kid-login/abc12345</code>
+      </p>
+    </AuthShell>
   );
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { GRADIENT, ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
+import { FamilyBanner } from '@/components/brand/family-banner'
+import { ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { AmbientBackground } from '@/components/ui/ambient-background'
@@ -35,15 +36,11 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
       <SiteNav />
 
       <main id="main-content" className="relative container mx-auto px-4 py-10 max-w-5xl">
-        {/* Welcome */}
-        <div className="text-center mb-10">
-          <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2">
-            <Greeting familyName={familyName} />
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300">
-            Welcome home. What would you like to do?
-          </p>
-        </div>
+        <FamilyBanner
+          label="ChoreStar"
+          title={<Greeting familyName={familyName} />}
+          description="Welcome home. What would you like to do?"
+        />
 
         {/* Quick Actions */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
@@ -75,22 +72,22 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-4 mb-10">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 text-center">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-10">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-1.5 py-4 sm:p-5 border border-gray-200 dark:border-gray-700 text-center">
             <Users className="w-6 h-6 mx-auto mb-2 text-[var(--primary)]" />
-            <div className="text-2xl font-black text-gray-900 dark:text-white">{childCount}</div>
+            <div className="text-sm sm:text-2xl font-black text-gray-900 dark:text-white">{childCount}</div>
             <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
               {childCount === 1 ? 'Child' : 'Children'}
             </div>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-1.5 py-4 sm:p-5 border border-gray-200 dark:border-gray-700 text-center">
             <Crown className="w-6 h-6 mx-auto mb-2 text-[var(--primary)]" />
-            <div className="text-2xl font-black text-gray-900 dark:text-white capitalize">{subscriptionTier}</div>
+            <div className="text-sm sm:text-2xl font-black text-gray-900 dark:text-white capitalize">{subscriptionTier}</div>
             <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Plan</div>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-1.5 py-4 sm:p-5 border border-gray-200 dark:border-gray-700 text-center">
             <ChoreStarLogo size={24} className="mx-auto mb-2" />
-            <div className="text-2xl font-black text-gray-900 dark:text-white">ChoreStar</div>
+            <div className="text-sm sm:text-2xl font-black text-gray-900 dark:text-white">ChoreStar</div>
             <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Your App</div>
           </div>
         </div>
@@ -158,9 +155,10 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-10">
           <h3 className="font-bold text-gray-900 dark:text-white mb-4">Helpful Resources</h3>
           <div className="grid sm:grid-cols-2 gap-3">
-            <ResourceLink href="/how-to" label="How to add a child" />
-            <ResourceLink href="/how-to" label="Setting up routines" />
-            <ResourceLink href="/how-to" label="Kid login with PIN" />
+            <ResourceLink href="/how-to#add-child" label="How to add a child" />
+            <ResourceLink href="/how-to#create-routine" label="Setting up routines" />
+            <ResourceLink href="/how-to#kid-login" label="Kid login with PIN" />
+            <ResourceLink href="/how-to#shared-screen" label="Set up a shared screen" />
             <ResourceLink href="/blog/spring-cleaning-chores-for-kids" label="Spring cleanup chore ideas" />
             <ResourceLink href="mailto:hi@chorestar.app" label="Contact support" external />
           </div>

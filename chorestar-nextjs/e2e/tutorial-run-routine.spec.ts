@@ -3,6 +3,7 @@
  * Slow-paced recording for use in how-to videos and newsletters.
  * Features shown: kid dashboard → routine card → step-by-step completion → celebration.
  */
+import { enterKidPin } from './kid-keypad';
 import { test, expect } from '@playwright/test';
 import { removeRoutineCompletionsSince } from './test-family';
 
@@ -29,17 +30,7 @@ test.describe('Tutorial — Run a Routine (Kid)', () => {
     await page.waitForTimeout(1500);
 
     // Enter PIN slowly on the keypad
-    for (const digit of pin) {
-      const digitBtn = page.getByRole('button', { name: digit }).first();
-      await digitBtn.hover();
-      await page.waitForTimeout(300);
-      await digitBtn.click();
-      await page.waitForTimeout(500);
-    }
-
-    // ── KID DASHBOARD ─────────────────────────────────────────────────────────
-    await page.waitForURL(/\/kid\/[a-f0-9-]+$/, { timeout: 15_000 });
-    await expect(page.getByRole('heading', { name: /hi,/i })).toBeVisible({ timeout: 5000 });
+    await enterKidPin(page, pin, 500);
     await page.waitForTimeout(2000); // Let viewer take in the kid dashboard
 
     // ── FIND AND CLICK START ──────────────────────────────────────────────────

@@ -9,6 +9,7 @@ import {
   challengeProgress,
   choreCompletionDate,
   computeChallengeProgress,
+  constellationStars,
   contributionLabel,
   countContributions,
   daysLeft,
@@ -434,6 +435,14 @@ t('withProgress + sortChallenges: won first, then running, then done', () => {
     ['delivered', 'delivered'],
   ])
   assert.equal(list[1].daysLeft, 5)
+})
+
+t('constellations light up at sixths and reserve the last star for completion', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(n => constellationStars(n, 6)), [0, 1, 2, 3, 4, 5, 6])
+  assert.equal(constellationStars(999, 1000), 5)
+  assert.equal(constellationStars(1, 1), 6)
+  assert.equal(constellationStars(12, 5), 6)
+  assert.equal(constellationStars(0, 0), 0)
 })
 
 console.log(`\n${passed} passed, ${failed} failed`)

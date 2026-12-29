@@ -1,16 +1,17 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Moon, Sun, Monitor, Sparkles, Calendar, Bell, BellOff, CircleOff, Mail, Crown } from 'lucide-react'
+import { Moon, Sun, Monitor, Sparkles, Calendar, Bell, BellOff, Mail, Crown } from 'lucide-react'
 import { useSettings } from '@/lib/contexts/settings-context'
-import { SEASONAL_THEMES_DATA, ACCENT_THEMES, getCurrentSeasonalTheme } from '@/lib/constants/seasonal-themes'
-import { Lock } from 'lucide-react'
+import { getCurrentSeasonalTheme } from '@/lib/constants/seasonal-themes'
+import { ThemePicker, themeOptions } from '@/components/themes/theme-picker'
 import { useEntitlements } from '@/lib/hooks/use-entitlements'
 import { isPremium, isPremiumTheme } from '@/lib/utils/subscription'
 import { PremiumGate } from '@/components/settings/premium-gate'
-import { ChoreIcon } from '@/components/ui/chore-icon'
+import { resolveActiveTheme } from '@/lib/utils/resolve-theme'
 import type { CustomTheme } from '@/lib/supabase/database.types'
 import { toast } from 'sonner'
 import { SeasonalSuggestionsModal } from '@/components/chores/seasonal-suggestions-modal'
@@ -26,17 +27,6 @@ import {
   DEFAULT_REMINDER_TIME,
   type ReminderTime,
 } from '@/lib/utils/native-reminders'
-
-/**
- * Pickable themes, derived from the canonical tables so the picker can't drift
- * from what actually gets applied. This was a hand-kept fourth copy of the
- * colors; four of its entries (forest, aurora, coral, lavender) existed only
- * here, so choosing them applied no accent at all.
- */
-const SEASONAL_THEMES = [
-  ...Object.values(SEASONAL_THEMES_DATA),
-  ...Object.values(ACCENT_THEMES),
-].map(t => ({ id: t.id, name: t.name, emoji: t.icon, colors: t.colors }))
 
 export function AppearanceTab() {
   const { settings, updateSettings } = useSettings()
@@ -189,6 +179,7 @@ export function AppearanceTab() {
   const themesLocked = !entitlements.loading && !entitlements.can('themes')
 
   const handleSeasonalThemeChange = async (themeId: string | null) => {
+    if (isPremiumTheme(themeId) && entitlements.loading) return
     if (themeId && themesLocked && isPremiumTheme(themeId)) {
       window.dispatchEvent(new CustomEvent('chorestar:open-settings', { detail: { tab: 'billing', source: 'theme_locked' } }))
       return
@@ -212,7 +203,7 @@ export function AppearanceTab() {
       setDraftAccent('#6366f1')
 
       await updateSettings({ custom_theme: newCustomTheme })
-      toast.success(themeId ? `${SEASONAL_THEMES.find(t => t.id === themeId)?.emoji} Theme applied!` : 'Back to the default accent')
+      toast.success(themeId ? `${themeOptions.find(t => t.id === themeId)?.icon} Theme applied!` : 'Back to the default accent')
     } catch (error) {
       console.error('Error updating seasonal theme:', error)
       toast.error('Failed to update seasonal theme')
@@ -272,6 +263,8 @@ export function AppearanceTab() {
 
   // What auto-seasonal would pick right now, for the explanatory copy.
   const activeSeasonal = getCurrentSeasonalTheme()
+  const selectedTheme = resolveActiveTheme({ seasonalTheme, autoSeasonal: autoSeasonalEnabled, accentColor })?.id
+  const selectionLocked = themesLocked && isPremiumTheme(selectedTheme)
 
   return (
     <>
@@ -334,69 +327,25 @@ export function AppearanceTab() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-80 overflow-y-auto p-2 bg-gray-50/50 dark:bg-gray-900/50 rounded-xl">
-          {/* None option */}
-          <button
-            onClick={() => handleSeasonalThemeChange(null)}
-            className={`p-3 rounded-lg border-2 text-center transition-colors duration-200 ${
-              seasonalTheme === null
-                ? 'border-transparent shadow-lg scale-105'
-                : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white/80 dark:bg-gray-800/80'
-            }`}
-            style={{
-              background: seasonalTheme === null
-                ? 'color-mix(in srgb, var(--primary) 10%, transparent)'
-                : undefined,
-              borderColor: seasonalTheme === null ? 'var(--primary)' : undefined
-            }}
-          >
-            <CircleOff
-              className="w-6 h-6 mb-1 mx-auto"
-              style={{ color: seasonalTheme === null ? 'var(--primary)' : 'var(--text-tertiary)' }}
-            />
-            <div className="text-xs font-bold" style={{
-              color: seasonalTheme === null ? 'var(--primary)' : 'var(--text-primary)'
-            }}>
-              None
-            </div>
-          </button>
-
-          {/* Seasonal theme options */}
-          {SEASONAL_THEMES.map((theme) => (
-            <button
-              key={theme.id}
-              onClick={() => handleSeasonalThemeChange(theme.id)}
-              className={`relative p-3 rounded-lg border-2 text-center transition-colors duration-200 ${
-                seasonalTheme === theme.id
-                  ? 'border-transparent shadow-lg scale-105'
-                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white/80 dark:bg-gray-800/80'
-              }`}
-              style={{
-                background: seasonalTheme === theme.id
-                  ? `linear-gradient(180deg, ${localTheme === 'dark' ? theme.colors.dark.primary : theme.colors.light.primary}15, ${localTheme === 'dark' ? theme.colors.dark.secondary : theme.colors.light.secondary}15)`
-                  : undefined,
-                borderColor: seasonalTheme === theme.id ? (localTheme === 'dark' ? theme.colors.dark.primary : theme.colors.light.primary) : undefined
-              }}
-            >
-              {themesLocked && isPremiumTheme(theme.id) && (
-                <Lock className="w-3.5 h-3.5 absolute top-1.5 right-1.5 text-purple-600 dark:text-purple-400" aria-label="Premium theme" />
-              )}
-              <ChoreIcon emoji={theme.emoji} className="w-7 h-7 mx-auto mb-1" />
-              <div className="text-xs font-bold" style={{
-                color: seasonalTheme === theme.id ? (localTheme === 'dark' ? theme.colors.dark.primary : theme.colors.light.primary) : 'var(--text-primary)'
-              }}>
-                {theme.name}
-              </div>
-            </button>
-          ))}
-        </div>
+        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+          Choose a scene for the family dashboard and Kid Mode.{' '}
+          <Link className="font-bold underline underline-offset-2" href="/themes">Preview themes</Link>
+        </p>
+        <ThemePicker
+          loading={entitlements.loading}
+          selected={selectionLocked ? null : selectedTheme ?? null}
+          onSelect={handleSeasonalThemeChange}
+          locked={themesLocked}
+        />
 
         {themesLocked && (
           <div className="mt-4"><PremiumGate feature="themes" compact /></div>
         )}
 
         <p className="text-xs text-center px-4" style={{ color: 'var(--text-secondary)' }}>
-          {seasonalTheme
+          {selectionLocked
+            ? 'Your Premium theme is saved. ChoreStar uses the default colors while it’s locked.'
+            : seasonalTheme
             ? 'A theme you picked stays until you choose None.'
             : autoSeasonalEnabled
               ? activeSeasonal

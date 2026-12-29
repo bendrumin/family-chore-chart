@@ -1,14 +1,16 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { clientLogger } from '@/lib/utils/logger'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { FamilyBanner } from '@/components/brand/family-banner'
 import { LoadingScreen } from '@/components/ui/loading-spinner'
-import { ChildList } from '@/components/children/child-list'
+import { useDashboardStudio } from './dashboard-studio'
+import { FamilyRecap } from './family-recap'
+import { isPremium } from '@/lib/utils/subscription'
 import { DashboardHero } from '@/components/dashboard/dashboard-hero'
 import { IosAppBanner } from '@/components/dashboard/ios-app-banner'
 import { AmbientBackground } from '@/components/ui/ambient-background'
@@ -67,7 +69,6 @@ export function DashboardClient({ initialUser, initialProfile, effectiveUserId, 
   const router = useRouter()
   const [children, setChildren] = useState<Child[]>([])
   const [selectedChildId, setSelectedChildId] = useState<string | null>(null)
-  const [weekStart, setWeekStart] = useState(getWeekStart())
   const [isLoading, setIsLoading] = useState(true)
   const [isAddChildModalOpen, setIsAddChildModalOpen] = useState(false)
   const [isFAQOpen, setIsFAQOpen] = useState(false)
@@ -80,25 +81,18 @@ export function DashboardClient({ initialUser, initialProfile, effectiveUserId, 
   const [showNameFamily, setShowNameFamily] = useState(false)
 
   useEffect(() => {
-    loadChildren()
     if (new URLSearchParams(window.location.search).get('welcome') === 'name-family') {
       setShowNameFamily(true)
     }
   }, [])
 
-  // After children load: show wizard only for brand-new users with no children
+  // Cancel the tour if the first child is added before the delay expires.
   useEffect(() => {
-    if (!isLoading && !isSharedMember && !showNameFamily) {
-      checkOnboarding()
-    }
-  }, [isLoading, showNameFamily])
-
-  const checkOnboarding = () => {
-    const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding')
-    if (!hasSeenOnboarding && children.length === 0) {
-      setTimeout(() => setShowOnboarding(true), 800)
-    }
-  }
+    if (isLoading || isSharedMember || showNameFamily || children.length > 0) return
+    if (localStorage.getItem('hasSeenOnboarding')) return
+    const timer = window.setTimeout(() => setShowOnboarding(true), 800)
+    return () => window.clearTimeout(timer)
+  }, [isLoading, isSharedMember, showNameFamily, children.length])
 
   // Naming comes first; the tour follows (via the effect above) once it closes.
   const handleNameFamilyDone = (saved: boolean) => {
@@ -112,7 +106,7 @@ export function DashboardClient({ initialUser, initialProfile, effectiveUserId, 
     setShowOnboarding(false)
   }
 
-  const loadChildren = async () => {
+  const loadChildren = useCallback(async () => {
     try {
       clientLogger.log('🔍 Loading children for user:', initialUser?.id)
 
@@ -157,7 +151,9 @@ export function DashboardClient({ initialUser, initialProfile, effectiveUserId, 
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [initialUser?.id, effectiveUserId])
+
+  useEffect(() => { void loadChildren() }, [loadChildren])
 
   const handleLogout = async () => {
     const supabase = createClient()
@@ -182,13 +178,9 @@ export function DashboardClient({ initialUser, initialProfile, effectiveUserId, 
         effectiveUserId={effectiveUserId ?? initialUser.id}
         isSharedMember={isSharedMember ?? false}
         children={children}
-        setChildren={setChildren}
         selectedChildId={selectedChildId}
         setSelectedChildId={setSelectedChildId}
-        weekStart={weekStart}
-        setWeekStart={setWeekStart}
         isLoading={isLoading}
-        setIsLoading={setIsLoading}
         isAddChildModalOpen={isAddChildModalOpen}
         setIsAddChildModalOpen={setIsAddChildModalOpen}
         isFAQOpen={isFAQOpen}
@@ -222,13 +214,9 @@ function DashboardContent({
   effectiveUserId,
   isSharedMember,
   children,
-  setChildren,
   selectedChildId,
   setSelectedChildId,
-  weekStart,
-  setWeekStart,
   isLoading,
-  setIsLoading,
   isAddChildModalOpen,
   setIsAddChildModalOpen,
   isFAQOpen,
@@ -247,6 +235,7 @@ function DashboardContent({
   isAdmin,
 }: any) {
   const { settings, themeSettings, updateSettings } = useSettings()
+  const studio = useDashboardStudio(effectiveUserId, isPremium(initialProfile?.subscription_type))
   const todaySnapshot = useTodaySnapshot(children, settings)
   useAppBadge(badgeCountForToday(todaySnapshot))
   const [editingChild, setEditingChild] = useState<Child | null>(null)
@@ -365,11 +354,16 @@ function DashboardContent({
       ? 'chores'
       : 'home'
 
+  const showFamily = () => {
+    if (selectedChildId) void todaySnapshot.refresh()
+    setSelectedChildId(null)
+  }
+
   const handleShellTab = (tab: ShellTab) => {
     if (tab === 'home') {
       // Back to the dashboard root: family overview, top of page.
       setIsSettingsOpen(false)
-      setSelectedChildId(null)
+      showFamily()
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
@@ -434,7 +428,7 @@ function DashboardContent({
       setActiveTab('chores')
       setAddChoreRequest(n => n + 1)
     } else if (id === 'challenges') {
-      setSelectedChildId(null)
+      showFamily()
       setTimeout(() => document.getElementById('family-challenges-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
     } else {
       setSettingsTab(id === 'money_jars' ? 'rewards' : 'family')
@@ -694,35 +688,18 @@ function DashboardContent({
       {/* Main Content — extra bottom padding in the shell so nothing hides
           behind the fixed tab bar */}
       <main
-        className="container mx-auto px-4 py-8 relative z-10"
+        id="main-content"
+        className="container mx-auto px-3 py-4 sm:px-5 sm:py-6 relative z-10"
         style={isShell ? { paddingBottom: 'calc(5.5rem + env(safe-area-inset-bottom))' } : undefined}
       >
-        <IosAppBanner />
         {children.length === 0 ? (
-          <Card className="text-center animate-bounce-in">
-            <CardHeader className="pb-2">
-              <CardTitle
-                className="text-4xl font-black mb-2"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Welcome to ChoreStar!
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pb-8">
-              <p className="mb-8 text-lg font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Add your first child to start tracking chores, rewards, and routines.
-              </p>
-              <Button
-                variant="gradient"
-                size="lg"
-                className="hover-glow font-bold"
-                onClick={() => setIsAddChildModalOpen(true)}
-              >
-                <Plus className="w-6 h-6 mr-2" />
-                Add Your First Child
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="mx-auto max-w-3xl">
+            <FamilyBanner label="ChoreStar" title="Welcome to ChoreStar!"
+              description="Add your first child to start tracking chores, rewards, and routines." />
+            <Button variant="gradient" size="lg" className="font-bold" onClick={() => setIsAddChildModalOpen(true)}>
+              <Plus className="w-6 h-6 mr-2" /> Add Your First Child
+            </Button>
+          </div>
         ) : (
           /* Flex column so CSS `order` can move sections per breakpoint:
              on phones the weekly stats drop below the chores/routines
@@ -730,7 +707,7 @@ function DashboardContent({
              the original order. Single instances only — WeeklyStats and
              ApprovalTray fetch internally, so duplicating them would
              double-fetch and double-subscribe. */
-          <div className="flex flex-col gap-7">
+          <div className="flex flex-col gap-5 sm:gap-6">
             {/* Hero — today at a glance */}
             <div className="order-1">
               <DashboardHero
@@ -742,7 +719,7 @@ function DashboardContent({
                 children={children}
                 perChild={todaySnapshot.perChild}
                 selectedChildId={selectedChildId}
-                onSelectChild={setSelectedChildId}
+                onSelectChild={id => id ? setSelectedChildId(id) : showFamily()}
                 onAddChild={() => setIsAddChildModalOpen(true)}
                 onEditChild={setEditingChild}
                 currencyCode={settings?.currency_code}
@@ -753,19 +730,10 @@ function DashboardContent({
 
             {/* Premium ending (renewal off) or ended with kids/chores paused
                 over the free limits. Renders nothing otherwise. */}
-            <div className="order-2">
+            <div className="order-2 empty:hidden">
               <PlanLimitsBanner isSharedMember={isSharedMember ?? false} onKidsChanged={loadChildren} />
             </div>
 
-            {/* Year in Review, Dec 15 to Jan 31, for families with a recap. */}
-            <div className="order-2 empty:hidden">
-              <YearReviewCard />
-            </div>
-            {children.length > 0 && (
-              <div className="order-2 empty:hidden">
-                <FreshStartCard onOpen={() => setFreshStartOpen(true)} />
-              </div>
-            )}
             <FreshStartModal
               open={freshStartOpen}
               onOpenChange={setFreshStartOpen}
@@ -782,7 +750,10 @@ function DashboardContent({
                 setSettingsTab('rewards')
                 setIsSettingsOpen(true)
               }}
-              onChoresAdded={() => setChoresVersion((v) => v + 1)}
+              onChoresAdded={() => {
+                setChoresVersion(v => v + 1)
+                void todaySnapshot.refresh()
+              }}
             />
 
             <KidDeviceModal
@@ -792,7 +763,7 @@ function DashboardContent({
               kidName={kidDeviceForAll ? undefined : (children[0]?.name.trim().split(/\s+/)[0] ?? 'Your kid')}
             />
             {/* Setup checklist — renders only while the funnel is incomplete */}
-            <div className="order-2">
+            <div className="order-2 empty:hidden">
               <GettingStartedCard
                 key={`setup-${choresVersion}`}
                 kids={children}
@@ -818,36 +789,20 @@ function DashboardContent({
               />
             </div>
 
-            {/* The free week: day N of 7, what they've done, one Premium
-                feature to try. Renders nothing outside a trial. */}
-            <div className="order-2">
-              <TrialCard onAction={openFeature} onTrial={setInTrial} />
-            </div>
-
-            {/* One untried feature at a time, once setup is done. Renders
-                nothing until the getting-started card has retired, or
-                during a trial, when the trial card offers the feature. */}
-            <div className={`order-2 ${inTrial ? 'hidden' : ''}`}>
-              <DiscoverCard
-                isSharedMember={isSharedMember ?? false}
-                onAction={openFeature}
-              />
-            </div>
-
             {/* Weekly Stats — per-child drill-in only. Last on phones so the
                 chore grid isn't buried under stats. */}
             {selectedChildId && (
               <div className="order-5 md:order-3">
                 <WeeklyStats
                   child={children.find((c: Child) => c.id === selectedChildId)!}
-                  weekStart={weekStart}
+                  weekStart={getWeekStart()}
                 />
               </div>
             )}
 
             {/* Ticks waiting for a parent's OK (approval mode / photo chores).
                 Renders nothing when there is nothing to review. */}
-            <ApprovalTray currencyCode={settings?.currency_code} className="order-3 md:order-4" />
+            <ApprovalTray onChanged={todaySnapshot.refresh} currencyCode={settings?.currency_code} className="order-3 md:order-4" />
 
             {/* A kid mid-routine: "Maya is on step 3 of 6 — Brush teeth".
                 Renders nothing when no one is. */}
@@ -856,19 +811,33 @@ function DashboardContent({
             {/* Main — family overview OR selected-child tabs */}
             <div className="order-4 md:order-5">
                 {!selectedChildId ? (
-                  <div className="space-y-7">
-                    <FamilyTodayChores key={`today-${choresVersion}`} children={children} />
-                    {/* Family challenges (Premium): team goals for a shared
-                        reward. Free families see a locked preview. */}
-                    <FamilyChallengesCard
-                      familyId={effectiveUserId}
-                      kids={children}
-                      timeZone={settings?.timezone}
-                      currencyCode={settings?.currency_code}
-                    />
-                    {/* Star Pets (migration 034): each kid's pet, level and
-                        mood. Free families also see the gate_pet upsell. */}
-                    <FamilyPetsCard refreshKey={children.length} />
+                  <div className="space-y-4">
+                  {studio.controls}
+                  <div className={`flex flex-col items-start gap-5 ${studio.stacked ? '' : 'xl:flex-row xl:gap-6'}`}>
+                    <div className="w-full min-w-0 xl:flex-1">
+                      <FamilyTodayChores
+                        children={children}
+                        today={todaySnapshot}
+                        onOpenWeek={id => {
+                          setSelectedChildId(id)
+                          setActiveTab('chores')
+                          requestAnimationFrame(() => document.getElementById('tab-chores')?.focus())
+                        }}
+                      />
+                    </div>
+                    <aside aria-label="Family challenges and pets" className={`flex w-full min-w-0 flex-col gap-5 empty:hidden ${studio.stacked ? '' : 'xl:w-1/3'}`}>
+                      {studio.challenges && <FamilyChallengesCard
+                        familyId={effectiveUserId}
+                        kids={children}
+                        timeZone={settings?.timezone}
+                        currencyCode={settings?.currency_code}
+                      />}
+                      {studio.pets && <div className={studio.petsFirst ? 'order-first empty:hidden' : 'empty:hidden'}>
+                        <FamilyPetsCard refreshKey={children.length} />
+                      </div>}
+                      {studio.recap && <FamilyRecap kids={children} zone={settings?.timezone} done={todaySnapshot.familyDone} />}
+                    </aside>
+                  </div>
                   </div>
                 ) : (
                   <div className="space-y-6">
@@ -958,9 +927,35 @@ function DashboardContent({
                     </div>
                   </div>
                 )}
-              </div>
             </div>
+            {/* Year in Review, Dec 15 to Jan 31, for families with a recap. */}
+            <div className="order-6 empty:hidden">
+              <YearReviewCard />
+            </div>
+            {children.length > 0 && (
+              <div className="order-6 empty:hidden">
+                <FreshStartCard onOpen={() => setFreshStartOpen(true)} />
+              </div>
+            )}
+            {/* The free week: day N of 7, what they've done, one Premium
+                feature to try. Renders nothing outside a trial. */}
+            <div className="order-6 empty:hidden">
+              <TrialCard onAction={openFeature} onTrial={setInTrial} />
+            </div>
+
+            {/* One untried feature at a time, once setup is done. Renders
+                nothing until the getting-started card has retired, or
+                during a trial, when the trial card offers the feature. */}
+            <div className={`order-6 empty:hidden ${inTrial ? 'hidden' : ''}`}>
+              <DiscoverCard
+                isSharedMember={isSharedMember ?? false}
+                onAction={openFeature}
+              />
+            </div>
+
+          </div>
         )}
+        <div className="mt-6 empty:hidden"><IosAppBanner /></div>
       </main>
 
       {/* App-style bottom tab bar — Android shell only (self-gating), and

@@ -3,7 +3,7 @@
 import { use, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FloatingSparkles } from '@/components/kid/floating-sparkles';
+import { PetArt } from '@/components/pets/pet-art';
 import { Delete } from 'lucide-react';
 import { useVerifyChildPin } from '@/lib/hooks/useChildPin';
 import { useSound } from '@/lib/hooks/useSound';
@@ -92,32 +92,24 @@ export default function KidLoginWithFamilyPage({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 kid-mode-bg">
-      <div className="w-full max-w-md">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="text-center mb-8"
-        >
-          <motion.div
-            animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-            transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-            className="text-8xl mb-4"
-          >
-            {error ? '😅' : '👋'}
-          </motion.div>
-          <h1 className="text-4xl font-black text-white mb-2">
-            {error ? t('pin.oops') : t('pin.welcome')}
-          </h1>
-          <p className="text-xl text-white/90">
-            {error ? error : t('pin.enterPin')}
-          </p>
-        </motion.div>
+    <main id="main-content" className="kid-mode-bg relative isolate flex min-h-screen items-center justify-center p-3 text-white"
+      style={{ background: 'linear-gradient(135deg, var(--hero-fill), var(--hero-secondary-fill))', color: 'var(--hero-foreground)' }}
+    >
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[url('/home/family-hills.svg')] bg-[length:100%_60%] bg-bottom bg-no-repeat" />
+      <div className="w-full max-w-sm">
+        <header className="mb-4 flex items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-bold">ChoreStar</p>
+            <h1 className="my-1 text-3xl font-black">{error ? t('pin.oops') : t('pin.welcome')}</h1>
+            <p className="text-lg" aria-live="polite">{error || t('pin.enterPin')}</p>
+          </div>
+          <PetArt species="pup" stage="kid" mood="happy" showHabitat={false} className="h-auto w-1/4 shrink-0" />
+        </header>
 
         <motion.div
           animate={isShaking ? { x: [-10, 10, -10, 10, 0] } : {}}
           transition={{ duration: 0.5 }}
-          className="flex justify-center gap-4 mb-12"
+          className="flex justify-center gap-4 mb-5"
         >
           {Array.from({ length: Math.max(4, pin.length) }, (_, index) => index).map((index) => (
             <motion.div
@@ -134,7 +126,7 @@ export default function KidLoginWithFamilyPage({
           ))}
         </motion.div>
 
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
             <motion.button
               key={num}
@@ -148,7 +140,7 @@ export default function KidLoginWithFamilyPage({
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {/* Clear turns into Go! once the PIN could be complete, so it sits
               where a kid's thumb already is (below the pad it can scroll off). */}
           {pin.length >= 4 ? (
@@ -212,13 +204,11 @@ export default function KidLoginWithFamilyPage({
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
           onClick={() => router.push('/kid-login?change=1')}
-          className="mt-8 text-white/70 hover:text-white text-sm font-semibold mx-auto block"
+          className="mt-3 py-3 underline underline-offset-4 text-sm font-semibold mx-auto block"
         >
           {t('pin.differentFamily')}
         </motion.button>
       </div>
-
-      <FloatingSparkles />
-    </div>
+    </main>
   );
 }

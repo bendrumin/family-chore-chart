@@ -1,23 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { TodayChoreRow } from '@/components/dashboard/today-chore-row'
+import { ChildAvatarContent } from '@/components/children/child-avatar-content'
 import { getWeekStart, parseLocalDate } from '@/lib/utils/date-helpers'
-import {
-  dueOn,
-  isOnVacation,
-  vacationDaysOfWeek,
-  vacationWindowFromSettings,
-} from '@/lib/utils/schedule'
+import { formatMoney } from '@/lib/constants/currencies'
+import { isOnVacation, vacationWindowFromSettings } from '@/lib/utils/schedule'
 import { useSettings } from '@/lib/contexts/settings-context'
-import { toast } from 'sonner'
-import { Columns2, Columns3, Rows3 } from 'lucide-react'
-import type { Database } from '@/lib/supabase/database.types'
-import type { Child } from '@/lib/types'
-
-type Chore = Database['public']['Tables']['chores']['Row']
-type ChoreCompletion = Database['public']['Tables']['chore_completions']['Row']
+import { ChevronRight, Columns2, Columns3, Rows3, Star } from 'lucide-react'
+import type { TodaySnapshot } from '@/lib/hooks/use-today-snapshot'
+import type { Child, Chore } from '@/lib/types'
 
 /** How many columns each child's chore grid uses (md+). Mobile stays 1. */
 type ColumnLayout = '1' | '2' | '3'
@@ -47,8 +39,12 @@ const COLUMN_OPTIONS: Array<{
 
 function readStoredColumns(): ColumnLayout {
   if (typeof window === 'undefined') return '2'
-  const raw = localStorage.getItem(COLUMNS_STORAGE_KEY)
-  if (raw === '1' || raw === '2' || raw === '3') return raw
+  try {
+    const raw = localStorage.getItem(COLUMNS_STORAGE_KEY)
+    if (raw === '1' || raw === '2' || raw === '3') return raw
+  } catch {
+    // A private browser may disable storage entirely.
+  }
   return '2'
 }
 
@@ -56,7 +52,11 @@ function readStoredColumns(): ColumnLayout {
  * Family day view — chores grouped by child (so siblings never interleave
  * in a multi-column grid), matching how parents think about the day.
  */
-export function FamilyTodayChores({ children }: { children: Child[] }) {
+export function FamilyTodayChores({ children, today, onOpenWeek }: {
+  children: Child[]
+  today: TodaySnapshot & { refresh: () => Promise<void> }
+  onOpenWeek: (id: string) => void
+}) {
   const { settings } = useSettings()
   const rewardMode = (settings?.reward_mode as 'flat' | 'per_chore') || 'flat'
   const dailyRewardCents = settings?.daily_reward_cents ?? 0
@@ -64,15 +64,8 @@ export function FamilyTodayChores({ children }: { children: Child[] }) {
   const dayOfWeek = new Date().getDay()
   // Vacation mode: a live window turns due days off for this week's grid.
   const vacationWindow = vacationWindowFromSettings(settings)
-  const vacationWindows = useMemo(
-    () => (vacationWindow ? [vacationWindow] : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [vacationWindow?.starts_on, vacationWindow?.ends_on]
-  )
-  const onVacationToday = isOnVacation(new Date(), vacationWindows)
-  const [chores, setChores] = useState<Chore[]>([])
-  const [completions, setCompletions] = useState<ChoreCompletion[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const onVacationToday = isOnVacation(new Date(), vacationWindow ? [vacationWindow] : [])
+  const [remainingOnly, setRemainingOnly] = useState(false)
   const [columns, setColumns] = useState<ColumnLayout>('2')
 
   useEffect(() => {
@@ -88,99 +81,32 @@ export function FamilyTodayChores({ children }: { children: Child[] }) {
     }
   }, [])
 
-  const childIds = useMemo(() => children.map(c => c.id), [children])
-
-  const load = useCallback(async () => {
-    if (childIds.length === 0) {
-      setChores([])
-      setCompletions([])
-      setIsLoading(false)
-      return
-    }
-    try {
-      const supabase = createClient()
-      const { data: choreRows, error: choreError } = await supabase
-        .from('chores')
-        .select('*')
-        .in('child_id', childIds)
-        .eq('is_active', true)
-        .order('sort_order', { ascending: true, nullsFirst: false })
-        .order('name', { ascending: true })
-
-      if (choreError) throw choreError
-      const list = choreRows || []
-      setChores(list)
-
-      const ids = list.map(c => c.id)
-      if (ids.length === 0) {
-        setCompletions([])
-        return
-      }
-
-      const { data: completionRows, error: completionError } = await supabase
-        .from('chore_completions')
-        .select('*')
-        .in('chore_id', ids)
-        .eq('week_start', weekStart)
-
-      if (completionError) throw completionError
-      setCompletions(completionRows || [])
-    } catch (error) {
-      console.error('Error loading family chores:', error)
-      toast.error('Failed to load chores')
-    } finally {
-      setIsLoading(false)
-    }
-  }, [childIds, weekStart])
-
-  useEffect(() => {
-    setIsLoading(true)
-    void load()
-  }, [load])
-
-  const completionsByChoreId = useMemo(() => {
-    const map = new Map<string, ChoreCompletion[]>()
-    completions.forEach(c => {
-      const existing = map.get(c.chore_id)
-      if (existing) existing.push(c)
-      else map.set(c.chore_id, [c])
-    })
-    return map
-  }, [completions])
-
-  /**
-   * One block per child, in Family strip order. Only chores DUE today appear;
-   * a kid whose chores all fall on other days is omitted for the day.
-   */
+  const { chores, approved, completions, familyTotal, familyDone } = today
   const groups = useMemo(() => {
-    const vacationDays = vacationDaysOfWeek(weekStart, vacationWindows)
     const byChild = new Map<string, Chore[]>()
-    for (const chore of dueOn(chores, dayOfWeek, vacationDays)) {
+    for (const chore of chores) {
+      if (remainingOnly && approved.has(chore.id)) continue
       const list = byChild.get(chore.child_id)
       if (list) list.push(chore)
       else byChild.set(chore.child_id, [chore])
     }
-    return children
-      .map(child => {
-        const childChores = byChild.get(child.id) || []
-        // Approved only: a tick waiting for the parent's OK is not done yet.
-        const done = childChores.filter(chore =>
-          (completionsByChoreId.get(chore.id) || []).some(
-            c => c.day_of_week === dayOfWeek && c.week_start === weekStart && (!c.status || c.status === 'approved')
-          )
-        ).length
-        return { child, chores: childChores, done }
-      })
-      .filter(g => g.chores.length > 0)
-  }, [children, chores, completionsByChoreId, dayOfWeek, weekStart, vacationWindows])
-
-  const totalChores = groups.reduce((n, g) => n + g.chores.length, 0)
-  const doneToday = groups.reduce((n, g) => n + g.done, 0)
+    return children.map(child => ({ child, chores: byChild.get(child.id) ?? [] }))
+      .filter(group => group.chores.length > 0)
+  }, [children, chores, approved, remainingOnly])
 
   const gridClass =
     COLUMN_OPTIONS.find(o => o.id === columns)?.className ?? COLUMN_OPTIONS[1].className
 
-  if (isLoading) {
+  if (today.failed) {
+    return (
+      <div className="rounded-2xl bg-white p-5 dark:bg-gray-800" role="alert">
+        Couldn’t load today’s chores.{' '}
+        <button type="button" className="font-bold underline" onClick={today.refresh}>Try again</button>
+      </div>
+    )
+  }
+
+  if (today.loading) {
     return (
       <section className="space-y-3">
         <SectionHeader title="Today's Chores" trailing="…" />
@@ -191,7 +117,7 @@ export function FamilyTodayChores({ children }: { children: Child[] }) {
     )
   }
 
-  if (groups.length === 0) {
+  if (!familyTotal) {
     const through =
       onVacationToday && vacationWindow
         ? parseLocalDate(vacationWindow.ends_on).toLocaleDateString(undefined, {
@@ -209,54 +135,78 @@ export function FamilyTodayChores({ children }: { children: Child[] }) {
         >
           {through
             ? `On vacation through ${through}. No chores due today.`
-            : 'No chores yet. Tap a child above, then add their first chore.'}
+            : 'Nothing due today. Choose a child above to see their week.'}
         </div>
       </section>
     )
   }
 
   return (
-    <section className="space-y-5">
+    <section aria-label="Today's chores" className="min-w-0 space-y-4">
       <SectionHeader
         title="Today's Chores"
-        trailing={`${doneToday}/${totalChores}`}
-        actions={<ColumnToggle value={columns} onChange={setColumnLayout} />}
+        trailing={`${familyDone}/${familyTotal}`}
+        actions={
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={remainingOnly}
+              onClick={() => setRemainingOnly(value => !value)}
+              className={`rounded-full border px-3 py-2 text-sm font-bold ${remainingOnly ? 'accent-fill border-transparent' : 'border-gray-200 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200'}`}
+            >
+              Left to do <span className="ms-1 tabular-nums">{familyTotal - familyDone}</span>
+            </button>
+            <ColumnToggle value={columns} onChange={setColumnLayout} />
+          </div>
+        }
       />
       {rewardMode === 'flat' && dailyRewardCents > 0 && (
-        <p className="px-1 text-sm -mt-2" style={{ color: 'var(--text-secondary)' }}>
-          Each child earns ${(dailyRewardCents / 100).toFixed(2)} for finishing all of their chores today.
+        <p className="px-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+          Each child earns {formatMoney(dailyRewardCents, settings?.currency_code)} for finishing all of their chores today.
         </p>
       )}
-
-      {groups.map(({ child, chores: childChores, done }) => (
-        <div key={child.id} className="space-y-2">
-          <div className="flex items-baseline justify-between gap-3 px-1">
-            <h3
-              className="text-sm font-bold tracking-tight"
-              style={{ color: child.avatar_color || 'var(--text-primary)' }}
-            >
-              {child.name}
+      {familyDone === familyTotal && (
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-emerald-50 p-4 font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+          <Star size={20} fill="currentColor" aria-hidden /> Everyone’s finished for today!
+        </p>
+      )}
+      {groups.map(({ child, chores: childChores }) => {
+        const { done, total } = today.perChild[child.id]
+        return (
+          <article key={child.id} className="rounded-3xl border p-3 shadow-sm sm:p-4"
+            style={{ background: 'var(--card-bg)', borderColor: 'hsl(var(--border))' }}>
+            <h3>
+              <button type="button" onClick={() => onOpenWeek(child.id)}
+                aria-label={`View ${child.name}’s week, ${done} of ${total} done`}
+                className="mb-3 flex w-full items-center gap-3 rounded-xl text-start">
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full font-bold text-white"
+                  style={{ background: child.avatar_color || 'var(--primary-fill)' }}>
+                  <ChildAvatarContent child={child} name={child.name} />
+                </span>
+                <span className="min-w-0 flex-1 break-words text-lg font-extrabold">{child.name}</span>
+                <span className="text-sm font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>{done}/{total}</span>
+                <ChevronRight size={18} aria-hidden />
+              </button>
             </h3>
-            <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-              {done}/{childChores.length}
-            </span>
-          </div>
-          <div className={`grid gap-2 ${gridClass}`}>
-            {childChores.map(chore => (
-              <TodayChoreRow
-                key={chore.id}
-                chore={chore}
-                completions={completionsByChoreId.get(chore.id) || []}
-                weekStart={weekStart}
-                dayOfWeek={dayOfWeek}
-                rewardMode={rewardMode}
-                onRefresh={load}
-                iconTint={child.avatar_color}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
+            <div className={`grid gap-2 ${gridClass}`}>
+              {childChores.map(chore => (
+                <TodayChoreRow
+                  key={chore.id}
+                  chore={chore}
+                  todayRow={completions.get(chore.id)}
+                  weekStart={weekStart}
+                  dayOfWeek={dayOfWeek}
+                  rewardMode={rewardMode}
+                  currencyCode={settings?.currency_code}
+                  onRefresh={today.refresh}
+                  childName={child.name}
+                  iconTint={child.avatar_color}
+                />
+              ))}
+            </div>
+          </article>
+        )
+      })}
     </section>
   )
 }
