@@ -255,7 +255,7 @@ export default function HowToPage() {
                 {tutorial.slug === 'shared-screen' && (
                   <div className="mt-5 flex flex-wrap items-center gap-5">
                     <Link href="/kid-login" className="accent-fill accent-fill-hover rounded-xl px-5 py-3 font-bold">Open kid login</Link>
-                    <Link href="/faq#shared-screens" className="font-semibold underline">Shared screen FAQ</Link>
+                    <a href="/faq#shared-screens" className="font-semibold underline">Shared screen FAQ</a>
                   </div>
                 )}
               </section>

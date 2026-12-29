@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { FamilyBanner } from '@/components/brand/family-banner'
-import { ACCENT_SURFACE_STYLE, ACCENT_SURFACE } from '@/lib/constants/brand'
+import { ACCENT_SURFACE_STYLE } from '@/lib/constants/brand'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { AmbientBackground } from '@/components/ui/ambient-background'
@@ -201,7 +201,7 @@ function QuickAction({ href, icon, title, description, primary = false }: {
 }
 
 function ResourceLink({ href, label, external = false }: { href: string; label: string; external?: boolean }) {
-  const Component = external ? 'a' : Link
+  const Component = external || href.includes('#') ? 'a' : Link
   const extraProps = external ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
   return (

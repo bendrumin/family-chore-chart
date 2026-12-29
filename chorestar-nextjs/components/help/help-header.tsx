@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { ArrowRight, MonitorSmartphone } from 'lucide-react'
 import { FamilyBanner } from '@/components/brand/family-banner'
 
@@ -8,7 +7,7 @@ export function HelpHeader({ title, description }: { title: string; description:
 
 export function SharedScreenLink() {
   return (
-    <Link
+    <a
       href="/how-to#shared-screen"
       className="group mb-8 flex items-center gap-4 rounded-3xl border border-indigo-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-indigo-900 dark:bg-gray-800"
     >
@@ -18,6 +17,6 @@ export function SharedScreenLink() {
         <span className="text-sm text-gray-600 dark:text-gray-300">Open Kid Mode in a browser on a tablet, computer or compatible smart fridge.</span>
       </span>
       <ArrowRight className="shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden />
-    </Link>
+    </a>
   )
 }

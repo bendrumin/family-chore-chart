@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { Plus, Search } from 'lucide-react'
 import { FAQ_DATA } from '@/lib/constants/faq'
 
@@ -63,7 +62,7 @@ export function FAQBrowser() {
                   </summary>
                   <div className="px-5 pb-5 leading-relaxed text-gray-600 dark:text-gray-300">
                     <p>{item.answer}</p>
-                    {item.guide && <Link className="mt-2 inline-block font-semibold underline" href={`/how-to#${item.guide}`}>View instructions</Link>}
+                    {item.guide && <a className="mt-2 inline-block font-semibold underline" href={`/how-to#${item.guide}`}>View instructions</a>}
                   </div>
                 </details>
               ))}
