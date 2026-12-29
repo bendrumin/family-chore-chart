@@ -3,6 +3,7 @@
  * since reading every family's year takes a few minutes and a cron has 60s.
  *
  *   npx tsx scripts/new-year-email.ts plan                  counts only, sends nothing
+ *   npx tsx scripts/new-year-email.ts plan --as-of 2027-01-01T15:00:00Z   the same, skips as of then
  *   npx tsx scripts/new-year-email.ts test <to>             both versions to <to>; the recap
  *                                                           is <to>'s own family when it has one
  *   npx tsx scripts/new-year-email.ts send --confirm [--limit N] [--only recap|fresh] [--report <to>]
@@ -28,6 +29,7 @@ import { yearReviewUrl } from '../lib/year-review/token-core'
 import { freshStartEmail, recapEmail, NEW_YEAR_CAMPAIGN } from '../lib/year-review/new-year-email'
 import { resendIdOrThrow } from '../lib/reports/weekly-report'
 import { FROM, REPLY_TO } from '../lib/admin/outreach-send'
+import { SEND_BEFORE_END_DAYS } from '../lib/engagement/renewal-off'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const YEAR = 2026
@@ -47,6 +49,42 @@ function excluded(email: string): string | null {
 
 interface Family { id: string; email: string; familyName: string | null; kidLoginCode: string | null }
 
+/**
+ * Families whose held-back "before you go" email (api/cron/renewal-off, daily
+ * at 15:00 UTC, the hour this runs) goes out today: they get that one, not two
+ * founder emails an hour apart. Today = Premium ends within
+ * SEND_BEFORE_END_DAYS (plus an hour of slack for a long run) but did not
+ * already a day ago, and renewal was not switched back on since.
+ */
+/** --as-of <ISO> lets plan preview a later day's skips (e.g. the Jan 1 run). */
+function asOf(): Date { const v = arg('--as-of'); return v ? new Date(v) : new Date() }
+
+async function renewalOffToday(now = new Date()): Promise<Set<string>> {
+  const DAY = 86_400_000
+  const { data, error } = await admin.from('apple_notifications')
+    .select('user_id, created_at, expires_at')
+    .eq('environment', 'Production').eq('action', 'renewal-off-email:deferred')
+    .gte('created_at', new Date(now.getTime() - 60 * DAY).toISOString())
+  if (error) throw error
+  const latest = new Map<string, { created_at: string; expires_at: string | null }>()
+  for (const r of data ?? []) {
+    if (!r.user_id) continue
+    const prev = latest.get(r.user_id)
+    if (!prev || r.created_at > prev.created_at) latest.set(r.user_id, r)
+  }
+  const out = new Set<string>()
+  for (const [userId, r] of latest) {
+    if (!r.expires_at) continue
+    const left = new Date(r.expires_at).getTime() - now.getTime()
+    if (left <= (SEND_BEFORE_END_DAYS - 1) * DAY || left > SEND_BEFORE_END_DAYS * DAY + 3_600_000) continue
+    const { data: later } = await admin.from('apple_notifications').select('notification_type, subtype')
+      .eq('user_id', userId).gt('created_at', r.created_at)
+    const cameBack = (later ?? []).some((n: any) => n.subtype === 'AUTO_RENEW_ENABLED' || n.notification_type === 'DID_RENEW')
+    if (!cameBack) out.add(userId)
+  }
+  return out
+}
+
 async function families(): Promise<{ list: Family[]; skipped: Record<string, number> }> {
   const profiles: any[] = []
   for (let from = 0; ; from += 1000) {
@@ -59,9 +97,11 @@ async function families(): Promise<{ list: Family[]; skipped: Record<string, num
   const coParents = new Set((members ?? []).filter((m: any) => m.user_id !== m.family_id).map((m: any) => m.user_id))
   const skipped: Record<string, number> = {}
   const skip = (why: string) => { skipped[why] = (skipped[why] ?? 0) + 1 }
+  const renewalOff = await renewalOffToday(asOf())
   const list: Family[] = []
   for (const p of profiles) {
     if (!p.email) { skip('no email'); continue }
+    if (renewalOff.has(p.id)) { skip('renewal-off email today'); continue }
     if (coParents.has(p.id)) { skip('co-parent (the owner gets it)'); continue }
     const why = excluded(p.email)
     if (why) { skip(why); continue }
