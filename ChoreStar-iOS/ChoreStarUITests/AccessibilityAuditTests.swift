@@ -87,82 +87,77 @@ final class AccessibilityAuditTests: XCTestCase {
             // Let SwiftUI finish re-rendering for the new appearance.
             RunLoop.current.run(until: Date().addingTimeInterval(1.0))
 
-            // iOS 26+'s floating glass tab bar sits over the bottom of every
-            // screen; text scrolled under it is measured through the glass and
-            // "fails" contrast though nobody reads it there.
-            let home = tabButton("Home")
-            let tabBarTop = home.exists ? home.frame.minY - 16 : .greatestFiniteMagnitude
+            // Measure contrast before XCTest changes text sizes. SwiftUI can be
+            // midway through restoring a Form or search drawer after that pass.
+            // The second pass retains every other check, including Dynamic Type.
+            for types in [XCUIAccessibilityAuditType.contrast, .all.subtracting(.contrast)] {
+                // iOS 26+'s floating glass tab bar sits over the bottom of every
+                // screen; text scrolled under it is measured through the glass and
+                // "fails" contrast though nobody reads it there.
+                let home = tabButton("Home")
+                let tabBarTop = home.exists ? home.frame.minY - 16 : .greatestFiniteMagnitude
 
-            do {
-                try app.performAccessibilityAudit { issue in
-                    let element = issue.element.map(String.init(describing:)) ?? "unknown element"
+                do {
+                    try app.performAccessibilityAudit(for: types) { issue in
+                        let element = issue.element.map(String.init(describing:)) ?? "unknown element"
 
-                    // WCAG 1.4.3 exempts inactive controls from contrast
-                    // minimums (e.g. the dimmed submit button before the
-                    // form is valid).
-                    if issue.auditType == .contrast, issue.element?.isEnabled == false {
-                        return true
+                        // WCAG 1.4.3 exempts inactive controls from contrast
+                        // minimums (e.g. the dimmed submit button before the
+                        // form is valid).
+                        if issue.auditType == .contrast, issue.element?.isEnabled == false {
+                            return true
+                        }
+
+                        // Decorative emoji are hidden from VoiceOver; the audit
+                        // still measures their full-color glyphs as text. "☀️" is
+                        // U+2600 plus the emoji selector U+FE0F, so check for that too.
+                        if let text = issue.element?.label,
+                           text.count == 1, text.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation || $0.value == 0xFE0F }) {
+                            return true
+                        }
+
+                        // Single-line fields scroll horizontally; content wider
+                        // than the field truncates at rest by platform design
+                        // (the system search field included).
+                        if issue.auditType == .textClipped,
+                           let type = issue.element?.elementType, type == .textField || type == .secureTextField || type == .searchField {
+                            return true
+                        }
+
+                        if issue.auditType == .contrast, let frame = issue.element?.frame, frame.maxY > tabBarTop {
+                            return true
+                        }
+
+                        // The audit also fails text whose pixels plainly pass (list
+                        // section headers at 18.7:1, a subtitle at 10.2:1), likely by
+                        // sampling the translucent page behind them. Cross-check text
+                        // against its own screenshot: darkest vs lightest pixels must
+                        // clear AA, so grey-on-white still fails.
+                        if issue.auditType == .contrast, let el = issue.element, el.elementType == .staticText,
+                           let measured = Self.measuredContrast(el), measured >= 4.5 {
+                            print("A11Y-WARN [\(screen)/\(label)] contrast flagged but measures \(String(format: "%.1f", measured)):1 :: \(element)")
+                            return true
+                        }
+
+                        // Money ("$0.25") and email addresses trip the "label not
+                        // human-readable" heuristic, but VoiceOver reads both as
+                        // words ("twenty-five cents"), so they aren't real issues.
+                        if issue.auditType == .sufficientElementDescription, let text = issue.element?.label,
+                           text.contains("@") || text.range(of: #"^[^\d\s]?\s?\d[\d,.]*$"#, options: .regularExpression) != nil {
+                            return true
+                        }
+
+                        // "Nearly passed" is the audit's warning band — it flags
+                        // Apple's own secondaryLabel-on-white pairing. Log it,
+                        // don't fail the suite on it.
+                        let isWarning = issue.compactDescription.localizedCaseInsensitiveContains("nearly")
+                        let frame = issue.element.map { NSCoder.string(for: $0.frame) } ?? "-"
+                        print("A11Y-\(isWarning ? "WARN" : "ISSUE") [\(screen)/\(label)] \(issue.compactDescription) :: \(element) :: \(frame) :: \(issue.detailedDescription)")
+                        return isWarning
                     }
-
-                    // Decorative emoji are hidden from VoiceOver; the audit
-                    // still measures their full-color glyphs as text. "☀️" is
-                    // U+2600 plus the emoji selector U+FE0F, so check for that too.
-                    if let text = issue.element?.label,
-                       text.count == 1, text.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation || $0.value == 0xFE0F }) {
-                        return true
-                    }
-
-                    // Single-line fields scroll horizontally; content wider
-                    // than the field truncates at rest by platform design
-                    // (the system search field included).
-                    if issue.auditType == .textClipped,
-                       let type = issue.element?.elementType, type == .textField || type == .secureTextField || type == .searchField {
-                        return true
-                    }
-
-                    if issue.auditType == .contrast, let frame = issue.element?.frame, frame.maxY > tabBarTop {
-                        return true
-                    }
-
-                    // The audit also fails text whose pixels plainly pass (list
-                    // section headers at 18.7:1, a subtitle at 10.2:1), likely by
-                    // sampling the translucent page behind them. Cross-check text
-                    // against its own screenshot: darkest vs lightest pixels must
-                    // clear AA, so grey-on-white still fails.
-                    if issue.auditType == .contrast, let el = issue.element, el.elementType == .staticText,
-                       let measured = Self.measuredContrast(el), measured >= 4.5 {
-                        print("A11Y-WARN [\(screen)/\(label)] contrast flagged but measures \(String(format: "%.1f", measured)):1 :: \(element)")
-                        return true
-                    }
-
-                    // Money ("$0.25") and email addresses trip the "label not
-                    // human-readable" heuristic, but VoiceOver reads both as
-                    // words ("twenty-five cents"), so they aren't real issues.
-                    if issue.auditType == .sufficientElementDescription, let text = issue.element?.label,
-                       text.contains("@") || text.range(of: #"^[^\d\s]?\s?\d[\d,.]*$"#, options: .regularExpression) != nil {
-                        return true
-                    }
-
-                    // Known, unresolved: the audit calls Settings > Restore
-                    // Purchases "partially unsupported" for Dynamic Type. It scales
-                    // like every other row there (body text, no fixed size), and
-                    // .subheadline, an HStack and a Label all drew the same finding,
-                    // so the cause isn't found yet. Logged every run, not failed.
-                    if issue.auditType == .dynamicType, issue.element?.label == "Restore Purchases" {
-                        print("A11Y-KNOWN [\(screen)/\(label)] \(issue.compactDescription) :: \(element)")
-                        return true
-                    }
-
-                    // "Nearly passed" is the audit's warning band — it flags
-                    // Apple's own secondaryLabel-on-white pairing. Log it,
-                    // don't fail the suite on it.
-                    let isWarning = issue.compactDescription.localizedCaseInsensitiveContains("nearly")
-                    let frame = issue.element.map { NSCoder.string(for: $0.frame) } ?? "-"
-                    print("A11Y-\(isWarning ? "WARN" : "ISSUE") [\(screen)/\(label)] \(issue.compactDescription) :: \(element) :: \(frame) :: \(issue.detailedDescription)")
-                    return isWarning
+                } catch {
+                    XCTFail("Accessibility audit could not run on \(screen) (\(label)): \(error)")
                 }
-            } catch {
-                XCTFail("Accessibility audit could not run on \(screen) (\(label)): \(error)")
             }
         }
     }
@@ -222,6 +217,22 @@ final class AccessibilityAuditTests: XCTestCase {
     }
 
     // MARK: - Signed-in screens
+
+    func testChoreFiltersAudit() throws {
+        relaunchSignedInIfPossible()
+        guard waitForLaunch() else { throw XCTSkip("Chores requires a signed-in family") }
+        tabButton("Chores").tap()
+        XCTAssertTrue(app.navigationBars["Chores"].waitForExistence(timeout: 10))
+        auditBothAppearances(screen: "Chores tab")
+    }
+
+    func testSettingsAudit() throws {
+        relaunchSignedInIfPossible()
+        guard waitForLaunch() else { throw XCTSkip("Settings requires a signed-in family") }
+        tabButton("Settings").tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        auditBothAppearances(screen: "Settings tab")
+    }
 
     func testSignedInTabsAudit() throws {
         relaunchSignedInIfPossible()

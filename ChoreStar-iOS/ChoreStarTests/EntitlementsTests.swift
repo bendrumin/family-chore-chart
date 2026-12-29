@@ -4,6 +4,13 @@ import SwiftUI
 
 /// The grandfathered feature gate must match the web (lib/utils/subscription.ts).
 final class EntitlementsTests: XCTestCase {
+    func testAvatarInitialsContrastOnCustomColors() {
+        for background in [Color.black, .white, Color(red: 1, green: 0.55, blue: 0),
+                           Color(red: 0.5, green: 0.5, blue: 0.5), Color(red: 0.2, green: 0.2, blue: 0.7)] {
+            XCTAssertGreaterThanOrEqual(background.avatarInk.contrastRatio(with: background), 4.5)
+        }
+    }
+
     private let before = ISO8601DateFormatter().date(from: "2026-09-10T13:35:00Z")!
     private let cutoff = ISO8601DateFormatter().date(from: "2026-09-19T00:00:00Z")!
     private let after = ISO8601DateFormatter().date(from: "2026-09-19T18:00:00Z")!

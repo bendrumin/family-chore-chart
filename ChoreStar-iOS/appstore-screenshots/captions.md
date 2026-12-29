@@ -4,9 +4,9 @@ One entry per screenshot, in listing order. Headline ≤ ~22 chars, subtitle
 ≤ ~38 chars (AppScreens card format). Every claim must match a shipping
 feature — captions are App Store metadata (Guideline 2.3).
 
-## 3.0 iPhone and iPad
+## 3.0 iPhone, iPad and iPhone Duo
 
-Capture the Star Family using `ScreenshotTests`. Run `scripts/frame-screenshots.mjs` with the raw Snapshot directory, simulator name and an empty output directory. Check the full-size images before uploading. The Duo set is managed separately.
+Capture the Star Family using `ScreenshotTests`. Run `scripts/frame-screenshots.mjs` with the raw Snapshot directory, simulator name and an empty output directory. Check the full-size images before uploading. For the folded Duo, use the 1398 × 2034 display and the five views in `iphone-duo-1398x2034`. Keep Home and Kid Dashboard first, then number Chores, Family and Stats as 03, 04 and 05. The older open Duo set remains available for reference.
 
 | # | File | Headline | Subtitle |
 |---|------|----------|----------|

@@ -58,7 +58,46 @@ struct SettingsView: View {
 
                 YearReviewSettingsSection(review: yearReview)
 
-                Section("Audio") {
+                Section(header: Text("Subscription").font(.subheadline.weight(.semibold)).foregroundColor(.primary).fixedSize(horizontal: false, vertical: true)) {
+                    if !manager.isPremium {
+                        PurchaseAction(title: String(localized: "Upgrade to Premium"),
+                                       subtitle: String(localized: "Unlimited children, chores & more")) {
+                            paywallSource = "settings_upgrade"
+                            showingPaywall = true
+                        }
+                        PurchaseAction(title: String(localized: "Restore Purchases")) {
+                            Task {
+                                let result = await StoreKitManager.shared.restorePurchases()
+                                restoreMessage = StoreKitManager.restoreMessage(result)
+                            }
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        LabeledContent("Plan", value: manager.subscriptionType.capitalized)
+                        LabeledContent("Children", value: "\(manager.children.count)/\(manager.isPremium ? "∞" : "\(manager.childLimit)")")
+                        LabeledContent("Chores", value: "\(manager.chores.count)/\(manager.isPremium ? "∞" : "\(manager.choreLimit)")")
+                    }
+                    .foregroundStyle(Color(uiColor: .label), Color(uiColor: .label))
+                    .padding(.vertical, 4)
+
+                    // Only Apple-billed subscribers get the sheet; Stripe
+                    // subscribers would see an empty "no subscriptions" page.
+                    if manager.isPremium && hasAppleSubscription {
+                        Button(action: { showingManageSubscriptions = true }) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Manage Subscription")
+                                    .foregroundColor(.choreStarLink)
+                                Text("Change plans or cancel. Billed by Apple.")
+                                    .font(.caption)
+                                    .foregroundColor(.choreStarTextPrimary)
+                            }
+                        }
+                    }
+
+                }
+
+                Section(header: Text("Audio").font(.subheadline.weight(.semibold)).foregroundColor(.primary).fixedSize(horizontal: false, vertical: true)) {
                     Toggle(isOn: $soundManager.isSoundEnabled) {
                         HStack {
                             Image(systemName: soundManager.isSoundEnabled ? "speaker.wave.3.fill" : "speaker.slash.fill")
@@ -73,97 +112,24 @@ struct SettingsView: View {
                     }
                 }
                 
-                Section("Subscription") {
-                    HStack {
-                        Text("Plan")
-                            .foregroundColor(.choreStarTextSecondary)
-                        Spacer()
-                        HStack(spacing: 6) {
-                            Image(systemName: manager.isPremium ? "crown.fill" : "star")
-                                .foregroundColor(manager.isPremium ? .choreStarAccent : .choreStarTextSecondary)
-                            Text(manager.subscriptionType.capitalized)
-                                .fontWeight(.semibold)
-                                .foregroundColor(manager.isPremium ? .choreStarAccent : .choreStarTextPrimary)
-                        }
-                    }
-                    
-                    if !manager.isPremium {
-                        Button(action: { paywallSource = "settings_upgrade"; showingPaywall = true }) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Upgrade to Premium")
-                                        .fontWeight(.semibold)
-                                        .foregroundColor(.choreStarLink)
-                                    Text("Unlimited children, chores & more")
-                                        .font(.caption)
-                                        .foregroundColor(.choreStarTextSecondary)
-                                }
-                                Spacer()
-                                Image(systemName: "crown.fill")
-                                    .foregroundColor(.choreStarAccent)
-                            }
-                        }
-
-                        Button(action: {
-                            Task {
-                                let result = await StoreKitManager.shared.restorePurchases()
-                                restoreMessage = StoreKitManager.restoreMessage(result)
-                            }
-                        }) {
-                            // Body size like the other rows (it was .subheadline).
-                            // AccessibilityAuditTests still lists this row as a known
-                            // "partially unsupported" Dynamic Type finding.
-                            Text("Restore Purchases")
-                                .foregroundColor(.choreStarLink)
-                        }
-                    }
-
-                    // Only Apple-billed subscribers get the sheet; Stripe
-                    // subscribers would see an empty "no subscriptions" page.
-                    if manager.isPremium && hasAppleSubscription {
-                        Button(action: { showingManageSubscriptions = true }) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Manage Subscription")
-                                    .foregroundColor(.choreStarLink)
-                                Text("Change plans or cancel. Billed by Apple.")
-                                    .font(.caption)
-                                    .foregroundColor(.choreStarTextSecondary)
-                            }
-                        }
-                    }
-
-                    HStack {
-                        Text("Children")
-                            .foregroundColor(.choreStarTextSecondary)
-                        Spacer()
-                        Text("\(manager.children.count)/\(manager.isPremium ? "∞" : "\(manager.childLimit)")")
-                            .foregroundColor(.choreStarTextSecondary)
-                    }
-                    
-                    HStack {
-                        Text("Chores")
-                            .foregroundColor(.choreStarTextSecondary)
-                        Spacer()
-                        Text("\(manager.chores.count)/\(manager.isPremium ? "∞" : "\(manager.choreLimit)")")
-                            .foregroundColor(.choreStarTextSecondary)
-                    }
-                }
-                
-                Section("Account") {
-                    HStack {
+                Section(header: Text("Account").font(.subheadline.weight(.semibold)).foregroundColor(.primary).fixedSize(horizontal: false, vertical: true)) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("Email")
-                            .foregroundColor(.choreStarTextSecondary)
-                        Spacer()
+                            .font(.subheadline.weight(.semibold))
                         Text(manager.currentUserEmail ?? "Not signed in")
-                            .foregroundColor(.choreStarTextPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    
+                    .foregroundColor(.primary)
+                    .accessibilityElement(children: .combine)
+
                     Button(action: { showingChangePassword = true }) {
                         HStack {
                             Text("Change Password")
+                                .foregroundColor(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
                             Spacer()
                             Image(systemName: "lock.rotation")
-                                .foregroundColor(.choreStarPrimary)
+                                .foregroundColor(.choreStarLink)
                         }
                     }
 
@@ -180,7 +146,7 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("Family") {
+                Section(header: Text("Family").font(.subheadline.weight(.semibold)).foregroundColor(.primary).fixedSize(horizontal: false, vertical: true)) {
                     NavigationLink {
                         FamilySharingView()
                     } label: {
@@ -416,7 +382,7 @@ struct SettingsView: View {
                     Text("Activity alerts buzz when a kid finishes all chores or a routine. The weekly report emails you each kid's week every Sunday. The daily reminder is a local nudge on this device.")
                 }
 
-                Section("Data") {
+                Section(header: Text("Data").font(.subheadline.weight(.semibold)).foregroundColor(.primary).fixedSize(horizontal: false, vertical: true)) {
                     Button("Refresh Data") {
                         manager.refreshData()
                     }
@@ -489,6 +455,8 @@ struct SettingsView: View {
                     activityPushEnabled = enabled
                 }
             }
+            .tint(.choreStarLink)
+            .clipped()
             .navigationTitle("Settings")
             .task {
                 // Year in Review row (Dec 15 to Jan 31), loaded here because
@@ -1470,5 +1438,43 @@ struct RewardItemRow: View {
         let cents = Int((dollars * 100).rounded())
         guard cents != item.price_cents else { return }
         Task { await manager.updateRewardItemPrice(id: item.id, priceCents: cents) }
+    }
+}
+
+/// Keep purchase actions readable at accessibility sizes. The form proposes
+/// the width, and UIKit measures as many lines as the localized title needs.
+private struct PurchaseAction: UIViewRepresentable {
+    let title: String
+    var subtitle: String? = nil
+    let action: () -> Void
+
+    final class Control: UIButton {
+        var onTap: (() -> Void)?
+        @objc func activate() { onTap?() }
+    }
+
+    func makeUIView(context: Context) -> Control {
+        let button = Control(type: .system)
+        button.contentHorizontalAlignment = .leading
+        button.titleLabel?.numberOfLines = 0
+        button.titleLabel?.lineBreakMode = .byWordWrapping
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.setTitleColor(UIColor(Color.choreStarLink), for: .normal)
+        button.addTarget(button, action: #selector(Control.activate), for: .touchUpInside)
+        return button
+    }
+
+    func updateUIView(_ button: Control, context: Context) {
+        button.onTap = action
+        button.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        button.setTitle([title, subtitle].compactMap { $0 }.joined(separator: "\n"), for: .normal)
+        button.accessibilityLabel = title
+        button.accessibilityHint = subtitle
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Control, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite, let label = uiView.titleLabel else { return nil }
+        let size = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: max(44, ceil(size.height) + 12))
     }
 }

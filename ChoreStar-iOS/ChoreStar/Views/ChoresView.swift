@@ -175,6 +175,31 @@ struct ChoresView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                // Keep search and the segment picker in one layout. The navigation
+                // drawer could cover all three segments during text size changes.
+                if selectedTab == .chores {
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass").accessibilityHidden(true)
+                        TextField("Search chores", text: $searchText)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .submitLabel(.search)
+                        if !searchText.isEmpty {
+                            Button { searchText = "" } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .frame(width: 44, height: 44)
+                            }
+                            .accessibilityLabel("Clear search")
+                        }
+                    }
+                    .foregroundStyle(Color(uiColor: .label))
+                    .padding(.leading, 14)
+                    .padding(.trailing, 4)
+                    .frame(minHeight: 44)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                }
                 Picker("View", selection: $selectedTab) {
                     ForEach(ChoresTab.allCases, id: \.self) { tab in
                         Text(tab.rawValue).tag(tab)
@@ -192,7 +217,7 @@ struct ChoresView: View {
                 switch selectedTab {
                 case .chores:
                     choresContent
-                        .searchable(text: $searchText, prompt: "Search chores")
+                        .scrollDismissesKeyboard(.immediately)
                 case .routines:
                     RoutinesListView()
                 case .week:
@@ -449,7 +474,7 @@ struct ChoreListRow: View {
             Button(action: toggle) {
                 Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 24, weight: .medium))
-                    .foregroundColor(isCompleted ? .choreStarSuccess : Color.choreStarTextSecondary.opacity(0.45))
+                    .foregroundColor(isCompleted ? .choreStarSuccessInk : .choreStarTextPrimary)
                     .symbolEffect(.bounce, value: isCompleted)
                     .animation(.spring(response: 0.35, dampingFraction: 0.65), value: isCompleted)
                     // The 24pt glyph inside Apple's 44pt minimum tap area.
@@ -468,7 +493,7 @@ struct ChoreListRow: View {
 
             Text(chore.name)
                 .font(.body)
-                .foregroundColor(isCompleted ? .choreStarTextSecondary : .choreStarTextPrimary)
+                .foregroundColor(.choreStarTextPrimary)
                 .strikethrough(isCompleted, color: .choreStarTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
@@ -478,7 +503,7 @@ struct ChoreListRow: View {
             if manager.isPerChoreRewardMode {
                 Text(manager.formatMoney(chore.reward))
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                    .foregroundColor(isCompleted ? .choreStarSuccessInk : .choreStarTextSecondary)
+                    .foregroundColor(isCompleted ? .choreStarSuccessInk : .choreStarTextPrimary)
                     // Never wrap an amount ("$0.2 / 5"); the name wraps instead.
                     .fixedSize()
             }
@@ -488,7 +513,7 @@ struct ChoreListRow: View {
             } label: {
                 Image(systemName: "pencil")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.choreStarPrimary)
+                    .foregroundColor(.choreStarLink)
                     .frame(width: 32, height: 32)
                     .background(Color.choreStarPrimary.opacity(0.12))
                     .clipShape(Circle())
@@ -857,18 +882,23 @@ struct ThemeChip: View {
                     .frame(width: 12, height: 12)
                     .accessibilityHidden(true)
                 }
+                if selected {
+                    Image(systemName: "checkmark")
+                        .font(.caption.bold())
+                        .accessibilityHidden(true)
+                }
                 Text(LocalizedStringKey(title))
                     .font(.subheadline.weight(selected ? .semibold : .medium))
                     .lineLimit(1)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .foregroundColor(selected ? pair.ink : .primary)
-            .background(
-                Capsule().fill(selected ? pair.fill : Color(uiColor: .secondarySystemBackground))
-            )
+            .foregroundStyle(Color(uiColor: .label))
+            .background {
+                Capsule().fill(Color(uiColor: .systemBackground))
+            }
             .overlay(
-                Capsule().strokeBorder(selected ? Color.clear : Color.choreStarTextSecondary.opacity(0.18), lineWidth: 1)
+                Capsule().strokeBorder(selected ? pair.ink : Color.choreStarTextSecondary.opacity(0.3), lineWidth: selected ? 2 : 1)
             )
         }
         .buttonStyle(PlainButtonStyle())

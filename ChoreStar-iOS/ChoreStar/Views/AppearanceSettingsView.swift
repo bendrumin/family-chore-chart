@@ -145,17 +145,19 @@ struct AppearanceSummaryRow: View {
                         : AnyShapeStyle(themeManager.activeTheme?.gradient ?? Color.choreStarGradient)
                 )
                 .frame(width: 32, height: 32)
-                .overlay(
-                    Text(themeManager.activeTheme?.emoji ?? "")
-                        .font(.system(size: 15))
-                )
+                .overlay {
+                    if let emoji = themeManager.activeTheme?.emoji, !emoji.isEmpty {
+                        Text(emoji).font(.body)
+                    }
+                }
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Appearance")
                     .foregroundColor(.choreStarTextPrimary)
                 Text(summary)
                     .font(.caption)
-                    .foregroundColor(.choreStarTextSecondary)
-                    .lineLimit(1)
+                    .foregroundColor(.choreStarTextPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 2)

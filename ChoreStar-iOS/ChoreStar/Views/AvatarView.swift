@@ -60,27 +60,25 @@ struct PhotoAvatarImage: View {
 
 /// The colour-plus-initials fallback, shared by every avatar path.
 struct InitialsAvatar: View {
-    @ScaledMetric(relativeTo: .body) private var initialScale: CGFloat = 0.4
     let child: Child
     let size: CGFloat
 
     var body: some View {
+        let background = Color.fromString(child.avatarColor)
         Circle()
-            .fill(
-                LinearGradient(
-                    colors: [Color.fromString(child.avatarColor), Color.fromString(child.avatarColor).opacity(0.8)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+            .fill(background)
             .frame(width: size, height: size)
-            .overlay(
+            .overlay {
                 Text(child.initials)
-                    .font(.system(size: size * initialScale, weight: .bold, design: .rounded))
+                    .font(.system(size < 40 ? .caption : size < 60 ? .body : .title, design: .rounded, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
-                    .foregroundColor(.white)
-            )
+                    .foregroundColor(background.avatarInk)
+                    .padding(3)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(child.name))
+            .accessibilityAddTraits(.isImage)
     }
 }
 

@@ -248,6 +248,11 @@ extension Color {
         return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
     }
 
+    /// Initials sit on arbitrary family-selected colors, including midtones.
+    var avatarInk: Color {
+        contrastRatio(with: .white) >= contrastRatio(with: .black) ? .white : .black
+    }
+
     /// Moves this colour away from `background` in 5% steps until it reads at `target` (WCAG AA by default).
     func ensuringReadable(on background: Color, target: Double = 4.5) -> Color {
         if contrastRatio(with: background) >= target { return self }

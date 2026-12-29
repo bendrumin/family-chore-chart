@@ -429,7 +429,7 @@ struct YearReviewCard: View {
                         .foregroundColor(.white)
                     Text(review.summary)
                         .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundColor(.white)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
@@ -467,7 +467,7 @@ struct YearReviewCard: View {
         .background(
             // The family's theme, like Home's hero: AA-safe under white text,
             // brand indigo to purple when no theme is set.
-            theme.gradient
+            theme.gradient.overlay(Color.black.opacity(0.12))
         )
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .contain)
@@ -510,7 +510,7 @@ struct YearReviewSettingsSection: View {
                                 .foregroundColor(.primary)
                             Text("See your year")
                                 .font(.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.primary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
