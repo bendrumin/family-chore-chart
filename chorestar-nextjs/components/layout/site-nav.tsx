@@ -83,8 +83,10 @@ export function SiteNav() {
           <div className="flex items-center gap-2 lg:gap-3">
             {isLoggedIn === false && (
               <div className="hidden md:flex items-center gap-3 lg:gap-6 text-sm font-semibold text-gray-700 dark:text-gray-200">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a plain <a> keeps the #anchor scroll across pages (363914c) */}
                 <a href="/#features">Features</a>
                 <Link href="/themes">Themes</Link>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a plain <a> keeps the #anchor scroll across pages (363914c) */}
                 <a href="/#pricing">Pricing</a>
                 <Resources />
               </div>

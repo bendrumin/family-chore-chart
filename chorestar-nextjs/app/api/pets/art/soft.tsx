@@ -5,6 +5,9 @@ import type { PetSpecies, PetStage } from '@/lib/pets/catalog'
 import type { PetEquipped } from '@/lib/pets/unlocks'
 import { svgToString } from '@/lib/pets/svg-string'
 
+// sharp's types are `export =`, so its namespace isn't reachable through the default import.
+type OverlayOptions = Parameters<ReturnType<typeof sharp>['composite']>[0][number]
+
 // The route validates species against the catalog before any filesystem access.
 export async function softPortrait(species: PetSpecies, stage: PetStage, equipped: Partial<PetEquipped>, star: boolean, size: number) {
   const width = Math.round(size * portraitScale(equipped.hat, stage))
@@ -17,7 +20,7 @@ export async function softPortrait(species: PetSpecies, stage: PetStage, equippe
       <PortraitBackdrop uid="bg" habitat={equipped.habitat} star={star}/>
     </svg>
   )
-  const layers: sharp.OverlayOptions[] = [{ input: portrait, top, left }]
+  const layers: OverlayOptions[] = [{ input: portrait, top, left }]
   if (equipped.hat || equipped.accessory) {
     const wardrobe = svgToString(
       <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size}>
