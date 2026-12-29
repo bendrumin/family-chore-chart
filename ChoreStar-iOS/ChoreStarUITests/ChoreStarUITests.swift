@@ -134,8 +134,12 @@ final class ChoreStarUITests: XCTestCase {
             let tab = tabButton(tabName)
             XCTAssertTrue(tab.waitForExistence(timeout: 5), "Missing tab: \(tabName)")
             tab.tap()
+            // Free accounts see the analytics gate, Premium families see history.
+            // SwiftUI can expose the title as the navigation bar identifier only.
+            let reached = app.navigationBars[expectedTitle].waitForExistence(timeout: 5)
+                || (tabName == "Stats" && app.navigationBars["Stats"].waitForExistence(timeout: 5))
             XCTAssertTrue(
-                app.navigationBars[expectedTitle].waitForExistence(timeout: 5),
+                reached,
                 "Tab \(tabName) should show '\(expectedTitle)' navigation title"
             )
         }
@@ -151,7 +155,7 @@ final class ChoreStarUITests: XCTestCase {
 
         // Further down Settings since Appearance moved to its own screen; the
         // list builds rows lazily, so scroll until it exists.
-        let familyRow = app.staticTexts["Family Sharing & Kid Login"].firstMatch
+        let familyRow = app.buttons["settings.familySharing"].firstMatch
         for _ in 0..<6 where !familyRow.waitForExistence(timeout: 1) {
             app.swipeUp()
         }

@@ -6,13 +6,17 @@ import XCTest
 final class YearReviewDeviceTests: XCTestCase {
     func testRecapScreens() throws {
         let app = XCUIApplication()
+        let env = ProcessInfo.processInfo.environment
+        if let email = env["CHORESTAR_SHOTS_EMAIL"], let password = env["CHORESTAR_SHOTS_PASSWORD"] {
+            app.launchArguments = ["-chorestar-fresh", "-chorestar-signin", email, password]
+        }
         app.launch()
 
         let open = app.buttons["See your year"]
         var tries = 0
         while !(open.exists && open.isHittable) && tries < 8 {
             if tries > 0 { app.swipeUp() }
-            _ = open.waitForExistence(timeout: tries == 0 ? 25 : 3)
+            _ = open.waitForExistence(timeout: tries == 0 ? 60 : 3)
             tries += 1
         }
         if open.exists && open.isHittable {

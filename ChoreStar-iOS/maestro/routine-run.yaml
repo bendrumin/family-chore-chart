@@ -4,8 +4,8 @@ appId: com.chorestar.ChoreStar
 ---
 # App is already foregrounded on the kid dashboard — do NOT relaunch here;
 # this flow runs while simctl recordVideo is rolling.
-- extendedWaitUntil:
-    visible: "Morning Routine"
+- scrollUntilVisible:
+    element: "Morning Routine"
     timeout: 20000
 
 - tapOn: "Morning Routine"

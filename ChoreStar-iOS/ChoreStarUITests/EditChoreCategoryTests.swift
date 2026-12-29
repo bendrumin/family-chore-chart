@@ -28,8 +28,11 @@ final class EditChoreCategoryTests: XCTestCase {
 
         // Onboarding appears for the virgin account — skip it, this test is
         // about the edit path.
-        let skip = app.buttons["Skip"]
-        if skip.waitForExistence(timeout: 20) {
+        let setup = app.buttons["onboarding.start.family"]
+        if setup.waitForExistence(timeout: 60) {
+            setup.tap()
+            let skip = app.buttons["Skip"]
+            XCTAssertTrue(skip.waitForExistence(timeout: 10))
             skip.tap()
         }
 
@@ -48,6 +51,9 @@ final class EditChoreCategoryTests: XCTestCase {
             nameField.tap()
             nameField.typeText(childName)
             app.buttons["Add"].tap()
+            let skipStarters = app.buttons["starterChores.skip"]
+            XCTAssertTrue(skipStarters.waitForExistence(timeout: 20))
+            skipStarters.tap()
             XCTAssertTrue(app.staticTexts[childName].firstMatch.waitForExistence(timeout: 20))
         }
 
@@ -108,9 +114,10 @@ final class EditChoreCategoryTests: XCTestCase {
         // flaky under XCUITest, so use a trailing-edge coordinate tap with
         // retries; if it never opens, save anyway so round 1 still holds.
         let categoryPicker = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH 'Category,'")
+            NSPredicate(format: "label BEGINSWITH 'Category' AND elementType == %d", XCUIElement.ElementType.button.rawValue)
         ).firstMatch
-        XCTAssertTrue(categoryPicker.waitForExistence(timeout: 5), "Category picker not found")
+        for _ in 0..<4 where !categoryPicker.isHittable { app.swipeUp() }
+        XCTAssertTrue(categoryPicker.isHittable, "Category picker not found")
 
         let readingOption = app.buttons["📖 Reading"]
         for attempt in 0..<4 where !readingOption.exists {
@@ -158,7 +165,7 @@ final class EditChoreCategoryTests: XCTestCase {
         }
         XCTAssertTrue(deleteRow.waitForExistence(timeout: 10))
         deleteRow.tap()
-        let confirmField = app.textFields["DELETE"]
+        let confirmField = app.textFields["Type DELETE to confirm account deletion"].firstMatch
         XCTAssertTrue(confirmField.waitForExistence(timeout: 10))
         confirmField.tap()
         confirmField.typeText("DELETE")

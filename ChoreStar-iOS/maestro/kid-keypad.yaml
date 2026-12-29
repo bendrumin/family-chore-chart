@@ -1,0 +1,26 @@
+# Start signed out, with no remembered family. Never submit the sample PIN.
+appId: com.chorestar.ChoreStar
+---
+- launchApp
+- scrollUntilVisible:
+    element: ".*I'm a Kid.*"
+    timeout: 20000
+- tapOn: ".*I'm a Kid.*"
+- extendedWaitUntil:
+    visible: "Family code"
+    timeout: 10000
+- tapOn: "Family code"
+- inputText: "sample01"
+- tapOn: ".*Next.*"
+- extendedWaitUntil:
+    visible: "Enter your secret PIN"
+    timeout: 10000
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- assertNotVisible: "Go!"
+- tapOn: "4"
+- scrollUntilVisible:
+    element: "Go!"
+    timeout: 10000
+- assertVisible: "Go!"

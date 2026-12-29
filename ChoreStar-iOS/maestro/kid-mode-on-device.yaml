@@ -24,6 +24,7 @@ appId: com.chorestar.ChoreStar
 - extendedWaitUntil:
     visible: "Exit kid mode"
     timeout: 20000
+- assertVisible: "Hi, Maya!.*"
 - tapOn: "Exit kid mode"
 - extendedWaitUntil:
     visible: "Home"

@@ -47,5 +47,6 @@ appId: com.chorestar.ChoreStar
 
 # Kid dashboard shows a greeting; wait for it to load.
 - extendedWaitUntil:
-    visible: ".*Hi.*"
+    visible: "Hi, .+!.*"
     timeout: 20000
+- assertVisible: "Sign out"

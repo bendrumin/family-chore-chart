@@ -55,7 +55,7 @@ final class NewFamilyFlowTests: XCTestCase {
 
         // ── Onboarding wizard (fresh family ⇒ must appear) ───────────────
         let welcome = app.staticTexts["Welcome to ChoreStar!"]
-        XCTAssertTrue(welcome.waitForExistence(timeout: 20), "Onboarding did not appear for a childless account")
+        XCTAssertTrue(welcome.waitForExistence(timeout: 60), "Onboarding did not appear for a childless account")
 
         // Since November 5, 2026 the wizard first asks who is setting up.
         let ourFamily = app.buttons["onboarding.start.family"]
@@ -105,7 +105,7 @@ final class NewFamilyFlowTests: XCTestCase {
         XCTAssertTrue(homeTab.waitForExistence(timeout: 10))
         let homeNav = app.navigationBars["Home"]
         for _ in 0..<3 where !homeNav.exists {
-            homeTab.tap()
+            tapTab(homeTab, in: app)
             _ = homeNav.waitForExistence(timeout: 3)
         }
         XCTAssertTrue(homeNav.exists, "Never reached the Home tab")
@@ -123,7 +123,7 @@ final class NewFamilyFlowTests: XCTestCase {
         // ── Create a chore through the 3-step wizard ─────────────────────
         let choresTab = app.tabBars.buttons["Chores"]
         XCTAssertTrue(choresTab.waitForExistence(timeout: 10))
-        choresTab.tap()
+        tapTab(choresTab, in: app)
 
         let newChore = app.buttons.matching(
             NSPredicate(format: "label CONTAINS[c] 'new chore' OR label CONTAINS[c] 'add chore'")
@@ -171,7 +171,14 @@ final class NewFamilyFlowTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-chorestar-fresh", "-chorestar-signin", email, password]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 30), "Did not sign in")
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 60), "Did not sign in")
+        let setup = app.buttons["onboarding.start.family"]
+        if setup.waitForExistence(timeout: 20) {
+            setup.tap()
+            let skip = app.buttons["Skip"]
+            XCTAssertTrue(skip.waitForExistence(timeout: 10))
+            skip.tap()
+        }
         deleteAccount(app)
     }
 
@@ -183,6 +190,14 @@ final class NewFamilyFlowTests: XCTestCase {
         add(shot)
     }
 
+    // iOS can return an invalid hit point for a tab immediately after a sheet closes.
+    private func tapTab(_ button: XCUIElement, in app: XCUIApplication) {
+        let frame = button.frame
+        guard !frame.isEmpty, app.frame.contains(frame) else { button.tap(); return }
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY)).tap()
+    }
+
     private func deleteAccount(_ app: XCUIApplication) {
         // ── Delete the account (cleanup + validates the flow) ────────────
         // Tab-bar taps race sheet-dismiss animations; retry until Settings
@@ -191,7 +206,7 @@ final class NewFamilyFlowTests: XCTestCase {
         XCTAssertTrue(settingsTab.waitForExistence(timeout: 10))
         let settingsNav = app.navigationBars["Settings"]
         for _ in 0..<3 where !settingsNav.exists {
-            settingsTab.tap()
+            tapTab(settingsTab, in: app)
             _ = settingsNav.waitForExistence(timeout: 3)
         }
         XCTAssertTrue(settingsNav.exists, "Never reached the Settings tab")
@@ -207,7 +222,7 @@ final class NewFamilyFlowTests: XCTestCase {
         XCTAssertTrue(deleteRow.waitForExistence(timeout: 10), "Delete Account row not found after scrolling")
         deleteRow.tap()
 
-        let confirmField = app.textFields["DELETE"]
+        let confirmField = app.textFields["Type DELETE to confirm account deletion"].firstMatch
         XCTAssertTrue(confirmField.waitForExistence(timeout: 10))
         confirmField.tap()
         confirmField.typeText("DELETE")

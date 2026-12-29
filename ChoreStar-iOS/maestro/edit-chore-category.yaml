@@ -31,13 +31,16 @@ appId: com.chorestar.ChoreStar
 - tapOn: "Edit"
 - assertVisible: "Edit Chore"
 
-# The moment of truth: open the category menu and pick a different value.
-# The menu picker exposes only its "Category" label (index 0 is the section
-# header); tapping the row label opens the menu.
-# Tap the value/chevron side of the Category row to open the menu.
-# (Maestro text matching is whole-string regex — include the emoji.)
+# The schedule and photo options can push Category below the fold.
+- scrollUntilVisible:
+    element:
+      text: "Category.*"
+      index: 1
+    direction: DOWN
+    timeout: 15000
 - tapOn:
-    point: "76%,81%"
+    text: "Category.*"
+    index: 1
 - assertVisible: ".*Reading.*"
 - tapOn: "📖 Reading"
 - tapOn: "Save"
