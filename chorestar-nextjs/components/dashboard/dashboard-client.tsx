@@ -59,6 +59,7 @@ import { YearReviewCard } from '@/components/dashboard/year-review-card'
 import { FreshStartCard } from '@/components/dashboard/fresh-start-card'
 import { FreshStartModal } from '@/components/dashboard/fresh-start-modal'
 import { applyThemeMode, clearStoredThemeMode, clearStoredThemeVars } from '@/lib/utils/theme-mode'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 export function DashboardClient({ initialUser, initialProfile, effectiveUserId, isSharedMember, isAdmin }: {
   initialUser: any
@@ -874,7 +875,7 @@ function DashboardContent({
                         key={`chores-${selectedChildId}-${choresVersion}`}
                         childId={selectedChildId}
                         userId={effectiveUserId}
-                        iconTint={children.find((c: Child) => c.id === selectedChildId)?.avatar_color}
+                        iconTint={avatarHex(children.find((c: Child) => c.id === selectedChildId)?.avatar_color) ?? undefined}
                         childName={children.find((c: Child) => c.id === selectedChildId)?.name}
                         addChoreRequest={addChoreRequest}
                       />

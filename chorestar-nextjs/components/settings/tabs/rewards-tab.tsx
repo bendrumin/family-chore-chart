@@ -15,6 +15,7 @@ import { isPremium } from '@/lib/utils/subscription'
 import type { Database } from '@/lib/supabase/database.types'
 import type { Child } from '@/lib/types'
 import { MoneySection } from '@/components/settings/money/money-section'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 /** Open Settings › Billing for the goal cap (the dashboard logs the paywall source). */
 function openGoalPaywall() {
@@ -441,7 +442,7 @@ function ChildGoalRow({
   return (
     <div className="rounded-xl border p-4 space-y-3" style={{ background: 'var(--card-bg)', borderColor: 'hsl(var(--border))' }}>
       <div className="flex items-center justify-between gap-3">
-        <div className="font-bold" style={{ color: child.avatar_color || 'var(--text-primary)' }}>{child.name}</div>
+        <div className="font-bold" style={{ color: avatarHex(child.avatar_color) || 'var(--text-primary)' }}>{child.name}</div>
         <div className="text-sm font-semibold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
           {owedCents === undefined ? '' : `${formatMoney(owed, currency)} ${fromSave ? 'in Save' : 'unspent'}`}
         </div>

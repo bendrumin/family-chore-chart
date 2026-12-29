@@ -19,6 +19,7 @@ import { getRoutineIcon } from '@/lib/constants/routine-icons';
 import { useKidT, useKidTemplateString } from '@/lib/i18n/kid';
 import { isOnVacation, type VacationWindow } from '@/lib/utils/schedule';
 import { kidLoginPath } from '@/lib/kid/remembered-family';
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 interface ChildData {
   id: string;
@@ -166,7 +167,7 @@ export default function KidDashboardPage({ params }: { params: Promise<{ childId
               <div
                 className="size-12 shrink-0 rounded-full flex items-center justify-center text-3xl font-black text-white ring-4 ring-white/30 shadow-lg sm:size-20 sm:text-4xl"
                 style={{
-                  backgroundColor: child.avatar_color || '#6366f1',
+                  backgroundColor: avatarHex(child.avatar_color) || '#6366f1',
                   backgroundImage: imageUrl ? `url(${imageUrl})` : undefined,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
@@ -225,7 +226,7 @@ export default function KidDashboardPage({ params }: { params: Promise<{ childId
             {kidToken && !onVacationToday && (
               <KidChores
                 kidToken={kidToken}
-                iconTint={child.avatar_color}
+                iconTint={avatarHex(child.avatar_color) ?? undefined}
                 onChanged={() => setStatsVersion(v => v + 1)}
               />
             )}

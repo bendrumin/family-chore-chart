@@ -9,6 +9,7 @@ import { Plus, Edit3 } from 'lucide-react'
 import { AddChildModal } from './add-child-modal'
 import { EditChildModal } from './edit-child-modal'
 import type { Database } from '@/lib/supabase/database.types'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 type Child = Database['public']['Tables']['children']['Row']
 
@@ -95,9 +96,9 @@ export function ChildList({ children, selectedChildId, onSelectChild, onRefresh 
                   <div
                     className="w-14 h-14 rounded-lg flex items-center justify-center text-white text-xl font-bold overflow-hidden shadow-sm transition-all duration-300"
                     style={{
-                      backgroundColor: child.avatar_color || '#6366f1',
-                      background: child.avatar_color
-                        ? `linear-gradient(180deg, ${child.avatar_color} 0%, ${child.avatar_color}dd 100%)`
+                      backgroundColor: avatarHex(child.avatar_color) || '#6366f1',
+                      background: avatarHex(child.avatar_color)
+                        ? `linear-gradient(180deg, ${avatarHex(child.avatar_color)} 0%, ${avatarHex(child.avatar_color)}dd 100%)`
                         : 'linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%)'
                     }}
                   >

@@ -7,6 +7,7 @@ import { ChildAvatarContent } from '@/components/children/child-avatar-content'
 import { formatMoney } from '@/lib/constants/currencies'
 import { parseLocalDate } from '@/lib/utils/date-helpers'
 import type { Database } from '@/lib/supabase/database.types'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 type Child = Database['public']['Tables']['children']['Row']
 
@@ -51,7 +52,7 @@ function HeroRing({ done, total, child, resting }: { done: number; total: number
   const R = 31
   const C = 2 * Math.PI * R
   const p = total > 0 ? done / total : 0
-  const color = child.avatar_color || 'var(--primary-fill)'
+  const color = avatarHex(child.avatar_color) || 'var(--primary-fill)'
   return (
     <div className={`relative h-[64px] w-[64px] sm:h-[72px] sm:w-[72px] ${resting ? 'opacity-[0.85]' : ''}`}>
       {!resting && (

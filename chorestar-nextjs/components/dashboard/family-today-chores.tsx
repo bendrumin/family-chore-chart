@@ -10,6 +10,7 @@ import { useSettings } from '@/lib/contexts/settings-context'
 import { ChevronRight, Columns2, Columns3, Rows3, Star } from 'lucide-react'
 import type { TodaySnapshot } from '@/lib/hooks/use-today-snapshot'
 import type { Child, Chore } from '@/lib/types'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 /** How many columns each child's chore grid uses (md+). Mobile stays 1. */
 type ColumnLayout = '1' | '2' | '3'
@@ -180,7 +181,7 @@ export function FamilyTodayChores({ children, today, onOpenWeek }: {
                 aria-label={`View ${child.name}’s week, ${done} of ${total} done`}
                 className="mb-3 flex w-full items-center gap-3 rounded-xl text-start">
                 <span aria-hidden className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full font-bold text-white"
-                  style={{ background: child.avatar_color || 'var(--primary-fill)' }}>
+                  style={{ background: avatarHex(child.avatar_color) || 'var(--primary-fill)' }}>
                   <ChildAvatarContent child={child} name={child.name} />
                 </span>
                 <span className="min-w-0 flex-1 break-words text-lg font-extrabold">{child.name}</span>
@@ -206,7 +207,7 @@ export function FamilyTodayChores({ children, today, onOpenWeek }: {
                   currencyCode={settings?.currency_code}
                   onRefresh={today.refresh}
                   childName={child.name}
-                  iconTint={child.avatar_color}
+                  iconTint={avatarHex(child.avatar_color) ?? undefined}
                 />
               ))}
             </div>

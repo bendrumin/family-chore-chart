@@ -22,6 +22,7 @@ import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend, Cell,
 } from 'recharts'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 type Child = Database['public']['Tables']['children']['Row']
 type Chore = Database['public']['Tables']['chores']['Row']
@@ -146,7 +147,7 @@ export function InsightsTab() {
         return {
           name: child.name,
           rate,
-          color: child.avatar_color || CHILD_COLORS[idx % CHILD_COLORS.length],
+          color: avatarHex(child.avatar_color) || CHILD_COLORS[idx % CHILD_COLORS.length],
         }
       })
       setChildComparison(childBars)

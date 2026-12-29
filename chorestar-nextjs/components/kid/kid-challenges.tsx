@@ -8,6 +8,7 @@ import { formatMoney } from '@/lib/constants/currencies'
 import { playSound } from '@/lib/utils/sound'
 import { useKidT, type KidKey } from '@/lib/i18n/kid'
 import type { ChallengePhase } from '@/lib/challenges/progress'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 /**
  * Family challenges in kid mode (Premium, migration 031): the team goal the
@@ -205,7 +206,7 @@ export function KidChallenges({ kidToken, refreshKey = 0 }: { kidToken: string; 
                   >
                     <span
                       className="w-10 h-10 shrink-0 rounded-full grid place-items-center text-xl font-black text-white"
-                      style={{ backgroundColor: m.avatarColor || '#6366f1' }}
+                      style={{ backgroundColor: avatarHex(m.avatarColor) || '#6366f1' }}
                       aria-hidden
                     >
                       {m.avatarEmoji || m.name.charAt(0).toUpperCase()}

@@ -16,6 +16,7 @@ import { CHALLENGE_TEMPLATES, type ChallengeTemplate } from '@/lib/challenges/te
 import { CHALLENGE_COLUMNS, loadChallengeInputs, sortChallenges, withProgress, type ChallengeWithProgress } from '@/lib/challenges/data'
 import { contributionLabel, describeTarget, type ChallengeRow } from '@/lib/challenges/progress'
 import type { Child } from '@/lib/types'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 const ChallengeBuilderModal = dynamic(
   () => import('@/components/challenges/challenge-builder-modal').then(m => ({ default: m.ChallengeBuilderModal })),
@@ -140,7 +141,7 @@ export function FamilyChallengesCard({
   }, [wonKey])
 
   const kidName = (id: string) => kids.find(k => k.id === id)?.name ?? 'A kid'
-  const kidColor = (id: string) => kids.find(k => k.id === id)?.avatar_color ?? null
+  const kidColor = (id: string) => avatarHex(kids.find(k => k.id === id)?.avatar_color)
 
   const deliver = async (item: ChallengeWithProgress) => {
     const { challenge } = item

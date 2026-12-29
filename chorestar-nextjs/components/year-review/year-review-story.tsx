@@ -13,6 +13,7 @@ import { ChoreIcon } from '@/components/ui/chore-icon'
 import { formatMoney } from '@/lib/constants/currencies'
 import { ROUTINE_ICONS, type RoutineIconKey } from '@/lib/constants/routine-icons'
 import { familyTitle, MONTHS, WEEKDAYS, type FamilyYear, type KidYear, type Ranked } from '@/lib/year-review/compute'
+import { avatarHex } from '@/lib/utils/avatar-color'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`
 
@@ -32,7 +33,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function KidCard({ kid, money }: { kid: KidYear; money: (c: number) => string }) {
-  const tint = kid.avatarColor ?? '#5e61e5'
+  const tint = avatarHex(kid.avatarColor) ?? '#5e61e5'
   const stats: [string, string][] = []
   if (kid.earnedCents > 0) stats.push(['Earned', money(kid.earnedCents)])
   if (kid.bestStreak > 1) stats.push(['Best streak', plural(kid.bestStreak, 'day')])
