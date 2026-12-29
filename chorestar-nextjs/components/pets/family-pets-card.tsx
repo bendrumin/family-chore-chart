@@ -35,7 +35,7 @@ const MOOD_LABEL: Record<PetMood, string> = {
   relaxed: 'Relaxed: nothing due',
 }
 
-export function FamilyPetsCard({ refreshKey, className }: { refreshKey?: unknown; className?: string }) {
+export function FamilyPetsCard({ refreshKey, className, customize }: { customize: (childId: string) => void; refreshKey?: unknown; className?: string }) {
   const { data, unavailable } = useFamilyPets(refreshKey)
   const androidShell = useAndroidShell()
 
@@ -74,33 +74,37 @@ export function FamilyPetsCard({ refreshKey, className }: { refreshKey?: unknown
           return (
             <li
               key={childId}
-              className="flex items-center gap-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 p-2"
+              className="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 p-2"
             >
-              {p.adopted && p.species ? (
-                <PetPortrait
-                  species={p.species}
-                  stage={p.stage}
-                  star={p.star}
-                  equipped={p.equipped}
-                  size={56}
-                  title={`${childName}'s pet ${p.name}`}
-                />
-              ) : (
-                <PetArt species="pup" stage="baby" size={56} animated={false} className="shrink-0 opacity-40 grayscale" />
-              )}
-              <div className="min-w-0">
-                <p className="text-sm font-bold truncate text-gray-900 dark:text-gray-100">{childName}</p>
-                {p.adopted ? (
-                  <>
-                    <p className="text-xs font-semibold truncate text-gray-600 dark:text-gray-300">
-                      {p.name} · Lv {p.level} {p.star ? 'Star' : STAGE_LABEL[p.stage]}
-                    </p>
-                    <p className="text-xs truncate text-gray-500 dark:text-gray-400">{MOOD_LABEL[p.mood]}</p>
-                  </>
+              <button type="button" className="flex w-full items-center gap-2 rounded-lg text-left hover:bg-white dark:hover:bg-gray-700"
+                aria-label={`${p.adopted ? 'Customize' : 'Adopt'} pet for ${childName}`} onClick={() => customize(childId)}>
+                {p.adopted && p.species ? (
+                  <PetPortrait
+                    species={p.species}
+                    stage={p.stage}
+                    star={p.star}
+                    equipped={p.equipped}
+                    size={56}
+                    title={`${childName}'s pet ${p.name}`}
+                  />
                 ) : (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Adopts one from kid login</p>
+                  <PetArt species="pup" stage="baby" size={56} animated={false} className="shrink-0 opacity-40 grayscale" />
                 )}
-              </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold truncate text-gray-900 dark:text-gray-100">{childName}</p>
+                  {p.adopted ? (
+                    <>
+                      <p className="text-xs font-semibold truncate text-gray-600 dark:text-gray-300">
+                        {p.name} · Lv {p.level} {p.star ? 'Star' : STAGE_LABEL[p.stage]}
+                      </p>
+                      <p className="text-xs truncate text-gray-500 dark:text-gray-400">{MOOD_LABEL[p.mood]}</p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Choose a companion</p>
+                  )}
+                  <span className="text-xs font-bold text-[var(--primary)]">{p.adopted ? 'Customize' : 'Adopt pet'}</span>
+                </div>
+              </button>
             </li>
           )
         })}

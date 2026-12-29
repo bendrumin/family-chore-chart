@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Backpack, BedDouble, Check, Dog, Star } from 'lucide-react'
+import { ChoreCheck } from '@/components/ui/chore-check'
+import { Backpack, BedDouble, Dog, Star } from 'lucide-react'
 import { PetPortrait } from '@/components/pets/pet-portrait'
 
 const chores = [
@@ -16,7 +17,7 @@ export function ChoreDemo() {
   const count = done.filter(Boolean).length
   const complete = count === chores.length
   return (
-    <section aria-label="Try a sample chore chart" className="lg:col-start-2 lg:row-span-2 lg:row-start-1 mx-auto min-w-0 w-full max-w-lg rounded-[2rem] bg-white p-3 shadow-xl shadow-indigo-950/10 ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/10">
+    <section aria-label="Try a sample chore chart" className="lg:col-start-2 lg:row-span-2 lg:row-start-1 mx-auto min-w-0 w-full max-w-lg lg:me-0 rounded-[2rem] bg-white p-3 shadow-xl shadow-indigo-950/10 ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/10">
       <div
         className="sample-heading relative isolate overflow-hidden rounded-[1.5rem] p-5 sm:p-7"
         style={{
@@ -37,21 +38,19 @@ export function ChoreDemo() {
           <PetPortrait title="" species="pup" stage="kid" size={144} equipped={complete ? { accessory: 'bowtie' } : {}}/>
         </div>
       </div>
-      <div className="sample-chores px-3 pb-1 sm:px-5">
-        <h2 className="mb-1 mt-5 text-sm font-bold text-indigo-700 dark:text-indigo-200">Try checking off a chore</h2>
+      <div className="sample-chores space-y-2">
+        <h2 className="mx-2 mb-3 mt-5 text-sm font-bold text-indigo-700 dark:text-indigo-200">Try checking off a chore</h2>
         {chores.map(({ name, Icon, tint }, index) => (
           <button
             key={name}
             type="button"
             aria-pressed={done[index]}
             onClick={() => setDone(prev => prev.map((value, i) => index === i ? !value : value))}
-            className="flex w-full items-center gap-3 border-b border-gray-100 py-3 text-start font-bold text-gray-900 last:border-0 dark:border-gray-700 dark:text-white"
+            className="chore-row font-bold text-gray-900 dark:text-white"
           >
-            <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tint}`}><Icon size={23} aria-hidden /></span>
-            <span className={done[index] ? 'text-gray-500 line-through dark:text-gray-300' : ''}>{name}</span>
-            <span className={`ms-auto grid size-7 shrink-0 place-items-center rounded-full ${done[index] ? 'bg-emerald-700 text-white' : 'border-2 border-gray-300 dark:border-gray-500'}`}>
-              {done[index] && <Check size={18} strokeWidth={3} aria-hidden />}
-            </span>
+            <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tint}`}><Icon size={23} aria-hidden /></span>
+            <span className={`min-w-0 flex-1 break-words ${done[index] ? 'text-gray-600 line-through dark:text-gray-300' : ''}`}>{name}</span>
+            <ChoreCheck done={done[index]} />
           </button>
         ))}
       </div>

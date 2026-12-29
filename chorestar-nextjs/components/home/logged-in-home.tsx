@@ -35,15 +35,16 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
       <AmbientBackground />
       <SiteNav />
 
-      <main id="main-content" className="relative container mx-auto px-4 py-10 max-w-5xl">
+      <main id="main-content" className="relative family-frame flex flex-col gap-5 py-4 sm:gap-6 sm:py-6">
         <FamilyBanner
+          familyLayout
           label="ChoreStar"
           title={<Greeting familyName={familyName} />}
           description="Welcome home. What would you like to do?"
         />
 
         {/* Quick Actions */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <QuickAction
             href="/dashboard"
             icon={<LayoutDashboard className="w-6 h-6" />}
@@ -72,7 +73,7 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-10">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           <div className="bg-white dark:bg-gray-800 rounded-xl p-1.5 py-4 sm:p-5 border border-gray-200 dark:border-gray-700 text-center">
             <Users className="w-6 h-6 mx-auto mb-2 text-[var(--primary)]" />
             <div className="text-sm sm:text-2xl font-black text-gray-900 dark:text-white">{childCount}</div>
@@ -94,7 +95,7 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
 
         {/* iOS App — live on the App Store (never promoted inside the Android shell) */}
         <HideOnAndroidShell>
-        <div id="ios-app" className="bg-white dark:bg-gray-800 rounded-2xl border-2 border-[color-mix(in_srgb,var(--primary)_30%,transparent)] p-6 mb-10 shadow-lg">
+        <div id="ios-app" className="bg-white dark:bg-gray-800 rounded-2xl border-2 border-[color-mix(in_srgb,var(--primary)_30%,transparent)] p-6 shadow-lg">
           <div className="flex items-start gap-4">
             <div className="text-4xl shrink-0">🎉</div>
             <div className="flex-1 min-w-0">
@@ -132,7 +133,7 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
         {!isPremium && (
           <HideOnAndroidShell>
             <div
-              className="rounded-2xl p-8 text-white text-center mb-10"
+              className="rounded-2xl p-8 text-white text-center"
               style={ACCENT_SURFACE_STYLE}
             >
               <Sparkles className="w-8 h-8 mx-auto mb-3 opacity-90" />
@@ -152,7 +153,7 @@ export function LoggedInHome({ familyName, subscriptionTier, childCount }: Logge
         )}
 
         {/* Helpful Links */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-10">
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
           <h3 className="font-bold text-gray-900 dark:text-white mb-4">Helpful Resources</h3>
           <div className="grid sm:grid-cols-2 gap-3">
             <ResourceLink href="/how-to#add-child" label="How to add a child" />

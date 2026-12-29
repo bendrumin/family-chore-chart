@@ -201,7 +201,7 @@ export default async function HomePage() {
       <SiteNav />
 
       <main id="main-content">
-      <div className="container mx-auto px-4 py-8 sm:py-12">
+      <div className="family-frame py-8 sm:py-12">
 
         <HomeHero />
         <div className="mx-auto mb-14 max-w-4xl">
@@ -209,7 +209,7 @@ export default async function HomePage() {
         </div>
 
         {/* How it works */}
-        <div className="max-w-4xl mx-auto mb-16">
+        <div id="features" className="scroll-mt-24 max-w-4xl mx-auto mb-16">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
             How it works
           </h2>

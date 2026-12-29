@@ -1,3 +1,4 @@
+import { NOTHING_EQUIPPED, speciesOptions, wardrobe } from '../lib/pets/unlocks'
 import { expect, test, type Page } from '@playwright/test'
 import { enterKidPin } from './kid-keypad'
 
@@ -26,14 +27,24 @@ async function signInParent(page: Page, baseURL: string) {
 test('parent dashboard, Premium routines, settings and theme access', async ({ page, baseURL }) => {
   test.setTimeout(180_000)
   await signInParent(page, baseURL!)
-  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: 'Toggle navigation' }).click()
+  const menu = page.getByRole('dialog', { name: 'Navigation menu' })
+  await menu.getByText('Account & help', { exact: true }).click()
+  await menu.getByRole('link', { name: 'Home', exact: true }).click()
+  await page.waitForURL(new URL('/', baseURL!).href)
   const nav = page.getByRole('navigation', { name: /main navigation/i })
   await expect(nav.getByRole('link', { name: 'Dashboard' })).toBeVisible({ timeout: 15_000 })
   await expect(nav).not.toHaveCSS('background-color', /^(rgba\(255, 255, 255, 0\.8\)|rgba\(0, 0, 0, 0\))$/)
 
   await expect(page.locator('main header h1')).toBeVisible()
-  for (const width of [320, 375, 768]) {
+  const homeEdges = new Map<number, number[]>()
+  for (const width of [320, 375, 768, 1280, 1600]) {
     await page.setViewportSize({ width, height: 800 })
+    const home = await page.locator('main header').boundingBox()
+    const title = await page.locator('main header h1').boundingBox()
+    const actions = await page.locator('main a[href="/dashboard"]').first().boundingBox()
+    expect(actions!.x).toBe(home!.x)
+    homeEdges.set(width, [home!.x, home!.width, title!.x])
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
   await page.setViewportSize({ width: 1280, height: 850 })
@@ -44,9 +55,12 @@ test('parent dashboard, Premium routines, settings and theme access', async ({ p
   const chores = page.getByRole('region', { name: "Today's chores" })
   const extras = page.getByRole('complementary', { name: 'Family challenges and pets' })
   await expect(chores).toBeVisible({ timeout: 15_000 })
-  for (const width of [320, 375, 768, 1280]) {
+  for (const width of [320, 375, 768, 1280, 1600]) {
     await page.setViewportSize({ width, height: 850 })
     await expect(page.getByRole('button', { name: 'Show everyone' })).toBeVisible()
+    const hero = await page.locator('.dashboard-scene').boundingBox()
+    const title = await page.locator('.dashboard-content h2').first().boundingBox()
+    expect([hero!.x, hero!.width, title!.x]).toEqual(homeEdges.get(width))
     const board = await chores.boundingBox()
     const side = await extras.boundingBox()
     if (width >= 1280) expect(side!.x).toBeGreaterThanOrEqual(board!.x + board!.width)
@@ -63,8 +77,18 @@ test('parent dashboard, Premium routines, settings and theme access', async ({ p
   await page.getByText('Dashboard Studio', { exact: true }).click()
   await page.getByRole('checkbox', { name: 'Family recap' }).uncheck()
   await expect(recap).toHaveCount(0)
+  const toggleMenu = page.getByRole('button', { name: 'Toggle navigation' })
+  const drawer = page.getByRole('dialog', { name: 'Navigation menu' })
+  await toggleMenu.click()
+  await expect(drawer.getByRole('button', { name: 'Family recap' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(toggleMenu).toBeFocused()
   await page.getByRole('button', { name: 'Reset layout' }).click()
   await expect(recap).toBeVisible()
+  await toggleMenu.click()
+  await drawer.getByRole('button', { name: 'Family recap' }).click()
+  await expect(recap).toBeFocused()
+  await expect(recap).toBeInViewport()
   const progress = page.getByRole('progressbar', { name: 'Family chores completed today' })
   const total = Number(await progress.getAttribute('aria-valuemax'))
   const done = Number(await progress.getAttribute('aria-valuenow'))
@@ -97,7 +121,12 @@ test('parent dashboard, Premium routines, settings and theme access', async ({ p
       const panel = settings.getByRole('tabpanel', { name, exact: true })
       await expect(panel).toBeVisible()
       // Some tabs load their data or bundle after the panel opens.
-      await expect(panel).toContainText(/\S/, { timeout: 15_000 })
+      if (name === 'Insights') {
+        // Analytics waits on several account queries. Verify the loaded view, not an error.
+        await expect(panel.getByRole('heading', { name: /Analytics Dashboard|No Data Collected Yet/ })).toBeVisible({ timeout: 45_000 })
+      } else {
+        await expect(panel).toContainText(/\S/, { timeout: 15_000 })
+      }
       if (name === 'Appearance') {
         await expect(panel.getByRole('button', { name: /turn (on|off) weekly report/i })).toBeVisible({ timeout: 30_000 })
         await expect(panel.getByRole('button', { name: /Ocean/i })).toBeVisible()
@@ -143,6 +172,8 @@ test('parent dashboard, Premium routines, settings and theme access', async ({ p
     await expect(page.getByRole('button', { name: 'Show everyone' })).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
+  // Let in-flight theme reads finish before Playwright closes the page.
+  await page.unrouteAll({ behavior: 'wait' })
 })
 
 test('kid can sign in on a phone and log out without ticking a chore', async ({ page, baseURL }) => {
@@ -186,6 +217,10 @@ test('pending approval stays in Left to do until the family is finished', async 
   })
   await signInParent(page, baseURL!)
   const chores = page.getByRole('region', { name: "Today's chores" })
+  await toggleMenu.click()
+  await drawer.getByRole('button', { name: 'Family recap' }).click()
+  await expect(recap).toBeFocused()
+  await expect(recap).toBeInViewport()
   const progress = page.getByRole('progressbar', { name: 'Family chores completed today' })
   await chores.getByRole('button', { name: 'Left to do 1', exact: true }).click()
   await expect(chores.getByText('Waiting for your OK')).toBeVisible()
@@ -196,4 +231,75 @@ test('pending approval stays in Left to do until the family is finished', async 
   await expect(progress).toHaveAttribute('aria-valuenow', '1')
   await chores.getByRole('button', { name: 'Left to do 0', exact: true }).click()
   await expect(chores.getByText('Pack the school bag')).toHaveCount(0)
+})
+
+test('parent Star Pets previews and saves only the selected child’s unlocked items', async ({ page, baseURL }) => {
+  test.setTimeout(120_000)
+  const pet = {
+    enabled: true, adopted: true, name: 'Sunny', species: 'pup', premium: true,
+    speciesOptions: speciesOptions(true), stage: 'kid', level: 5, xp: 200,
+    equipped: { ...NOTHING_EQUIPPED },
+    wardrobe: wardrobe({ premium: true, level: 5, owned: new Set() }, NOTHING_EQUIPPED),
+  }
+  const writes: unknown[] = []
+  let premium = true
+  await page.route('**/api/pets', route => route.fulfill({ json: { premium, kids: [
+    { childId: 'first', childName: 'River', pet: { ...pet, premium, speciesOptions: speciesOptions(premium) } },
+    { childId: 'second', childName: 'Sky', pet: { ...pet, adopted: false, name: null, species: null } },
+  ] } }))
+  let failOnce = true
+  await page.route('**/api/kid/pet', async route => {
+    const body = route.request().postDataJSON()
+    writes.push(body)
+    if (body.action === 'equip' && failOnce) {
+      failOnce = false
+      return route.fulfill({ status: 503, json: { error: 'Save failed' } })
+    }
+    if (body.childId === 'second') {
+      return route.fulfill({ json: { childId: 'second', pet: { ...pet, name: body.name, species: 'pup' } } })
+    }
+    if (body.action === 'adopt') Object.assign(pet, { species: body.species, name: body.name })
+    if (body.action === 'equip') Object.assign(pet.equipped, { [body.slot]: body.itemId })
+    await route.fulfill({ json: { childId: body.childId, pet } })
+  })
+  await signInParent(page, baseURL!)
+  await page.getByRole('button', { name: 'Customize pet for River' }).press('Enter')
+  const studio = page.getByRole('dialog', { name: 'Star Pets' })
+  await expect(studio).toBeVisible({ timeout: 15000 })
+  await expect(studio.getByRole('combobox', { name: 'Child' })).toHaveValue('first')
+  await studio.getByRole('button', { name: 'Owl' }).click()
+  await studio.getByLabel('Pet name').fill('Moonbeam')
+  await studio.getByRole('combobox', { name: 'Accessory' }).selectOption('bowtie')
+  await expect(studio.locator('option[value="bandana"]')).toHaveJSProperty('disabled', true)
+  expect(writes).toEqual([])
+  const save = studio.getByRole('button', { name: 'Save changes' })
+  await save.click()
+  await expect(studio.getByRole('alert')).toContainText('Some changes were saved')
+  await save.click()
+  await expect(save).toBeDisabled()
+  const bow = { childId: 'first', action: 'equip', slot: 'accessory', itemId: 'bowtie' }
+  await expect.poll(() => writes).toEqual([{ childId: 'first', action: 'adopt', name: 'Moonbeam', species: 'owl' }, bow, bow])
+  await expect(studio.getByRole('alert')).toHaveCount(0)
+  await studio.getByRole('combobox', { name: 'Child' }).selectOption('second')
+  await expect(studio.getByRole('button', { name: 'Adopt pet' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Adopt pet for Sky' }).click()
+  await studio.getByLabel('Pet name').fill('Maple')
+  await studio.getByRole('button', { name: 'Adopt pet' }).click()
+  await expect(save).toBeVisible()
+  await studio.getByLabel('Pet name').fill('Pepper')
+  await save.click()
+  await expect.poll(() => writes.slice(3)).toEqual([
+    { childId: 'second', action: 'adopt', species: 'pup', name: 'Maple' },
+    { childId: 'second', action: 'rename', name: 'Pepper' },
+  ])
+  await expect(studio.getByLabel('Pet name')).toBeEnabled()
+  await page.keyboard.press('Escape')
+  premium = false
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.getByRole('button', { name: 'Toggle navigation' }).click()
+  await page.getByRole('dialog', { name: 'Navigation menu' }).getByRole('button', { name: 'Star Pets' }).click()
+  await expect(studio.getByRole('button', { name: /Kitty/ })).toBeDisabled()
+  await expect(studio.getByRole('combobox', { name: 'Accessory' })).toHaveCount(0)
+  expect(await studio.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
 })

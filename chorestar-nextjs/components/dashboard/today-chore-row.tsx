@@ -3,7 +3,8 @@
 import { useState, memo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/constants/currencies'
-import { Circle, CircleCheck, Clock } from 'lucide-react'
+import { ChoreCheck } from '@/components/ui/chore-check'
+import { ListChecks } from 'lucide-react'
 import { ChoreIcon } from '@/components/ui/chore-icon'
 import { playSound } from '@/lib/utils/sound'
 import { toast } from 'sonner'
@@ -70,15 +71,6 @@ export const TodayChoreRow = memo(function TodayChoreRow({
     setOptimistic(!wasDone)
     setPending(true)
 
-    if (wasDone) {
-      playSound('notification')
-    } else {
-      playSound('success')
-      import('@/lib/utils/celebrations').then(({ getCelebrationManager }) => {
-        getCelebrationManager().celebrateChoreCompletion('', chore.name)
-      }).catch(() => {})
-    }
-
     try {
       const supabase = createClient()
       if (wasDone) {
@@ -104,6 +96,7 @@ export const TodayChoreRow = memo(function TodayChoreRow({
           }),
         }).catch(() => {})
       }
+      playSound(wasDone ? 'notification' : 'success')
       await onRefresh()
     } catch (error: unknown) {
       console.error('Error toggling today completion:', error)
@@ -124,34 +117,14 @@ export const TodayChoreRow = memo(function TodayChoreRow({
       aria-label={`${chore.name} for ${childName}, ${
         awaiting ? 'waiting for your OK, tap to approve' : done ? 'done, tap to undo' : 'not done, tap to complete'
       }`}
-      className={`min-w-0 w-full flex items-center gap-2 rounded-2xl px-3 py-3.5 text-left transition-colors duration-150 touch-manipulation ${
-        done ? 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950' : 'bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10'
-      } active:opacity-90 ${
-        awaiting ? 'ring-2 ring-inset ring-amber-400/70 dark:ring-amber-500/60' : ''
-      }`}
+      aria-disabled={pending}
+      data-waiting={awaiting}
+      className="chore-row"
     >
-      <span
-        className={`shrink-0 grid place-items-center ${awaiting ? 'text-amber-600 dark:text-amber-400' : ''}`}
-        style={awaiting ? undefined : { color: done ? undefined : 'var(--text-tertiary, var(--text-secondary))' }}
-      >
-        {awaiting ? (
-          <Clock className="w-7 h-7" strokeWidth={2.25} aria-hidden />
-        ) : done ? (
-          <CircleCheck className="w-7 h-7 text-emerald-700 dark:text-emerald-400" strokeWidth={2.25} aria-hidden />
-        ) : (
-          <Circle className="w-7 h-7 opacity-45" strokeWidth={2} aria-hidden />
-        )}
+      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600 dark:bg-gray-700 dark:text-gray-200">
+        {chore.icon ? <ChoreIcon emoji={chore.icon} className="size-6" tint={iconTint || undefined} />
+          : <ListChecks size={20} />}
       </span>
-
-      {chore.icon ? (
-        <ChoreIcon
-          emoji={chore.icon}
-          className={`w-7 h-7 shrink-0 ${done ? 'opacity-50 grayscale-[0.4]' : ''}`}
-          tint={iconTint || undefined}
-        />
-      ) : (
-        <span className="w-7 h-7 shrink-0" />
-      )}
 
       <span className="min-w-0 flex-1">
         <span
@@ -165,16 +138,13 @@ export const TodayChoreRow = memo(function TodayChoreRow({
             Waiting for your OK{todayRow?.proof_path ? ' · photo in the tray' : ''}
           </span>
         ) : null}
+        {rewardMode === 'per_chore' && (
+          <span className="mt-0.5 block text-xs font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+            {formatMoney(chore.reward_cents || 0, currencyCode)}
+          </span>
+        )}
       </span>
-
-      {rewardMode === 'per_chore' && (
-        <span
-          className="shrink-0 text-sm font-semibold tabular-nums"
-          style={{ color: done ? 'var(--primary)' : 'var(--text-secondary)' }}
-        >
-          {formatMoney(chore.reward_cents || 0, currencyCode)}
-        </span>
-      )}
+      <ChoreCheck done={done} saving={pending} waiting={awaiting} />
     </button>
   )
 })

@@ -19,7 +19,7 @@ export function SiteFooter() {
 
   return (
     <footer className="bg-gray-900 text-gray-300 mt-16">
-      <div className="container mx-auto px-4 py-12">
+      <div className="family-frame py-12">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">

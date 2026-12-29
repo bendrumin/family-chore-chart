@@ -30,7 +30,7 @@ export function useDashboardStudio(id: string, premium: boolean) {
     try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* Session only. */ }
   }
   const controls = premium && (
-    <details className="rounded-2xl border border-gray-200 bg-white px-4 dark:border-gray-700 dark:bg-gray-800">
+    <details id="dashboard-studio" className="rounded-2xl border border-gray-200 bg-white px-4 dark:border-gray-700 dark:bg-gray-800">
       <summary className="cursor-pointer py-3 text-sm font-bold">
         <SlidersHorizontal className="mx-2 inline" size={16}/>Dashboard Studio
       </summary>

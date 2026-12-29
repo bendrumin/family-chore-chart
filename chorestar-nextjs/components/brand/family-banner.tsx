@@ -8,13 +8,14 @@ interface FamilyBannerProps {
   title: ReactNode
   description?: string
   compact?: boolean
+  familyLayout?: boolean
 }
 
 /** The same landscape as the dashboard, with brand colors before sign-in. */
-export function FamilyBanner({ label, title, description, compact = false }: FamilyBannerProps) {
+export function FamilyBanner({ label, title, description, compact = false, familyLayout = false }: FamilyBannerProps) {
   return (
     <header
-      className={`relative isolate overflow-hidden ${compact ? 'rounded-[1.5rem] p-4 sm:p-6' : 'mb-7 rounded-[2rem] px-6 py-8 shadow-lg sm:p-10'}`}
+      className={`relative isolate overflow-hidden ${familyLayout ? 'family-hero shadow-lg' : compact ? 'rounded-[1.5rem] p-4 sm:p-6' : 'mb-7 rounded-[2rem] px-6 py-8 shadow-lg sm:p-10'}`}
       style={{
         background: 'linear-gradient(120deg, var(--hero-fill, var(--primary-fill)), var(--hero-secondary-fill, var(--primary-fill)))',
         color: 'var(--hero-foreground, var(--primary-foreground))',

@@ -122,7 +122,7 @@ export function DashboardHero({
 
   return (
     <div
-      className="relative overflow-hidden rounded-[1.75rem] p-4 sm:px-7 sm:py-6"
+      className="family-hero relative overflow-hidden"
       style={{
         // iOS ThemeManager.gradient + white type. Fills are nudged just enough
         // for white ink to clear WCAG AA (summer teal darkens slightly rather

@@ -7,7 +7,7 @@ import { AppStoreBadge, AndroidBetaBadge } from '@/components/home/app-store-bad
 
 export function HomeHero() {
   return (
-    <section className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-5 lg:gap-x-8 items-center mb-10 sm:pt-4">
+    <section className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-5 lg:gap-x-8 items-center mb-10 sm:pt-4">
       <div className="min-w-0 text-center lg:text-left">
         <p className="inline-flex items-center gap-2 rounded-full border border-indigo-200 dark:border-indigo-800 bg-white/70 dark:bg-gray-800/70 px-3 py-1 text-sm font-semibold text-indigo-700 dark:text-indigo-300 mb-4">
           Used by {FAMILIES_LABEL}

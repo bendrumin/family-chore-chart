@@ -895,3 +895,65 @@ html[data-seasonal-theme] .themed-surface {
 html[data-seasonal-theme] .themed-surface-hover:hover {
   background-color: color-mix(in srgb, var(--primary) 14%, transparent);
 }
+
+@layer components {
+  .family-hero {
+    @apply rounded-[1.75rem] p-4 sm:px-7 sm:py-6;
+  }
+
+  .family-frame {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-5 lg:px-8;
+  }
+
+  .chore-check {
+    @apply grid shrink-0 place-items-center border-2;
+  }
+
+  .chore-row {
+    @apply flex w-full min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-start dark:border-gray-700 dark:bg-gray-800;
+    touch-action: manipulation;
+  }
+
+  .chore-row:focus-visible {
+    outline: 3px solid var(--primary-fill);
+    outline-offset: 2px;
+  }
+
+  .chore-row[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--primary-fill) 8%, var(--card-bg));
+    border-color: color-mix(in srgb, var(--primary-fill) 28%, var(--card-bg));
+  }
+
+  .chore-row[data-waiting="true"] {
+    @apply border-amber-400 bg-amber-50 dark:border-amber-600 dark:bg-amber-950/40;
+  }
+
+  @media (hover: hover) {
+    .chore-row:hover {
+      box-shadow: 0 3px 10px rgb(15 23 42 / .08);
+    }
+    button:hover > .chore-open {
+      border-color: var(--primary-fill);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chore-row, .chore-check {
+      transition: background-color .18s, border-color .18s, box-shadow .18s, transform .14s;
+    }
+    button:active > .chore-check { transform: scale(.9); }
+    .chore-check.chore-checked { animation: chore-settle .28s ease-out; }
+    .chore-tick path { animation: chore-draw .22s ease-out; }
+  }
+}
+
+@keyframes chore-settle {
+  0% { transform: scale(.9); }
+  55% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+@keyframes chore-draw {
+  from { stroke-dasharray: 32; stroke-dashoffset: 32; }
+  to { stroke-dasharray: 32; stroke-dashoffset: 0; }
+}

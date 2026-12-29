@@ -5,7 +5,8 @@ import { createClient } from '@/lib/supabase/client'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
-import { Check, Edit, CalendarDays, Clock, Camera, Circle, CheckCircle2 } from 'lucide-react'
+import { ChoreCheck } from '@/components/ui/chore-check'
+import { Check, Edit, CalendarDays, Clock, Camera } from 'lucide-react'
 import { EditChoreModal } from './edit-chore-modal'
 import { SharedChoreBadge } from './shared-chore-badge'
 import { isBonusAlreadyClaimedError, type SharedChoreFields } from '@/lib/utils/shared-chores'
@@ -265,7 +266,7 @@ export const ChoreCard = memo(function ChoreCard({
                   }`}
                 >
                   {awaiting && <Clock className="w-4 h-4 text-amber-600 dark:text-amber-300" aria-hidden />}
-                  {completed && <Check className="w-4 h-4 stroke-[3]" aria-hidden />}
+                  {completed && <Check className="chore-tick w-4 h-4 stroke-[3]" aria-hidden />}
                 </button>
               )
             })}
@@ -304,15 +305,9 @@ export const ChoreCard = memo(function ChoreCard({
             }`}
             className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full touch-manipulation active:bg-black/[0.06] dark:active:bg-white/[0.08]"
           >
-            {awaiting ? (
-              <Clock className="w-6 h-6 text-amber-500" aria-hidden />
-            ) : done ? (
-              /* Green, like the iOS row: done reads as done whatever the
-                 family's accent happens to be. */
-              <CheckCircle2 className="w-6 h-6 text-green-600 dark:text-green-500 fill-green-600/15" aria-hidden />
-            ) : (
-              <Circle className={`w-6 h-6 text-gray-400 dark:text-gray-500 ${due ? '' : 'opacity-50'}`} aria-hidden />
-            )}
+            <span className={due || done || awaiting ? '' : 'opacity-50'}>
+              <ChoreCheck done={done} saving={pendingDays.has(today)} waiting={awaiting} />
+            </span>
           </button>
 
           {chore.icon && (
@@ -485,7 +480,7 @@ export const ChoreCard = memo(function ChoreCard({
                   <div className={`text-xs font-bold ${completed ? '' : 'text-gray-700 dark:text-gray-300'}`}>
                     {day.dayName}
                   </div>
-                  {completed && <Check className="w-4 h-4 stroke-[2.5]" />}
+                  {completed && <Check className="chore-tick w-4 h-4 stroke-[2.5]" />}
                 </button>
               )
             })}

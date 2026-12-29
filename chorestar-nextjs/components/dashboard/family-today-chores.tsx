@@ -184,7 +184,13 @@ export function FamilyTodayChores({ children, today, onOpenWeek }: {
                   <ChildAvatarContent child={child} name={child.name} />
                 </span>
                 <span className="min-w-0 flex-1 break-words text-lg font-extrabold">{child.name}</span>
-                <span className="text-sm font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>{done}/{total}</span>
+                <span className="flex shrink-0 items-center gap-2 text-sm font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                  <span aria-hidden className="h-2 w-14 overflow-hidden rounded-full bg-gray-100 sm:w-24 dark:bg-gray-700">
+                    <span className="block h-full rounded-full bg-[var(--primary-fill)] motion-safe:transition-[width] motion-safe:duration-300"
+                      style={{ width: (total ? 100 * done / total : 0) + '%' }} />
+                  </span>
+                  {done}/{total}
+                </span>
                 <ChevronRight size={18} aria-hidden />
               </button>
             </h3>

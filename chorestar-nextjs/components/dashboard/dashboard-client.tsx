@@ -34,6 +34,7 @@ import { ShellTabBar, type ShellTab } from '@/components/dashboard/shell-tab-bar
 import { isAndroidShell, useAndroidShell } from '@/lib/utils/platform'
 import dynamic from 'next/dynamic'
 
+const ParentPetStudio = dynamic(() => import('@/components/pets/parent-pet-studio').then(m => m.ParentPetStudio), { ssr: false })
 const AddChildModal = dynamic(() => import('@/components/children/add-child-modal').then(m => ({ default: m.AddChildModal })), { ssr: false })
 const EditChildModal = dynamic(() => import('@/components/children/edit-child-modal').then(m => ({ default: m.EditChildModal })), { ssr: false })
 const FAQModal = dynamic(() => import('@/components/help/faq-modal').then(m => ({ default: m.FAQModal })), { ssr: false })
@@ -45,8 +46,8 @@ const NameFamilyDialog = dynamic(() => import('@/components/onboarding/name-fami
 import { SettingsProvider, useSettings } from '@/lib/contexts/settings-context'
 import { logPaywallOpen } from '@/lib/utils/paywall-events'
 import { getWeekStart } from '@/lib/utils/date-helpers'
-import { Plus, HelpCircle, Mail, ListTodo, Repeat, BookOpen, Sparkles, Menu, X, LogOut, Home, Handshake, Shield, Tablet } from 'lucide-react'
-import Link from 'next/link'
+import { Plus, HelpCircle, Mail, ListTodo, Repeat, BookOpen, Sparkles, Menu, Users, Gift, Palette, SlidersHorizontal, ChartColumn, Monitor, Crown, Settings, Home, CalendarDays, Trophy, PawPrint, Map, History, Handshake, Shield, Tablet } from 'lucide-react'
+import { NavigationDrawer, MenuGroup, MenuItem } from '@/components/layout/navigation-drawer'
 import { ChoreStarLogo } from '@/components/brand/logo'
 import type { Database } from '@/lib/supabase/database.types'
 import type { Profile, Child } from '@/lib/types'
@@ -300,7 +301,26 @@ function DashboardContent({
     ? (THEME_EMOJIS[customTheme.seasonalTheme] ?? '⭐')
     : '⭐'
 
-  const [isNavOpen, setIsNavOpen] = useState(false)
+  const [petChild, setPetChild] = useState<string | null>(null)
+  const [petRevision, setPetRevision] = useState(0)
+  const [menuSections, setMenuSections] = useState<string[] | null>(null)
+  const closeMenu = () => setMenuSections(null)
+  const openMenu = () => {
+    // Only offer shortcuts to cards that loaded in this dashboard layout.
+    const ids = ['family-challenges-title', 'family-recap', 'family-trophies']
+    setMenuSections(ids.filter(id => document.getElementById(id)))
+  }
+  const jumpTo = (id: string) => {
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id)
+      if (!target) return
+      if (target instanceof HTMLDetailsElement) target.open = true
+      const focus = target instanceof HTMLDetailsElement ? target.querySelector('summary') ?? target : target
+      if (focus.tabIndex < 0) focus.tabIndex = -1
+      focus.focus({ preventScroll: true })
+      focus.scrollIntoView({ block: 'center' })
+    })
+  }
 
   // Android shell (Capacitor WebView): app-style chrome. The settings dialog
   // state is lifted here so the header gear and the bottom tab bar drive the
@@ -308,6 +328,10 @@ function DashboardContent({
   const isShell = useAndroidShell()
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('family')
+  const openSettings = (tab: SettingsTab) => {
+    setSettingsTab(tab)
+    setIsSettingsOpen(true)
+  }
 
   // Deep-open a settings tab from anywhere on the page (the add-child and
   // add-chore modals use this to land upgraders directly on Billing).
@@ -408,7 +432,7 @@ function DashboardContent({
   // The header button and drawer speak to all the kids; the discover tip to one.
   const [kidDeviceForAll, setKidDeviceForAll] = useState(false)
   const openKidLogin = () => {
-    setIsNavOpen(false)
+    closeMenu()
     setKidDeviceForAll(true)
     setKidDeviceOpen(true)
   }
@@ -489,13 +513,14 @@ function DashboardContent({
           color: headerInk.color,
         }}
       >
-        <div className="container mx-auto px-4 py-4">
+        <div className="family-frame py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {/* Hamburger - all screen sizes (mobile users need nav + sign out) */}
               <button
                 type="button"
-                onClick={() => setIsNavOpen(prev => !prev)}
+                onClick={openMenu}
+                aria-expanded={menuSections !== null}
                 aria-label="Toggle navigation"
                 className={`inline-flex items-center justify-center w-11 h-11 rounded-lg transition-colors ${
                   headerInk.onAccent
@@ -546,155 +571,71 @@ function DashboardContent({
         </div>
       </header>
 
-      {/* Slide-out nav drawer - all screen sizes */}
-      {isNavOpen && (
-        <div className="fixed inset-0 z-[60]">
-          <div
-            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
-            onClick={() => setIsNavOpen(false)}
-          />
-          <nav
-            className="absolute top-0 left-0 h-full w-72 shadow-2xl border-r flex flex-col animate-slide-in-left"
-            style={{
-              background: 'var(--card-bg)',
-              borderColor: 'hsl(var(--border))',
-            }}
-          >
-            {/* Drawer header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'hsl(var(--border))' }}>
-              <span className="text-lg font-bold flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
-                {customTheme?.seasonalTheme
-                  ? <span>{headerEmoji}</span>
-                  : <ChoreStarLogo size={24} />
-                }
-                ChoreStar
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsNavOpen(false)}
-                aria-label="Close navigation menu"
-                className="w-11 h-11 inline-flex items-center justify-center rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50 active:bg-gray-200 dark:active:bg-gray-600"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Nav items. Inside the Android shell the drawer slims down to
-                functional items only: web pages (marketing home, guides,
-                partners) read as "a website in a box" there. */}
-            <div className="flex-1 py-3 px-3 space-y-1">
-              <button
-                type="button"
-                onClick={openKidLogin}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                <Tablet className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} aria-hidden />
-                Kid login
-              </button>
-              {!isShell && (
-                <>
-                  <Link
-                    href="/"
-                    onClick={() => setIsNavOpen(false)}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    <Home className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} />
-                    Home
-                  </Link>
-                  <Link
-                    href="/how-to"
-                    onClick={() => setIsNavOpen(false)}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    <BookOpen className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} />
-                    How-To Guides
-                  </Link>
-                  <Link
-                    href="/partners"
-                    onClick={() => setIsNavOpen(false)}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    <Handshake className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} />
-                    Partners
-                  </Link>
-                </>
-              )}
-              {isAdmin && (
-                <Link
-                  href="/dashboard/admin"
-                  onClick={() => setIsNavOpen(false)}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  <Shield className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} />
-                  Founder Admin
-                </Link>
-              )}
-
-              {(!isShell || isAdmin) && (
-                <div className="my-2 border-t" style={{ borderColor: 'hsl(var(--border))' }} />
-              )}
-
-              <a
-                href="/support"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setIsNavOpen(false)}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                <HelpCircle className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} />
-                Help &amp; FAQ
-              </a>
-              <button
-                type="button"
-                onClick={() => { setIsContactOpen(true); setIsNavOpen(false) }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                <Mail className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} />
-                Contact Us
-              </button>
-              <button
-                type="button"
-                onClick={() => { setIsNewFeaturesOpen(true); setIsNavOpen(false) }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                <Sparkles className="w-5 h-5 shrink-0" style={{ color: 'var(--primary)' }} />
-                What&apos;s New
-              </button>
-            </div>
-
-            {/* Sign Out at bottom */}
-            <div className="px-3 py-4 border-t" style={{ borderColor: 'hsl(var(--border))' }}>
-              <button
-                onClick={() => { handleLogout(); setIsNavOpen(false) }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400"
-              >
-                <LogOut className="w-5 h-5 shrink-0" />
-                Sign Out
-              </button>
-            </div>
-          </nav>
-        </div>
+      {petChild && (
+        <ParentPetStudio initialChild={petChild} close={() => setPetChild(null)}
+          refresh={() => setPetRevision(n => n + 1)}
+          manage={() => { setPetChild(null); openSettings('family') }} />
+      )}
+      {menuSections && (
+        <NavigationDrawer close={closeMenu} title={initialProfile?.family_name || 'My Family'}
+          premium={isPremium(initialProfile?.subscription_type)} logout={handleLogout}>
+          <MenuItem close={closeMenu} item={{ label: 'Today', icon: CalendarDays, action: () => handleShellTab('home') }} />
+          <MenuItem close={closeMenu} item={{ label: 'Kid Login', icon: Tablet, action: openKidLogin }} />
+          <MenuGroup title="My family" open>
+            <MenuItem close={closeMenu} item={{ label: 'Children', icon: Users, action: () => openSettings('family') }} />
+            <MenuItem close={closeMenu} item={{ label: 'Chores', icon: ListTodo, action: () => openSettings('chores') }} />
+            {children.length > 0 && <MenuItem close={closeMenu} item={{ label: 'Routines', icon: Repeat, action: () => {
+              if (!selectedChildId) setSelectedChildId(children[0].id)
+              setActiveTab('routines')
+              jumpTo('tab-routines')
+            } }} />}
+            <MenuItem close={closeMenu} item={{ label: 'Rewards', icon: Gift, action: () => openSettings('rewards') }} />
+          </MenuGroup>
+          <MenuGroup title="Fun & progress" open>
+            {children.length > 0 && <MenuItem close={closeMenu} item={{ label: 'Star Pets', icon: PawPrint, action: () => setPetChild(selectedChildId ?? children[0].id) }} />}
+            {[
+              { id: 'family-challenges-title', label: 'Family challenges', icon: Map },
+              { id: 'family-recap', label: 'Family recap', icon: History },
+              { id: 'family-trophies', label: 'Trophy shelf', icon: Trophy },
+            ].filter(card => menuSections.includes(card.id)).map(({ id, label, icon }) =>
+              <MenuItem key={id} close={closeMenu} item={{ label, icon, action: () => jumpTo(id) }} />
+            )}
+            <MenuItem close={closeMenu} item={{ label: 'Insights', icon: ChartColumn, action: () => openSettings('insights') }} />
+          </MenuGroup>
+          <MenuGroup title="Personalize">
+            {studio.controls && children.length > 0 && <MenuItem close={closeMenu} item={{ label: 'Dashboard Studio', icon: SlidersHorizontal, action: () => {
+              showFamily()
+              jumpTo('dashboard-studio')
+            } }} />}
+            <MenuItem close={closeMenu} item={{ label: 'Themes', icon: Palette, action: () => openSettings('appearance') }} />
+            {!isShell && <MenuItem close={closeMenu} item={{ label: 'Shared screens', icon: Monitor, href: '/how-to#shared-screen' }} />}
+          </MenuGroup>
+          <MenuGroup title="Account & help">
+            <MenuItem close={closeMenu} item={{ label: 'Account settings', icon: Settings, action: () => openSettings('account') }} />
+            {!isSharedMember && !isShell && <MenuItem close={closeMenu} item={{ label: 'Membership', icon: Crown, action: () => openSettings('billing') }} />}
+            {isAdmin && <MenuItem close={closeMenu} item={{ label: 'Founder Admin', icon: Shield, href: '/dashboard/admin' }} />}
+            <MenuItem close={closeMenu} item={{ label: 'Help & FAQ', icon: HelpCircle, href: '/support', external: true }} />
+            <MenuItem close={closeMenu} item={{ label: 'Contact Us', icon: Mail, action: () => setIsContactOpen(true) }} />
+            <MenuItem close={closeMenu} item={{ label: "What's New", icon: Sparkles, action: () => setIsNewFeaturesOpen(true) }} />
+            {!isShell && <>
+              <MenuItem close={closeMenu} item={{ label: 'Home', icon: Home, href: '/' }} />
+              <MenuItem close={closeMenu} item={{ label: 'How-to guides', icon: BookOpen, href: '/how-to' }} />
+              <MenuItem close={closeMenu} item={{ label: 'Partners', icon: Handshake, href: '/partners' }} />
+            </>}
+          </MenuGroup>
+        </NavigationDrawer>
       )}
 
       {/* Main Content — extra bottom padding in the shell so nothing hides
           behind the fixed tab bar */}
       <main
         id="main-content"
-        className="container mx-auto px-3 py-4 sm:px-5 sm:py-6 relative z-10"
+        className="family-frame py-4 sm:py-6 relative z-10"
         style={isShell ? { paddingBottom: 'calc(5.5rem + env(safe-area-inset-bottom))' } : undefined}
       >
         {children.length === 0 ? (
-          <div className="mx-auto max-w-3xl">
-            <FamilyBanner label="ChoreStar" title="Welcome to ChoreStar!"
+          <div className="space-y-5 sm:space-y-6">
+            <FamilyBanner familyLayout label="ChoreStar" title="Welcome to ChoreStar!"
               description="Add your first child to start tracking chores, rewards, and routines." />
             <Button variant="gradient" size="lg" className="font-bold" onClick={() => setIsAddChildModalOpen(true)}>
               <Plus className="w-6 h-6 mr-2" /> Add Your First Child
@@ -833,7 +774,7 @@ function DashboardContent({
                         currencyCode={settings?.currency_code}
                       />}
                       {studio.pets && <div className={studio.petsFirst ? 'order-first empty:hidden' : 'empty:hidden'}>
-                        <FamilyPetsCard refreshKey={children.length} />
+                        <FamilyPetsCard refreshKey={`${children.length}-${petRevision}`} customize={setPetChild} />
                       </div>}
                       {studio.recap && <FamilyRecap kids={children} zone={settings?.timezone} done={todaySnapshot.familyDone} />}
                     </aside>

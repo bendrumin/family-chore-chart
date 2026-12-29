@@ -315,6 +315,11 @@ const en = {
 
 export type KidKey = keyof typeof en
 
+/** Parent screens use the same catalog names in the dashboard language. */
+export function petLabel(key: `pet.item.${string}` | `pet.species.${string}`) {
+  return en[key as KidKey] ?? key.split('.').pop()
+}
+
 const es: Record<KidKey, string> = {
   'login.noCode': 'Escribe tu código de familia',
   'login.title': 'Entrada para niños',

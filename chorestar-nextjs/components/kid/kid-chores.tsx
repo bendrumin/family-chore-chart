@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Camera, Clock, LoaderCircle, Star } from 'lucide-react'
+import { ChoreCheck } from '@/components/ui/chore-check'
+import { Camera, Star } from 'lucide-react'
 import { ChoreIcon } from '@/components/ui/chore-icon'
 import { getWeekStart } from '@/lib/utils/date-helpers'
 import { dueOn } from '@/lib/utils/schedule'
@@ -295,21 +296,7 @@ export function KidChores({ kidToken, iconTint, onChanged }: KidChoresProps) {
                   )
                 )}
               </span>
-              <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 transition-colors ${
-                  done
-                    ? 'accent-fill border-transparent'
-                    : waiting
-                      ? 'border-amber-400 bg-amber-100 text-amber-700'
-                      : 'border-gray-300 bg-white'
-                }`}
-                aria-hidden
-              >
-                {saving ? <LoaderCircle className="size-6 motion-safe:animate-spin" />
-                  : done ? <Check className="h-6 w-6 stroke-[3]" />
-                  : waiting ? <Clock className="h-6 w-6 stroke-[2.5]" />
-                  : chore.requires_photo && <Camera className="h-5 w-5 text-gray-400" />}
-              </span>
+              <ChoreCheck large done={done} waiting={waiting} saving={saving} photo={chore.requires_photo ?? false} />
             </motion.button>
           )
         })}

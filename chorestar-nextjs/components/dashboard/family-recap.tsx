@@ -57,7 +57,7 @@ export function FamilyRecap({ kids, zone, done }: { kids: Child[], zone?: string
     weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
   })
   return (
-    <section className="rounded-3xl border border-indigo-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800" aria-label="Family recap">
+    <section id="family-recap" className="rounded-3xl border border-indigo-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800" aria-label="Family recap">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">Family recap</h2>
         <div className="flex gap-1">{[7, 30].map(n => (
@@ -115,7 +115,7 @@ function TrophyShelf({ kids }: { kids: Child[] }) {
     },
   })
   return (
-    <details className="mt-3 border-t border-gray-200 pt-2 dark:border-gray-700" onToggle={e => setOpen(e.currentTarget.open)}>
+    <details id="family-trophies" className="mt-3 border-t border-gray-200 pt-2 dark:border-gray-700" onToggle={e => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer py-2 font-bold"><Trophy size={17} className="mr-2 inline text-amber-600 dark:text-amber-300"/>Family trophy shelf</summary>
       {badges.isError ? <button className="py-2 text-sm underline" onClick={() => void badges.refetch()}>Try loading badges again</button>
         : !badges.data ? <p role="status">Loading badges…</p>
