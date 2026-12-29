@@ -102,6 +102,7 @@ enum StarPets {
     static func artURL(species: String, stage: String, mood: String, star: Bool, equipped: Equipped?, points: CGFloat, habitat: Bool = true) -> URL? {
         var c = URLComponents(string: "\(SupabaseManager.appBaseURL)/api/pets/art")
         var items = [
+            URLQueryItem(name: "style", value: "soft-v1"),
             URLQueryItem(name: "species", value: species),
             URLQueryItem(name: "stage", value: stage),
             URLQueryItem(name: "mood", value: mood),

@@ -214,6 +214,19 @@ struct DashboardView: View {
                                 .foregroundColor(.white)
                                 .padding(.top, 8)
                         } else {
+                            if !manager.isOnVacationToday && totalChores > 0 {
+                                Capsule()
+                                    .fill(Color.white.opacity(0.25))
+                                    .overlay(alignment: .leading) {
+                                        GeometryReader { proxy in
+                                            let fraction = min(1, max(0, CGFloat(completedChores) / CGFloat(totalChores)))
+                                            Capsule().fill(Color.white).frame(width: proxy.size.width * fraction)
+                                        }
+                                    }
+                                    .frame(height: 8)
+                                    .padding(.top, 12)
+                                    .accessibilityHidden(true)
+                            }
                             HStack(alignment: .center, spacing: 16) {
                                 // Each kid carries their own progress
                                 ScrollView(.horizontal, showsIndicators: false) {
@@ -275,14 +288,7 @@ struct DashboardView: View {
                     }
                     .padding(20)
                     .background(
-                        ZStack {
-                            themeManager.gradient
-
-                            // Living theme: ambient particles (snow, hearts, leaves…)
-                            if let glyph = ThemeParticleOverlay.glyph(for: themeManager.activeTheme) {
-                                ThemeParticleOverlay(glyph: glyph)
-                            }
-                        }
+                        themeManager.gradient.overlay { FamilyHills() }
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay(
@@ -921,5 +927,20 @@ struct ApprovalTrayView: View {
                 }
             }
         }
+    }
+}
+
+/// A decorative layer over the selected gradient, shared with Kid Mode.
+struct FamilyHills: View {
+    var body: some View {
+        GeometryReader { proxy in
+            Image("FamilyHills")
+                .resizable()
+                .opacity(0.38)
+                .frame(width: proxy.size.width, height: proxy.size.height / 2)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }

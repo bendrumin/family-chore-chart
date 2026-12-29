@@ -60,6 +60,7 @@ struct PhotoAvatarImage: View {
 
 /// The colour-plus-initials fallback, shared by every avatar path.
 struct InitialsAvatar: View {
+    @ScaledMetric(relativeTo: .body) private var initialScale: CGFloat = 0.4
     let child: Child
     let size: CGFloat
 
@@ -75,7 +76,9 @@ struct InitialsAvatar: View {
             .frame(width: size, height: size)
             .overlay(
                 Text(child.initials)
-                    .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
+                    .font(.system(size: size * initialScale, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                     .foregroundColor(.white)
             )
     }
@@ -102,38 +105,8 @@ struct AvatarView: View {
                             .aspectRatio(contentMode: .fill)
                             .frame(width: size, height: size)
                             .clipShape(Circle())
-                    case .failure(_):
-                        // Fallback to initials if image fails to load
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color.fromString(child.avatarColor), Color.fromString(child.avatarColor).opacity(0.8)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: size, height: size)
-                            .overlay(
-                                Text(child.initials)
-                                    .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
-                            )
-                    case .empty:
-                        // Show initials while loading (no spinner)
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color.fromString(child.avatarColor), Color.fromString(child.avatarColor).opacity(0.8)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: size, height: size)
-                            .overlay(
-                                Text(child.initials)
-                                    .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
-                            )
+                    case .failure, .empty:
+                        InitialsAvatar(child: child, size: size)
                     @unknown default:
                         EmptyView()
                     }
@@ -156,21 +129,7 @@ struct AvatarView: View {
                     )
                 
             } else {
-                // Default initials avatar
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.fromString(child.avatarColor), Color.fromString(child.avatarColor).opacity(0.8)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: size, height: size)
-                    .overlay(
-                        Text(child.initials)
-                            .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                    )
+                InitialsAvatar(child: child, size: size)
             }
         }
     }

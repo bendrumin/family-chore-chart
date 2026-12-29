@@ -1,7 +1,7 @@
-Versión 2.8.2: empieza una rutina con Siri.
+¡Te damos la bienvenida a ChoreStar 3.0!
 
-• Di "Empezar Rutina de la mañana de Emma en ChoreStar". En tu teléfono, el modo niños se abre en el PIN de ese niño y la rutina empieza después del PIN. En la tableta del niño empieza de inmediato
-• También está en la app Atajos, lista para un botón en la pantalla de inicio o una automatización a las 7 a. m.
-• La pantalla de acceso para niños ahora pide el PIN cuando el niño ya está elegido
-
-Escríbenos con tus preguntas o comentarios a hi@chorestar.app
+• En Inicio, una barra muestra el avance de toda la familia y el paisaje usa los colores de tu tema.
+• Enciendan estrellas al avanzar juntos en los retos familiares.
+• En el modo infantil es más fácil encontrar las tareas de hoy en el teléfono. El botón para salir tiene su propio espacio, incluso con nombres largos.
+• Ahora puedes distinguir las tareas completadas de las que esperan aprobación.
+• Las mascotas tienen un aspecto más suave y esponjoso. Conservan su progreso y sus accesorios.

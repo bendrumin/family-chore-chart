@@ -1023,19 +1023,7 @@ class SupabaseManager: ObservableObject {
     /// write the parent path uses is impossible — the API validates the kid
     /// session and writes with the service role.
     private func toggleChoreViaKidAPI(_ chore: Chore, forDay dayOfWeek: Int, session: KidModeSession) async -> [Achievement] {
-        let wasCompleted = isChoreCompleted(chore, forDay: dayOfWeek)
-
-        // Optimistic flip; reverted below if the request fails.
-        await MainActor.run {
-            objectWillChange.send()
-            if wasCompleted {
-                weekCompletions.removeAll { $0.choreId == chore.id && $0.dayOfWeek == dayOfWeek }
-                choreCompletions.removeValue(forKey: chore.id)
-            } else {
-                weekCompletions.append((choreId: chore.id, dayOfWeek: dayOfWeek))
-                choreCompletions[chore.id] = Date()
-            }
-        }
+        let wasChecked = isChoreCompleted(chore, forDay: dayOfWeek) || isChorePending(chore, forDay: dayOfWeek)
 
         guard let url = URL(string: "\(SupabaseManager.appBaseURL)/api/kid/chores/toggle") else { return [] }
         var request = URLRequest(url: url)
@@ -1056,7 +1044,7 @@ class SupabaseManager: ObservableObject {
             choreId: chore.id.uuidString.lowercased(),
             dayOfWeek: dayOfWeek,
             weekStart: SupabaseManager.kidWeekStartString(),
-            completed: !wasCompleted
+            completed: !wasChecked
         ))
 
         do {
@@ -1068,21 +1056,19 @@ class SupabaseManager: ObservableObject {
                 }
                 throw URLError(.badServerResponse)
             }
-            // Approval mode: the server may have parked the tick as pending.
-            // Move it out of the "done" set so it earns nothing until a parent
-            // approves, and show it as waiting.
-            if !wasCompleted,
-               let decoded = try? JSONDecoder().decode(ToggleResponse.self, from: data),
-               decoded.status == "pending" {
-                await MainActor.run {
-                    objectWillChange.send()
-                    weekCompletions.removeAll { $0.choreId == chore.id && $0.dayOfWeek == dayOfWeek }
-                    choreCompletions.removeValue(forKey: chore.id)
-                    pendingCompletions.append((choreId: chore.id, dayOfWeek: dayOfWeek, id: UUID()))
-                }
-            } else if wasCompleted {
-                await MainActor.run {
-                    pendingCompletions.removeAll { $0.choreId == chore.id && $0.dayOfWeek == dayOfWeek }
+            let result = try JSONDecoder().decode(ToggleResponse.self, from: data)
+            await MainActor.run {
+                objectWillChange.send()
+                weekCompletions.removeAll { $0.choreId == chore.id && $0.dayOfWeek == dayOfWeek }
+                pendingCompletions.removeAll { $0.choreId == chore.id && $0.dayOfWeek == dayOfWeek }
+                choreCompletions.removeValue(forKey: chore.id)
+                if !wasChecked {
+                    if result.status == "pending" {
+                        pendingCompletions.append((choreId: chore.id, dayOfWeek: dayOfWeek, id: UUID()))
+                    } else {
+                        weekCompletions.append((choreId: chore.id, dayOfWeek: dayOfWeek))
+                        choreCompletions[chore.id] = Date()
+                    }
                 }
             }
             // The tick is saved; refresh streak and badges in the background so
@@ -1090,16 +1076,7 @@ class SupabaseManager: ObservableObject {
             Task { await loadKidModeStats() }
             return []
         } catch {
-            // Revert the optimistic flip.
             await MainActor.run {
-                objectWillChange.send()
-                if wasCompleted {
-                    weekCompletions.append((choreId: chore.id, dayOfWeek: dayOfWeek))
-                    choreCompletions[chore.id] = Date()
-                } else {
-                    weekCompletions.removeAll { $0.choreId == chore.id && $0.dayOfWeek == dayOfWeek }
-                    choreCompletions.removeValue(forKey: chore.id)
-                }
                 debugLastError = "Kid chore toggle failed: \(error.localizedDescription)"
             }
             return []

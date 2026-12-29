@@ -1,4 +1,7 @@
 import SwiftUI
+#if DEBUG && canImport(Supabase)
+import Supabase
+#endif
 
 struct ContentView: View {
     @EnvironmentObject var supabaseManager: SupabaseManager
@@ -40,9 +43,10 @@ struct ContentView: View {
         }
         .preferredColorScheme(preferredColorScheme)
         .task {
-            await supabaseManager.initialize()
             #if DEBUG
-            applyDebugLaunchOverrides()
+            await applyDebugLaunchOverrides()
+            #else
+            await supabaseManager.initialize()
             #endif
             isLoading = false
         }
@@ -64,21 +68,8 @@ struct ContentView: View {
     /// `-chorestar-kid [name]` jumps straight into kid mode for the named
     /// (or first) child, bypassing the PIN; `-chorestar-kidlogin` presents
     /// the standalone kid login sheet.
-    private func applyDebugLaunchOverrides() {
+    private func applyDebugLaunchOverrides() async {
         let args = ProcessInfo.processInfo.arguments
-        // `-chorestar-fresh` — first-run state for UI tests: forget that
-        // onboarding was ever shown. Must run before MainTabs mounts, which
-        // is guaranteed here because signin below is what authenticates.
-        // `-chorestar-fresh` — drop any restored session so MainTabs
-        // re-evaluates for the test login (onboarding flags are per-user-id
-        // now, so fresh accounts start clean by construction).
-        // `-chorestar-signin email password` — deterministic login for UI
-        // tests; typing into the auth form is unreliable (remembered emails,
-        // keyboard layouts, autocorrect).
-        //
-        // One Task, strictly ordered: signOut() is internally fire-and-forget,
-        // so running signIn in a sibling task raced it — the sign-out could
-        // land AFTER the sign-in and wipe the fresh session.
         // Launch-arg shapes differ by driver: XCUITest sends "-name value…",
         // Maestro sends "name=value" or "name value" (no dash, one value per
         // key — credentials ride space-joined).
@@ -111,16 +102,20 @@ struct ContentView: View {
         if signinParts.count == 2 {
             credentials = (signinParts[0], signinParts[1])
         }
+        // A fresh test launch must never briefly render the previous family.
+        // Finish clearing the local session before presenting auth or signing in.
+        if freshRequested {
+            #if canImport(Supabase)
+            try? await supabaseManager.client?.auth.signOut(scope: .local)
+            #endif
+            supabaseManager.signOutChild()
+        } else {
+            await supabaseManager.initialize()
+        }
         if let credentials {
             Task {
-                if freshRequested {
-                    supabaseManager.signOut()
-                    try? await Task.sleep(nanoseconds: 1_500_000_000)
-                }
                 await supabaseManager.signIn(email: credentials.email, password: credentials.password)
             }
-        } else if freshRequested {
-            supabaseManager.signOut()
         }
         // `-chorestar-editsmoke` — reproduce the edit-save path without the
         // (untappable-under-XCUITest) category menu: rewrite the first

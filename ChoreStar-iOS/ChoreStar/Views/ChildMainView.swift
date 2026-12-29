@@ -14,6 +14,10 @@ struct ChildMainView: View {
     /// coordinates; nil when flat, closed, or not a Duo.
     @State private var foldFrame: CGRect?
     @State private var showPerfectDay = false
+    // The parent manager toggles optimistically. Hold the previous state until
+    // it knows whether the chore was approved, queued or declined.
+    @State private var saving: [UUID: Bool] = [:]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showBadges = false
 
     /// Current streak. A standalone kid session gets it from /api/kid/stats;
@@ -45,11 +49,11 @@ struct ChildMainView: View {
     }
     
     private var completedChores: [Chore] {
-        childChores.filter { manager.isChoreCompleted($0) }
+        childChores.filter { saving[$0.id] ?? manager.isChoreCompleted($0) }
     }
     
     private var pendingChores: [Chore] {
-        childChores.filter { !manager.isChoreCompleted($0) }
+        childChores.filter { !(saving[$0.id] ?? manager.isChoreCompleted($0)) }
     }
     
     private var totalEarnings: Double {
@@ -61,6 +65,24 @@ struct ChildMainView: View {
         return manager.routines.filter { $0.childId == child.id && $0.isActive }
     }
     
+    private var exitButton: some View {
+        Button(action: {
+            manager.signOutChild()
+        }) {
+            HStack(spacing: 6) {
+                Image(systemName: "rectangle.portrait.and.arrow.right")
+                Text(manager.isStandaloneKidSession ? "Sign out" : "Exit kid mode")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(Color.white.opacity(0.2))
+            .clipShape(Capsule())
+        }
+        .accessibilityLabel(manager.isStandaloneKidSession ? "Sign out" : "Exit kid mode")
+    }
+
     var body: some View {
         if let child = manager.currentChild {
             ZStack {
@@ -80,60 +102,63 @@ struct ChildMainView: View {
                     // Header: the theme gradient with white type, the same
                     // white-on-gradient kid surface the web uses.
                     VStack(spacing: 16) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Hi, \(child.name)! 👋")
-                                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
+                        VStack(alignment: .leading, spacing: 4) {
+                            if horizontalSizeClass != .regular {
+                                exitButton.frame(maxWidth: .infinity, alignment: .trailing)
+                            }
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Hi, \(child.name)! 👋")
+                                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                                        .foregroundColor(.white)
+                                        .minimumScaleFactor(0.75)
+                                        .lineLimit(2)
 
-                                // Flat rate: the whole-day deal, stated once, kid-sized.
-                                // familySettings is nil in STANDALONE kid sessions (no parent
-                                // client), so this shows on a parent's device and hides rather
-                                // than guessing a wrong number when the rate is unknown.
-                                if manager.isOnVacationToday {
-                                    Text("No chores today. Enjoy your break! 🌴")
-                                        .font(.headline)
-                                        .foregroundColor(.white.opacity(0.92))
-                                        .lineLimit(3)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                } else if !manager.isPerChoreRewardMode, let settings = manager.familySettings {
-                                    Text("Finish ALL your chores to earn \(manager.formatMoney(Double(settings.dailyRewardCents) / 100.0)) today! 🌟")
-                                        .font(.headline)
-                                        .foregroundColor(.white.opacity(0.92))
-                                        // Wraps rather than truncating beside the exit button
-                                        // on narrow screens (the Duo's closed display).
-                                        .lineLimit(3)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                } else {
-                                    Text("Let's get some chores done!")
-                                        .font(.headline)
-                                        .foregroundColor(.white.opacity(0.92))
-                                        .lineLimit(3)
-                                        .fixedSize(horizontal: false, vertical: true)
+                                    // Flat rate: the whole-day deal, stated once, kid-sized.
+                                    // familySettings is nil in STANDALONE kid sessions (no parent
+                                    // client), so this shows on a parent's device and hides rather
+                                    // than guessing a wrong number when the rate is unknown.
+                                    if manager.isOnVacationToday {
+                                        Text("No chores today. Enjoy your break! 🌴")
+                                            .font(.headline)
+                                            .foregroundColor(.white.opacity(0.92))
+                                            .lineLimit(3)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    } else if !manager.isPerChoreRewardMode, let settings = manager.familySettings {
+                                        Text("Finish ALL your chores to earn \(manager.formatMoney(Double(settings.dailyRewardCents) / 100.0)) today! 🌟")
+                                            .font(.headline)
+                                            .foregroundColor(.white.opacity(0.92))
+                                            .lineLimit(3)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    } else {
+                                        Text("Let's get some chores done!")
+                                            .font(.headline)
+                                            .foregroundColor(.white.opacity(0.92))
+                                            .lineLimit(3)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+
+                                if horizontalSizeClass == .regular {
+                                    Spacer()
+                                    exitButton
                                 }
                             }
-
-                            Spacer()
-
-                            // Sign out button
-                            Button(action: {
-                                manager.signOutChild()
-                            }) {
-                                HStack(spacing: 6) {
-                                    Image(systemName: "rectangle.portrait.and.arrow.right")
-                                    Text(manager.isStandaloneKidSession ? "Sign out" : "Exit kid mode")
-                                }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
-                                .background(Color.white.opacity(0.2))
-                                .clipShape(Capsule())
-                            }
-                            .accessibilityLabel(manager.isStandaloneKidSession ? "Sign out" : "Exit kid mode")
                         }
                         .padding(.horizontal, 20)
-                        .padding(.top, 20)
+                        .padding(.top, horizontalSizeClass == .regular ? 20 : 8)
+
+                        if !manager.isOnVacationToday && !childChores.isEmpty {
+                            HStack(spacing: 8) {
+                                ProgressView(value: Double(completedChores.count), total: Double(childChores.count))
+                                    .tint(.white)
+                                    .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: completedChores.count)
+                                Image(systemName: "star.fill")
+                                    .foregroundColor(pendingChores.isEmpty ? .yellow : .white)
+                            }
+                            .padding(.horizontal, 20)
+                            .accessibilityHidden(true)
+                        }
 
                         // Stats and badges stack on a phone; side by side on a wide
                         // screen, where height is the scarce thing (an open iPhone
@@ -238,14 +263,7 @@ struct ChildMainView: View {
                     }
                     .padding(.bottom, 20)
                     .background(
-                        ZStack {
-                            themeManager.gradient
-                            // The season's particles, moved from the parent hero
-                            // to the screen where they get watched.
-                            if let glyph = ThemeParticleOverlay.glyph(for: themeManager.activeTheme) {
-                                ThemeParticleOverlay(glyph: glyph, particleCount: 14, opacity: 0.45)
-                            }
-                        }
+                        themeManager.gradient.overlay { FamilyHills() }
                         // .horizontal too: on the iPhone Duo's closed display the
                         // status column insets the trailing edge, and the hero
                         // stopped short of it, leaving a pale strip by the clock.
@@ -297,7 +315,7 @@ struct ChildMainView: View {
             #endif
             .onChange(of: pendingChores.count) { oldValue, newValue in
                 // The kid just finished their last chore of the day
-                if newValue == 0, oldValue == 1, !childChores.isEmpty {
+                if newValue == 0, oldValue == 1, !childChores.isEmpty, saving.isEmpty, !manager.isOnVacationToday {
                     showPerfectDay = true
                 }
             }
@@ -394,7 +412,7 @@ struct ChildMainView: View {
                     .padding(.horizontal, 20)
 
                 ForEach(pendingChores) { chore in
-                    BigChoreCard(chore: chore, child: child, manager: manager)
+                    BigChoreCard(chore: chore, child: child, manager: manager, saving: $saving)
                         .padding(.horizontal, 20)
                         .scrollTransition { content, phase in
                             content
@@ -418,7 +436,7 @@ struct ChildMainView: View {
                     .padding(.horizontal, 20)
 
                 ForEach(completedChores) { chore in
-                    BigChoreCard(chore: chore, child: child, manager: manager)
+                    BigChoreCard(chore: chore, child: child, manager: manager, saving: $saving)
                         .padding(.horizontal, 20)
                 }
             }
@@ -453,20 +471,56 @@ struct ChildMainView: View {
 
     // MARK: - Layouts
 
-    /// The kid's day in one scroll: goal and store sit between the to-dos,
-    /// which is the right order on a phone.
+    /// Snapshot selects a real card inside the scroll view. Coordinate drags
+    /// near the screen edges can move the iPad window or open the app switcher.
+    @ViewBuilder private func kidScroll<Content: View>(@ViewBuilder content: @escaping () -> Content) -> some View {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-chorestar-card"), i + 1 < args.count {
+            ScrollViewReader { proxy in
+                ScrollView { content() }
+                    .task {
+                        // Cards load independently and can move the target as they arrive.
+                        for _ in 0..<60 {
+                            do { try await Task.sleep(nanoseconds: 500_000_000) } catch { return }
+                            proxy.scrollTo("snapshot-" + args[i + 1], anchor: .top)
+                        }
+                    }
+            }
+        } else {
+            ScrollView { content() }
+        }
+        #else
+        ScrollView { content() }
+        #endif
+    }
+
+
+    /// On a phone, show today's actions before collectibles and rewards.
     private func singleColumn(_ child: Child) -> some View {
-        ScrollView {
+        kidScroll {
             VStack(spacing: 24) {
                 vacationSection()
+                pendingSection(child)
+                routinesSection()
+                completedSection(child)
+                challengesSection(child)
+                    #if DEBUG
+                    .id("snapshot-challenges")
+                    #endif
+                petSection(child)
+                    #if DEBUG
+                    .id("snapshot-pet")
+                    #endif
                 goalSection(child)
                 moneySection(child)
-                challengesSection(child)
-                petSection(child)
-                routinesSection()
-                pendingSection(child)
-                completedSection(child)
+                    #if DEBUG
+                    .id("snapshot-money")
+                    #endif
                 storeSection(child)
+                    #if DEBUG
+                    .id("snapshot-store")
+                    #endif
                 emptySection()
                 Spacer(minLength: 40)
             }
@@ -490,13 +544,25 @@ struct ChildMainView: View {
     }
 
     private func rewardsColumn(_ child: Child) -> some View {
-        ScrollView {
+        kidScroll {
             VStack(spacing: 24) {
                 goalSection(child)
                 moneySection(child)
+                    #if DEBUG
+                    .id("snapshot-money")
+                    #endif
                 challengesSection(child)
+                    #if DEBUG
+                    .id("snapshot-challenges")
+                    #endif
                 petSection(child)
+                    #if DEBUG
+                    .id("snapshot-pet")
+                    #endif
                 storeSection(child)
+                    #if DEBUG
+                    .id("snapshot-store")
+                    #endif
                 Spacer(minLength: 40)
             }
         }
@@ -511,7 +577,9 @@ struct ChildMainView: View {
     /// SwiftUICore 8.0.85 is the iOS 27.1 SDK (27.0 ships 8.0.84).
     @ViewBuilder private func twoColumns(_ child: Child) -> some View {
         #if canImport(SwiftUICore, _version: 8.0.85)
-        if #available(iOS 27.1, *) {
+        // On portrait iPads ArrangementView can stack the independent scroll
+        // views vertically. Keep a side-by-side split at the existing breakpoint.
+        if #available(iOS 27.1, *), UIDevice.current.userInterfaceIdiom != .pad {
             ArrangementView {
                 todayColumn(child)
             } secondary: {
@@ -639,8 +707,11 @@ struct BigChoreCard: View {
     let child: Child
     @ObservedObject var manager: SupabaseManager
     
+    @Binding var saving: [UUID: Bool]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private var isCompleted: Bool {
-        manager.isChoreCompleted(chore)
+        saving[chore.id] ?? manager.isChoreCompleted(chore)
     }
 
     /// Ticked, waiting for a grown-up (approval mode or a photo chore).
@@ -661,8 +732,10 @@ struct BigChoreCard: View {
                 showCamera = true
                 return
             }
-            Task {
-                let _ = await manager.toggleChoreCompletion(chore)
+            saving[chore.id] = isCompleted
+            Task { @MainActor in
+                defer { saving[chore.id] = nil }
+                _ = await manager.toggleChoreCompletion(chore)
             }
         }) {
             VStack(spacing: 16) {
@@ -702,7 +775,9 @@ struct BigChoreCard: View {
                             )
                             .frame(width: 40, height: 40)
 
-                        if isCompleted {
+                        if saving[chore.id] != nil {
+                            ProgressView()
+                        } else if isCompleted {
                             Image(systemName: "checkmark")
                                 .font(.title3)
                                 .fontWeight(.bold)
@@ -718,7 +793,7 @@ struct BigChoreCard: View {
                                 .foregroundColor(.choreStarTextSecondary)
                         }
                     }
-                    .animation(.spring(response: 0.4, dampingFraction: 0.6), value: isCompleted)
+                    .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6), value: isCompleted)
                 }
 
                 if manager.bonusTakenChoreId == chore.id && !isCompleted {
@@ -811,8 +886,9 @@ struct BigChoreCard: View {
             )
         }
         .buttonStyle(PlainButtonStyle())
-        .scaleEffect(isCompleted ? 0.98 : 1.0)
-        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: isCompleted)
+        .disabled(saving[chore.id] != nil)
+        .scaleEffect(isCompleted && !reduceMotion ? 0.98 : 1.0)
+        .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.7), value: isCompleted)
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker(
                 onCapture: { image in

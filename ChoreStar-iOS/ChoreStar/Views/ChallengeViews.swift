@@ -159,6 +159,7 @@ struct FamilyChallengesCard: View {
                 }
             }
 
+            ChallengeConstellation(current: item.progress.current, goal: item.progress.goal)
             ProgressView(value: Double(item.progress.current), total: Double(max(1, item.progress.goal)))
                 .tint(won ? .choreStarWarning : .choreStarPrimary)
                 .accessibilityLabel("\(item.progress.current) of \(item.progress.goal)")
@@ -221,6 +222,7 @@ struct FamilyChallengesCard: View {
                 Spacer()
                 Image(systemName: "lock.fill").foregroundColor(.choreStarTextSecondary)
             }
+            ChallengeConstellation(current: 31, goal: 50)
             ProgressView(value: 0.62).tint(.choreStarPrimary)
             HStack {
                 ForEach(Array(manager.children.prefix(3).enumerated()), id: \.element.id) { index, kid in
@@ -555,6 +557,7 @@ struct KidChallengesCard: View {
                 .font(.caption.weight(.bold))
                 .foregroundColor(.choreStarTextSecondary)
 
+            ChallengeConstellation(current: c.current, goal: c.goal)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.choreStarBackground)
@@ -623,5 +626,37 @@ struct KidChallengesCard: View {
             return mate.done ? String(localized: "Done! ⭐") : String(localized: "\(mate.toGo) to go")
         }
         return mate.count == 0 ? String(localized: "Ready to help") : String(localized: "Helped \(mate.count)x")
+    }
+}
+
+/// Decorative milestones. The existing bar and its label carry the exact count.
+private struct ChallengeConstellation: View {
+    let current: Int
+    let goal: Int
+    private let heights: [CGFloat] = [30, 12, 26, 14, 32, 12]
+
+    var body: some View {
+        GeometryReader { proxy in
+            let lit = goal > 0 ? min(6, 6 * current / goal) : 0
+            let points = heights.enumerated().map { index, y in
+                CGPoint(x: proxy.size.width * CGFloat(index) / 5, y: y)
+            }
+            Path { $0.addLines(points) }
+                .stroke(Color.secondary.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            if lit > 1 {
+                Path { $0.addLines(Array(points.prefix(lit))) }
+                    .stroke(Color.choreStarWarning, lineWidth: 2)
+            }
+            ForEach(heights.indices, id: \.self) { i in
+                Image(systemName: i < lit ? "star.fill" : "star")
+                    .font(.system(size: 18))
+                    .foregroundColor(i < lit ? .choreStarWarning : .secondary)
+                    .position(points[i])
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 44)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }

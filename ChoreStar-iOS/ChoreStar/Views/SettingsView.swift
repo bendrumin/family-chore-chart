@@ -190,6 +190,7 @@ struct SettingsView: View {
                             Text("Family Sharing & Kid Login")
                         }
                     }
+                    .accessibilityIdentifier("settings.familySharing")
 
                     NavigationLink {
                         FamilyRewardsSettingsView()

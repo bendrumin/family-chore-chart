@@ -7,6 +7,7 @@ import SwiftUI
 /// joined a family that already runs.
 struct GettingStartedCard: View {
     @EnvironmentObject var manager: SupabaseManager
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage("gettingStartedHidden") private var hidden = false
     @State private var copiedCode = false
     @State private var pin = ""
@@ -62,7 +63,9 @@ struct GettingStartedCard: View {
 
                     Spacer()
 
-                    Button("Hide") { hidden = true }
+                    Button { hidden = true } label: {
+                        Text("Hide").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }
                         .font(.caption)
                         .fontWeight(.semibold)
                         .foregroundColor(.choreStarTextSecondary)
@@ -150,14 +153,17 @@ struct GettingStartedCard: View {
             if let kid = firstKid {
                 VStack(alignment: .leading, spacing: 8) {
                     hint(String(localized: "A 4-digit PIN lets \(firstName) sign in on this phone or their own tablet and check off their own chores. No email."))
-                    HStack(spacing: 10) {
+                    let layout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                        : AnyLayout(HStackLayout(spacing: 10))
+                    layout {
                         SecureField(String(localized: "4-digit PIN"), text: $pin)
                             .keyboardType(.numberPad)
                             .textContentType(.oneTimeCode)
                             .font(.system(.body, design: .monospaced))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
-                            .frame(maxWidth: 150)
+                            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : 150)
                             .background(Color.choreStarPrimary.opacity(0.08))
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .onChange(of: pin) { _, new in

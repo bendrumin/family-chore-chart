@@ -470,7 +470,7 @@ struct ChoreListRow: View {
                 .font(.body)
                 .foregroundColor(isCompleted ? .choreStarTextSecondary : .choreStarTextPrimary)
                 .strikethrough(isCompleted, color: .choreStarTextSecondary)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
 
             Spacer()
@@ -682,7 +682,7 @@ struct EnhancedChoreRow: View {
                     .fontWeight(.medium)
                     .foregroundColor(isCompleted ? .choreStarTextSecondary : .choreStarTextPrimary)
                     .strikethrough(isCompleted, color: .choreStarTextSecondary)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .layoutPriority(1)
 
                 if let description = chore.description, !description.isEmpty {
@@ -863,9 +863,9 @@ struct ThemeChip: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .foregroundColor(selected ? pair.ink : .choreStarTextPrimary)
+            .foregroundColor(selected ? pair.ink : .primary)
             .background(
-                Capsule().fill(selected ? pair.fill : Color.choreStarCardBackground)
+                Capsule().fill(selected ? pair.fill : Color(uiColor: .secondarySystemBackground))
             )
             .overlay(
                 Capsule().strokeBorder(selected ? Color.clear : Color.choreStarTextSecondary.opacity(0.18), lineWidth: 1)

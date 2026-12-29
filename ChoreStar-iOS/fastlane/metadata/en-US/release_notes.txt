@@ -1,7 +1,7 @@
-Version 2.8.2: start a routine with Siri.
+Welcome to ChoreStar 3.0!
 
-• Say "Start Emma's Morning Routine in ChoreStar" or "Run Bedtime in ChoreStar". On your phone, kid mode opens on that kid's PIN pad and the routine starts after the PIN. On a kid's own tablet it starts right away
-• You'll find it in the Shortcuts app too, ready for a Home Screen button or an automation at 7am
-• The kid login screen now asks for the PIN when the kid is already picked
-
-Questions or feedback are welcome at hi@chorestar.app
+• See today’s progress across the whole family with a new bar on Home. A landscape picks up the colors of your theme.
+• Watch stars light up as you work toward a family challenge together.
+• In Kid Mode, today’s chores are easier to reach on phones. The exit button has its own space, even when a child has a long name.
+• Chore checkmarks now distinguish between completed chores and those waiting for approval.
+• Star Pets have a softer, fluffier look. Your pet keeps its progress and outfits.

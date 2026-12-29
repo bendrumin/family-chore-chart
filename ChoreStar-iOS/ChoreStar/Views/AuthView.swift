@@ -633,10 +633,12 @@ struct SignInWithAppleSection: View {
                         Group {
                             if isSignUp { Text("Sign up with Google") } else { Text("Sign in with Google") }
                         }
-                        .font(.system(size: 19, weight: .medium))
+                        .font(.title3.weight(.medium))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, minHeight: 50)
                     // Google's branding: neutral fill and outline, light and dark.
                     .foregroundColor(colorScheme == .dark ? Color(white: 0.89) : Color(white: 0.12))
                     .background(colorScheme == .dark ? Color(white: 0.075) : Color.white)
