@@ -494,6 +494,31 @@ function DashboardContent({
     return <LoadingScreen />
   }
 
+
+  // Seasonal and nudge cards. In the family view on wide screens they sit in
+  // the right column under the recap instead of full width below everything,
+  // so the column doesn't run out halfway down the chores (and a phone, where
+  // the column stacks under the chores, keeps the same order as before).
+  const cardsInRail = children.length > 0 && !selectedChildId && !studio.stacked
+  const sideCards = (
+    <>
+      {/* Year in Review, Dec 15 to Jan 31, for families with a recap. */}
+      <div className="empty:hidden"><YearReviewCard /></div>
+      {children.length > 0 && (
+        <div className="empty:hidden"><FreshStartCard onOpen={() => setFreshStartOpen(true)} /></div>
+      )}
+      {/* The free week: day N of 7, what they've done, one Premium feature
+          to try. Renders nothing outside a trial. */}
+      <div className="empty:hidden"><TrialCard onAction={openFeature} onTrial={setInTrial} /></div>
+      {/* One untried feature at a time, once setup is done. Renders nothing
+          until the getting-started card has retired, or during a trial, when
+          the trial card offers the feature. */}
+      <div className={`empty:hidden ${inTrial ? 'hidden' : ''}`}>
+        <DiscoverCard isSharedMember={isSharedMember ?? false} onAction={openFeature} />
+      </div>
+    </>
+  )
+
   return (
     <div className="min-h-screen relative" style={{ background: 'var(--gradient-bg)' }}>
       {/* Ambient aurora backdrop — theme-tinted, purely decorative */}
@@ -513,7 +538,7 @@ function DashboardContent({
           color: headerInk.color,
         }}
       >
-        <div className="family-frame py-3">
+        <div className="family-frame 2xl:max-w-[100rem] py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {/* Hamburger - all screen sizes (mobile users need nav + sign out) */}
@@ -630,7 +655,7 @@ function DashboardContent({
           behind the fixed tab bar */}
       <main
         id="main-content"
-        className="family-frame py-4 sm:py-6 relative z-10"
+        className="family-frame 2xl:max-w-[100rem] py-4 sm:py-6 relative z-10"
         style={isShell ? { paddingBottom: 'calc(5.5rem + env(safe-area-inset-bottom))' } : undefined}
       >
         {children.length === 0 ? (
@@ -753,7 +778,7 @@ function DashboardContent({
             <div className="order-4 md:order-5">
                 {!selectedChildId ? (
                   <div className="space-y-4">
-                  {studio.controls}
+                  {studio.stacked && studio.controls}
                   <div className={`flex flex-col items-start gap-5 ${studio.stacked ? '' : 'xl:flex-row xl:gap-6'}`}>
                     <div className="w-full min-w-0 xl:flex-1">
                       <FamilyTodayChores
@@ -777,6 +802,9 @@ function DashboardContent({
                         <FamilyPetsCard refreshKey={`${children.length}-${petRevision}`} customize={setPetChild} />
                       </div>}
                       {studio.recap && <FamilyRecap kids={children} zone={settings?.timezone} done={todaySnapshot.familyDone} />}
+                      {cardsInRail && sideCards}
+                      {cardsInRail && <div className="empty:hidden"><IosAppBanner /></div>}
+                      {!studio.stacked && studio.controls}
                     </aside>
                   </div>
                   </div>
@@ -869,34 +897,11 @@ function DashboardContent({
                   </div>
                 )}
             </div>
-            {/* Year in Review, Dec 15 to Jan 31, for families with a recap. */}
-            <div className="order-6 empty:hidden">
-              <YearReviewCard />
-            </div>
-            {children.length > 0 && (
-              <div className="order-6 empty:hidden">
-                <FreshStartCard onOpen={() => setFreshStartOpen(true)} />
-              </div>
-            )}
-            {/* The free week: day N of 7, what they've done, one Premium
-                feature to try. Renders nothing outside a trial. */}
-            <div className="order-6 empty:hidden">
-              <TrialCard onAction={openFeature} onTrial={setInTrial} />
-            </div>
-
-            {/* One untried feature at a time, once setup is done. Renders
-                nothing until the getting-started card has retired, or
-                during a trial, when the trial card offers the feature. */}
-            <div className={`order-6 empty:hidden ${inTrial ? 'hidden' : ''}`}>
-              <DiscoverCard
-                isSharedMember={isSharedMember ?? false}
-                onAction={openFeature}
-              />
-            </div>
+            {!cardsInRail && <div className="order-6 flex flex-col gap-5 sm:gap-6 empty:hidden">{sideCards}</div>}
 
           </div>
         )}
-        <div className="mt-6 empty:hidden"><IosAppBanner /></div>
+        {!cardsInRail && <div className="mt-6 empty:hidden"><IosAppBanner /></div>}
       </main>
 
       {/* App-style bottom tab bar — Android shell only (self-gating), and
