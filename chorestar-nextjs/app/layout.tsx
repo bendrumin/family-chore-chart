@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Lexend } from 'next/font/google'
+import './fonts.css'
 import './globals.css'
 import { Toaster } from 'sonner'
 import { QueryProvider } from '@/components/providers/query-provider'
@@ -24,19 +24,6 @@ import { X_HANDLE } from '@/lib/constants/social'
 // proficiency and is used in education, which is a real reason for a product
 // children read, not a style pick. Kid mode is scoped out of the display face
 // in globals.css and is unaffected.
-const lexend = Lexend({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-body',
-  display: 'swap',
-})
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-display-face',
-  display: 'swap',
-})
-
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -138,15 +125,17 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${lexend.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preload" href="/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script
           dangerouslySetInnerHTML={{
             __html: THEME_INIT_SCRIPT,
           }}
         />
       </head>
-      <body className={lexend.className}>
+      <body>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[var(--primary-fill)] focus:text-[color:var(--primary-foreground)] focus:rounded-lg focus:text-sm focus:font-semibold"

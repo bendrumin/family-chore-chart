@@ -23,3 +23,14 @@ test('public pages have unique metadata, canonical URLs and sitemap entries', as
   }
   expect(titles.size).toBe(5)
 })
+
+test('the home page serves both brand fonts from the site', async ({ page }) => {
+  await page.goto('/')
+  const faces = await page.evaluate(async () => {
+    const loaded = await Promise.all(['Lexend Variable', 'Fraunces Variable'].map(
+      name => document.fonts.load('700 24px "' + name + '"', 'Star')
+    ))
+    return loaded.map(group => group.some(face => face.status === 'loaded'))
+  })
+  expect(faces).toEqual([true, true])
+})
