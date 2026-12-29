@@ -4,6 +4,25 @@ One entry per screenshot, in listing order. Headline ≤ ~22 chars, subtitle
 ≤ ~38 chars (AppScreens card format). Every claim must match a shipping
 feature — captions are App Store metadata (Guideline 2.3).
 
+## 3.0 iPhone and iPad
+
+Capture the Star Family using `ScreenshotTests`. Run `scripts/frame-screenshots.mjs` with the raw Snapshot directory, simulator name and an empty output directory. Check the full-size images before uploading. The Duo set is managed separately.
+
+| # | File | Headline | Subtitle |
+|---|------|----------|----------|
+| 1 | 01-home.png | See today at a glance | One home for the whole family |
+| 2 | 02-kid-dashboard.png | A space for each kid | Check off chores and celebrate progress |
+| 3 | 03-kid-pet.png | Meet your Star Pet | Chores help your little friend grow |
+| 4 | 04-kid-jars.png | Practice with money | Split earnings into Spend, Save and Give |
+| 5 | 05-team-challenge.png | Win as a family | Work together toward a shared reward |
+| 6 | 06-routines.png | Make mornings easier | Follow a routine one step at a time |
+| 7 | 07-chores.png | Who’s doing what? | Assign chores and see what’s left |
+| 8 | 08-stats.png | See the week unfold | Follow progress across the family |
+| 9 | 09-kid-store.png | Choose a reward | Spend earnings in your family store |
+| 10 | 10-family.png | Everyone in one place | See each child’s chores and earnings |
+
+## Historical sets
+
 2.0 set. RAW captures come from `fastlane screenshots` (Snapfile drives
 ChoreStarUITests/ScreenshotTests against The Star Family); framing/captions
 are applied afterwards (AppScreens).
@@ -19,7 +38,7 @@ are applied afterwards (AppScreens).
 | 7 | 07-stats.png | Watch Streaks Grow | Perfect days, badges & weekly stats |
 | 8 | 08-fair-shares.png | Fair Shares for Siblings | Chores take turns, or race for a bonus |
 
-### 2.6 set (current listing order)
+### 2.6 set
 
 | # | File | Headline | Subtitle |
 |---|------|----------|----------|
