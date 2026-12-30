@@ -1,7 +1,3 @@
-¡Te damos la bienvenida a ChoreStar 3.0!
+Las secciones ocultas ya no dejan un espacio grande debajo de la tarjeta familiar en Inicio.
 
-• En Inicio, una barra muestra el avance de toda la familia y el paisaje usa los colores de tu tema.
-• Enciendan estrellas al avanzar juntos en los retos familiares.
-• En el modo infantil es más fácil encontrar las tareas de hoy en el teléfono. El botón para salir tiene su propio espacio, incluso con nombres largos.
-• Ahora puedes distinguir las tareas completadas de las que esperan aprobación.
-• Las mascotas tienen un aspecto más suave y esponjoso. Conservan su progreso y sus accesorios.
+Con Premium, toca el ícono de controles en Inicio para personalizar la pantalla. Coloca las tareas de hoy antes de los retos familiares, cambia de lugar a las mascotas o esconde las secciones que no uses. El diseño se guarda en este dispositivo.

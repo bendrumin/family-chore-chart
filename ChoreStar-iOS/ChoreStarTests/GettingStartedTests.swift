@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import ChoreStar
 
@@ -73,5 +74,42 @@ final class GettingStartedTests: XCTestCase {
         for age in [3, 7, 12, 16] {
             XCTAssertTrue(StarterChoresView.picks(for: kid(age: age), existing: []).allSatisfy { valid.contains($0.editorCategory) })
         }
+    }
+}
+
+final class DashboardCardsLayoutTests: XCTestCase {
+    @MainActor
+    func testHiddenCardsLeaveNoGapsAtBothDuoWidths() {
+        for width: CGFloat in [337, 827] {
+            for heights: [CGFloat] in [[0, 0], [0, 0, 0, 0, 0, 0, 118], [118, 0, 80, 0]] {
+                let stack = DashboardCardsLayout {
+                    ForEach(heights.indices, id: \.self) { index in
+                        Color.clear.frame(height: heights[index])
+                    }
+                }
+                let host = UIHostingController(rootView: stack)
+                let size = host.sizeThatFits(in: CGSize(width: width, height: 1000))
+                let expected = heights.filter { $0 > 0 }.reduce(CGFloat.zero) { $0 + 24 + $1 }
+                XCTAssertEqual(size.height, expected, accuracy: 0.5)
+            }
+        }
+    }
+}
+
+final class HomeLayoutTests: XCTestCase {
+    func testReorderHideAndResetAreLocalToFamily() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(HomeLayout().visible, [.routines, .challenges, .pets, .chores])
+        var layout = HomeLayout()
+        layout.order = [.chores, .pets, .routines, .challenges]
+        layout.hidden = [.challenges, .chores]
+        layout.save(for: "first", defaults: defaults)
+        XCTAssertEqual(HomeLayout.load(for: "first", defaults: defaults).visible, [.chores, .pets, .routines])
+        XCTAssertEqual(HomeLayout.load(for: "second", defaults: defaults), HomeLayout())
+        HomeLayout().save(for: "first", defaults: defaults)
+        XCTAssertEqual(HomeLayout.load(for: "first", defaults: defaults), HomeLayout())
     }
 }

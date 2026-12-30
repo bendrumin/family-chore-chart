@@ -41,7 +41,7 @@ final class ScreenshotTests: XCTestCase {
         // No seasonal decorations: a store shot lives for months, and October
         // pumpkins in a March listing look stale. The argument domain beats
         // the stored setting and the family's synced theme.
-        app.launchArguments += ["-seasonalTheme", "none"]
+        app.launchArguments += ["-seasonalTheme", "none", "-yearReviewDismissed", "2026"]
         app.launchArguments += ["-chorestar-signin", Self.email, Self.password] + extra
         app.launch()
         return app
@@ -87,6 +87,14 @@ final class ScreenshotTests: XCTestCase {
         _ = app.staticTexts["Needs your OK"].firstMatch.waitForExistence(timeout: 20)
         RunLoop.current.run(until: Date().addingTimeInterval(3))
         snapshot("01-home")
+    }
+
+    @MainActor
+    func test12Studio() throws {
+        let app = launch(["-chorestar-studio-preview"])
+        XCTAssertTrue(app.buttons["Reset layout"].firstMatch.waitForExistence(timeout: dataTimeout))
+        RunLoop.current.run(until: Date().addingTimeInterval(4))
+        snapshot("12-studio")
     }
 
     @MainActor

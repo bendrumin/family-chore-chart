@@ -1,7 +1,133 @@
 import SwiftUI
 import StoreKit
 
+// Several cards keep a zero-height placeholder mounted so their .task can
+// fetch data. Only add a gap above cards that actually have content.
+struct DashboardCardsLayout: Layout {
+    static let gap: CGFloat = 24
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let card = ProposedViewSize(width: proposal.width, height: nil)
+        var size = CGSize(width: proposal.width ?? 0, height: 0)
+        for view in subviews {
+            let measured = view.sizeThatFits(card)
+            size.width = max(size.width, measured.width)
+            if measured.height > 0 { size.height += Self.gap + measured.height }
+        }
+        return size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let card = ProposedViewSize(width: bounds.width, height: nil)
+        var y = bounds.minY
+        for view in subviews {
+            let height = view.sizeThatFits(card).height
+            if height > 0 { y += Self.gap }
+            view.place(at: CGPoint(x: bounds.midX, y: y), anchor: .top, proposal: card)
+            y += height
+        }
+    }
+}
+
+enum HomeSection: String, CaseIterable, Codable, Identifiable {
+    case routines, challenges, pets, chores
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .routines: return "Happening now"
+        case .challenges: return "Family challenges"
+        case .pets: return "Star Pets"
+        case .chores: return "Today's Chores"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .routines: return "timer"
+        case .challenges: return "trophy.fill"
+        case .pets: return "pawprint.fill"
+        case .chores: return "checklist"
+        }
+    }
+}
+
+struct HomeLayout: Codable, Equatable {
+    var order = HomeSection.allCases
+    var hidden: Set<HomeSection> = []
+
+    var visible: [HomeSection] {
+        order.filter { $0 == .chores || !hidden.contains($0) }
+    }
+
+    static func load(for family: String, defaults: UserDefaults = .standard) -> Self {
+        guard let data = defaults.data(forKey: "home.layout." + family),
+              let saved = try? JSONDecoder().decode(Self.self, from: data),
+              saved.order.count == HomeSection.allCases.count,
+              Set(saved.order) == Set(HomeSection.allCases) else { return Self() }
+        return saved
+    }
+
+    func save(for family: String, defaults: UserDefaults = .standard) {
+        defaults.set(try? JSONEncoder().encode(self), forKey: "home.layout." + family)
+    }
+}
+
+private struct DashboardStudio: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var draft: HomeLayout
+    let save: (HomeLayout) -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(draft.order) { section in
+                        HStack {
+                            Label(section.title, systemImage: section.icon)
+                            Spacer()
+                            if section != .chores {
+                                Toggle(section.title, isOn: Binding(
+                                    get: { !draft.hidden.contains(section) },
+                                    set: { show in
+                                        if show { draft.hidden.remove(section) }
+                                        else { draft.hidden.insert(section) }
+                                    }
+                                ))
+                                .labelsHidden()
+                            }
+                        }
+                    }
+                    .onMove { draft.order.move(fromOffsets: $0, toOffset: $1) }
+                } header: {
+                    Text("Home sections")
+                } footer: {
+                    Text("Drag sections to reorder them. Turn off a section to hide it on this device. Happening now appears during live routines. Approvals stay above these sections.")
+                }
+                Button("Reset layout") { draft = HomeLayout() }
+                    .disabled(draft == HomeLayout())
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("Dashboard Studio")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { save(draft); dismiss() }
+                }
+            }
+        }
+    }
+}
+
 struct DashboardView: View {
+    @State private var layout = HomeLayout()
+    @State private var showingStudio = false
+    #if DEBUG && targetEnvironment(simulator)
+    @State private var previewStudio = false
+    #endif
     @EnvironmentObject var manager: SupabaseManager
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.requestReview) private var requestReview
@@ -149,10 +275,59 @@ struct DashboardView: View {
         }
     }
 
+    @ViewBuilder private var todaysChoresSection: some View {
+        // Today's Chores
+        if !manager.chores.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                AppSectionHeader(title: "Today's Chores", trailing: "\(completedChores)/\(totalChores)")
+                    .padding(.horizontal, 20)
+
+                // Flat rate: say what the day is worth, since the rows
+                // deliberately carry no per-chore amounts. Rests on
+                // vacation, when no day is worth anything.
+                if !manager.isPerChoreRewardMode, !manager.isOnVacationToday,
+                   let settings = manager.familySettings {
+                    Text("Each child earns \(manager.formatMoney(Double(settings.dailyRewardCents) / 100.0)) for finishing all of their chores today.")
+                        .font(.caption)
+                        .foregroundColor(.choreStarTextSecondary)
+                        .padding(.horizontal, 20)
+                }
+
+                if choresToday.isEmpty {
+                    Text(manager.isOnVacationToday
+                         ? "Vacation mode is on. Chores come back when it ends."
+                         : "Nothing is due today. Chores scheduled for other days show up on their day.")
+                        .font(.subheadline)
+                        .foregroundColor(.choreStarTextSecondary)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 8)
+                }
+
+                // Half-open on an iPhone Duo, two columns either side of
+                // the fold so no checkbox lands on the hinge; otherwise
+                // the adaptive grid.
+                Group {
+                    if let fold = choresFold {
+                        FoldColumnsLayout(foldMinX: fold.minX, foldMaxX: fold.maxX) { todayChoreCards }
+                    } else {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 330, maximum: 560), spacing: 12, alignment: .top)],
+                            alignment: .center,
+                            spacing: 8
+                        ) { todayChoreCards }
+                    }
+                }
+                .readFold($choresFold)
+                .padding(.horizontal, 20)
+            }
+            .padding(.top, DashboardCardsLayout.gap)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 24) {
+                LazyVStack(spacing: 0) {
                     // Hero: family-first — the family name leads, each kid
                     // carries their own progress ring, family total trails.
                     // Mirrors the web DashboardHero.
@@ -310,14 +485,11 @@ struct DashboardView: View {
                                 withAnimation { showRateCard = false }
                             }
                         )
+                        .padding(.top, DashboardCardsLayout.gap)
                         .transition(.opacity)
                     }
 
-                    // Grouped so the LazyVStack keeps its former child count:
-                    // its builder was already at the type-checker's budget.
-                    Group {
-                        // Setup checklist for new families. Renders nothing once
-                        // the funnel is complete or the parent hides it.
+                    DashboardCardsLayout {
                         // Premium ending (renewal off) or ended with kids or
                         // chores paused over the free limits. Hidden otherwise.
                         PlanLimitsCard()
@@ -328,6 +500,7 @@ struct DashboardView: View {
                         // Monthly subscribers who've renewed: yearly at App Store prices.
                         YearlyUpsellCard()
 
+                        // Setup checklist for new families.
                         GettingStartedCard()
 
                         // The free week: day N of 7 and one Premium feature to
@@ -342,61 +515,21 @@ struct DashboardView: View {
                         // Ticks waiting for the parent's OK (approval mode / photo
                         // chores). Renders nothing when there is nothing to review.
                         ApprovalTrayView()
-
-                        // A kid mid-routine right now (2.5.3). Hidden when none.
-                        LiveRoutinesCard()
-
-                        // Siblings working toward a shared reward (2.5.3).
-                        // Hidden for one-kid families.
-                        FamilyChallengesCard()
-
-                        // Each kid's Star Pet. Hidden until one is adopted.
-                        FamilyPetsCard()
                     }
                     .padding(.horizontal, 20)
 
-                    // Today's Chores
-                    if !manager.chores.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            AppSectionHeader(title: "Today's Chores", trailing: "\(completedChores)/\(totalChores)")
-                                .padding(.horizontal, 20)
-
-                            // Flat rate: say what the day is worth, since the rows
-                            // deliberately carry no per-chore amounts. Rests on
-                            // vacation, when no day is worth anything.
-                            if !manager.isPerChoreRewardMode, !manager.isOnVacationToday,
-                               let settings = manager.familySettings {
-                                Text("Each child earns \(manager.formatMoney(Double(settings.dailyRewardCents) / 100.0)) for finishing all of their chores today.")
-                                    .font(.caption)
-                                    .foregroundColor(.choreStarTextSecondary)
-                                    .padding(.horizontal, 20)
-                            }
-
-                            if choresToday.isEmpty {
-                                Text(manager.isOnVacationToday
-                                     ? "Vacation mode is on. Chores come back when it ends."
-                                     : "Nothing is due today. Chores scheduled for other days show up on their day.")
-                                    .font(.subheadline)
-                                    .foregroundColor(.choreStarTextSecondary)
-                                    .padding(.horizontal, 20)
-                                    .padding(.vertical, 8)
-                            }
-
-                            // Half-open on an iPhone Duo, two columns either side of
-                            // the fold so no checkbox lands on the hinge; otherwise
-                            // the adaptive grid.
-                            Group {
-                                if let fold = choresFold {
-                                    FoldColumnsLayout(foldMinX: fold.minX, foldMaxX: fold.maxX) { todayChoreCards }
-                                } else {
-                                    LazyVGrid(
-                                        columns: [GridItem(.adaptive(minimum: 330, maximum: 560), spacing: 12, alignment: .top)],
-                                        alignment: .center,
-                                        spacing: 8
-                                    ) { todayChoreCards }
+                    ForEach((manager.isPremium ? layout : HomeLayout()).visible) { section in
+                        if section == .chores {
+                            todaysChoresSection
+                        } else {
+                            DashboardCardsLayout {
+                                switch section {
+                                case .routines: LiveRoutinesCard()
+                                case .challenges: FamilyChallengesCard()
+                                case .pets: FamilyPetsCard()
+                                case .chores: EmptyView()
                                 }
                             }
-                            .readFold($choresFold)
                             .padding(.horizontal, 20)
                         }
                     }
@@ -412,6 +545,13 @@ struct DashboardView: View {
             .navigationTitle("Home")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
+                if manager.isPremium, manager.effectiveUserId != nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { showingStudio = true } label: {
+                            Label("Dashboard Studio", systemImage: "slider.horizontal.3")
+                        }
+                    }
+                }
                 if manager.children.contains(where: { manager.childHasPin($0.id) }) {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
@@ -422,12 +562,37 @@ struct DashboardView: View {
                     }
                 }
             }
+            #if DEBUG && targetEnvironment(simulator)
+            // Store photography uses an unsaved draft over the sample family's Home.
+            .task(id: manager.children.isEmpty) {
+                guard !manager.children.isEmpty,
+                      ProcessInfo.processInfo.arguments.contains("-chorestar-studio-preview") else { return }
+                previewStudio = true
+            }
+            .sheet(isPresented: $previewStudio) {
+                DashboardStudio(draft: HomeLayout(order: [.chores, .pets, .challenges, .routines],
+                                                  hidden: [.routines])) { _ in }
+            }
+            #endif
+            .sheet(isPresented: $showingStudio) {
+                if let family = manager.effectiveUserId {
+                    DashboardStudio(draft: layout) { updated in
+                        updated.save(for: family)
+                        layout = updated
+                    }
+                }
+            }
             .sheet(isPresented: $showingKidMode) {
                 ChildAuthView()
             }
         }
         .onAppear {
+            layout = manager.effectiveUserId.map { HomeLayout.load(for: $0) } ?? HomeLayout()
             showRateCard = ReviewPrompter.shouldShowRateCard()
+        }
+        .onChange(of: manager.effectiveUserId) { family in
+            showingStudio = false
+            layout = family.map { HomeLayout.load(for: $0) } ?? HomeLayout()
         }
         .onChange(of: completedChores) { oldValue, newValue in
             // Celebrate crossing the finish line (not on initial load)

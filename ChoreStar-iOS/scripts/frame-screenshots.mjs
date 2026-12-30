@@ -21,7 +21,7 @@ const story = [
   ['04-chores', 'Who’s doing what?', 'Assign chores and see what’s left'],
   ['07-stats', 'See the week unfold', 'Follow progress across the family'],
   ['03-kid-store', 'Choose a reward', 'Spend earnings in your family store'],
-  ['06-family', 'Everyone in one place', 'See each child’s chores and earnings'],
+  ['12-studio', 'Make Home your own', 'Reorder or hide sections with Premium'],
 ]
 const files = await readdir(source)
 const captures = story.filter(([key]) => files.includes(device + '-' + key + '.png'))

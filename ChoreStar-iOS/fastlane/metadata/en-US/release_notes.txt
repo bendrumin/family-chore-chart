@@ -1,7 +1,3 @@
-Welcome to ChoreStar 3.0!
+Hidden sections no longer leave a large gap below the family card on Home.
 
-• See today’s progress across the whole family with a new bar on Home. A landscape picks up the colors of your theme.
-• Watch stars light up as you work toward a family challenge together.
-• In Kid Mode, today’s chores are easier to reach on phones. The exit button has its own space, even when a child has a long name.
-• Chore checkmarks now distinguish between completed chores and those waiting for approval.
-• Star Pets have a softer, fluffier look. Your pet keeps its progress and outfits.
+With Premium, tap the sliders on Home to open Dashboard Studio. Move Today’s Chores above Family challenges, give Star Pets a new spot, or hide sections you don’t use. Your layout is saved on this device.

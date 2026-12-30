@@ -4,9 +4,9 @@ One entry per screenshot, in listing order. Headline ≤ ~22 chars, subtitle
 ≤ ~38 chars (AppScreens card format). Every claim must match a shipping
 feature — captions are App Store metadata (Guideline 2.3).
 
-## 3.0 iPhone, iPad and iPhone Duo
+## 3.0.1 iPhone, iPad and iPhone Duo
 
-Capture the Star Family using `ScreenshotTests`. Run `scripts/frame-screenshots.mjs` with the raw Snapshot directory, simulator name and an empty output directory. Check the full-size images before uploading. For the folded Duo, use the 1398 × 2034 display and the five views in `iphone-duo-1398x2034`. Keep Home and Kid Dashboard first, then number Chores, Family and Stats as 03, 04 and 05. The older open Duo set remains available for reference.
+Capture the Star Family using `ScreenshotTests`. Run `scripts/frame-screenshots.mjs` with the raw Snapshot directory, simulator name and an empty output directory. Check the full-size images before uploading. For the folded Duo, use the 1398 × 2034 display and the six views in `iphone-duo-1398x2034`. Keep Home and Kid Dashboard first, then number Chores, Family and Stats as 03, 04 and 05. Use 06 for Dashboard Studio. The older open Duo set remains available for reference.
 
 | # | File | Headline | Subtitle |
 |---|------|----------|----------|
@@ -19,7 +19,7 @@ Capture the Star Family using `ScreenshotTests`. Run `scripts/frame-screenshots.
 | 7 | 07-chores.png | Who’s doing what? | Assign chores and see what’s left |
 | 8 | 08-stats.png | See the week unfold | Follow progress across the family |
 | 9 | 09-kid-store.png | Choose a reward | Spend earnings in your family store |
-| 10 | 10-family.png | Everyone in one place | See each child’s chores and earnings |
+| 10 | 10-studio.png | Make Home your own | Reorder or hide sections with Premium |
 
 ## Historical sets
 
