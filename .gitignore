@@ -92,3 +92,6 @@ ChoreStar-iOS/fastlane/metadata/review_information/email_address.txt
 
 # supabase link state (project ref, pooler URL); per machine
 supabase/.temp/
+
+# Codex tool configuration contains machine-specific paths.
+/.codex/config.toml
