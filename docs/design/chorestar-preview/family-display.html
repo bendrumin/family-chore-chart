@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChoreStar • Family Display</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0effa;color:#282648;font:18px Arial,sans-serif;font-size:clamp(17px,2.6vmin,34px)}
+main{width:94%;max-width:75em;margin:auto;padding:2vh 0}
+header,footer,.line,.person,.task,.goal,.actions{display:flex;align-items:center;justify-content:space-between}
+header,footer{flex-wrap:wrap;gap:.5em}
+h1,h2,b,.brand{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:800;letter-spacing:-.035em;margin:0}
+.brand{font-size:1.36em;color:#5a45c1}.brand span{color:#e69921}
+small,footer{font-size:.84em;line-height:1.4;color:#64637c}time{font-weight:bold}
+.hero,.goal,section{border-radius:1.15em;overflow:hidden;box-shadow:0 .25em 1em #2625520c}
+.hero,.goal{position:relative;color:white;padding:1.25em 1.5em;background:#5941be;background:linear-gradient(115deg,#4534a4,#8460dd 65%,#d497dd)}
+.hero{margin-top:2vh}
+.hero:before{content:"";position:absolute;top:12%;right:12%;width:2.1em;height:2.1em;border-radius:50%;background:#ffdf8c}.night .hero:before{background:#f2ecff}
+.hero svg{position:absolute;right:0;bottom:0;width:100%;height:100%}
+.copy{position:relative;width:76%}
+h1{font-size:1.85em;line-height:1.1;margin:.1em 0 .45em}
+.track{height:.48em;border-radius:1em;background:rgba(255,255,255,.24);margin-top:.65em;width:76%;overflow:hidden}
+#fill{height:100%;background:#ffdc75;border-radius:1em}
+#people{display:flex;gap:2vw;margin:2vh 0}
+section{flex:1;min-width:0;background:white;padding:1em 1.15em}
+.person{margin-bottom:.5em}
+.person b{display:flex;align-items:center;font-size:1.3em}
+.avatar,.icon,.check{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.avatar{width:1.85em;height:1.85em;border-radius:50%;margin-right:.44em;color:#7b3a43;background:#ffd8c8;font-size:.88em}
+section+section .avatar{background:#c7eee1;color:#166a60}
+.count{background:#eeebfc;color:#5445ac;border-radius:2em;padding:.36em .68em;font-weight:bold;font-size:.88em}
+button{border:0;cursor:pointer;color:inherit;background:transparent;font:inherit;font-weight:600;min-height:48px}
+button:focus{outline:3px solid #e49720;outline-offset:-3px}
+.task{width:100%;text-align:left;padding:.66em 0;min-height:3.8em;border-top:1px solid #e7e6f0}
+.icon{width:2.4em;height:2.4em;border-radius:.75em;margin-right:.7em;background:#ffe8ce;color:#9b521e}
+.task:nth-child(3) .icon{background:#d5f3e8;color:#197663}
+.task:nth-child(4) .icon{background:#e7e2fc;color:#6151b0}
+.icon svg{width:60%;height:60%}
+.name{flex:1;line-height:1.27}
+.check{border:2px solid #b6b6ce;border-radius:50%;width:1.55em;height:1.55em;margin-left:.5em}
+.done .check{background:#14816d;border-color:#14816d;color:white}
+.done .name{color:#73718b;text-decoration:line-through}
+.goal{background:linear-gradient(105deg,#282054,#4b3f91);min-height:6em;padding:1em 1.5em}
+.goal h2{font-size:1.35em;margin:.18em 0}
+.eyebrow{font-size:.72em;text-transform:uppercase;letter-spacing:.14em;color:#ffde86;font-weight:bold}
+#stars{width:43%;max-height:5.5em}
+footer{margin-top:1.3vh}
+.actions{gap:.45em;flex-wrap:wrap}
+.actions button{background:white;border-radius:.85em;padding:.65em .9em}
+.night{background:#14152d;color:#fbfaff}
+.night section,.night .actions button{background:#272944}
+.night .hero{background:linear-gradient(120deg,#28205a,#5b519a)}
+.night .brand,.night footer,.night small,.night .done .name{color:#cecae9}
+.night .task{border-color:#474765}
+.readonly .task{cursor:default}
+@media (orientation:portrait),(max-width:700px){
+ #people{display:block;margin:1.6vh 0}
+ section+section{margin-top:1.6vh}
+ .task{min-height:3em;padding:.48em 0}
+ .icon{width:2.1em;height:2.1em}
+ .hero,.goal,section{padding:.95em 1.15em}
+}
+@media(max-height:760px) and (orientation:landscape){
+ .task{min-height:3em;padding:.32em 0}
+ .hero,.goal,section{padding:.8em 1.15em}
+ #stars{max-height:4.5em}
+}
+@media(max-width:500px){
+ main{width:92%}h1{font-size:1.5em}.brand{font-size:1.12em}
+ .copy{width:92%}.goal{padding:.9em}.goal h2{font-size:1.13em}
+ .actions{width:100%}.actions button{flex:1;padding:.5em .4em}
+}
+@media(orientation:landscape) and (min-height:761px){body{font-size:2.4vh;font-size:clamp(18px,2.4vh,36px)}}
+@media(orientation:portrait) and (min-aspect-ratio:1/2) and (max-aspect-ratio:2/3) and (min-width:600px){
+ body{font-size:2.9vw;font-size:min(2.9vw,1.8vh)}.task{min-height:3.45em}
+}
+@media(max-height:800px) and (orientation:portrait){
+ body{font-size:16px}.hero,.goal,section{padding:.5em .75em}.task{padding:.28em 0}
+ main{padding:1vh 0}.hero,#people,section+section{margin-top:1vh}.person{margin-bottom:.2em}
+ .goal{min-height:4.75em}#stars{max-height:4em}footer{justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference){#fill{transition:width .35s}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span>★</span> ChoreStar</div><time id="clock"></time></header>
+<div class="hero">
+<svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
+
+<path fill="#fff" opacity=".78" d="M405 18l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM564 13l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM465 41l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+<path fill="#463395" opacity=".62" d="M205 150L410 60 473 96 560 43 600 75V150Z"/>
+<path fill="#f8e5ff" opacity=".75" d="M375 75L410 60 436 75 410 69 397 76 395 71Z M530 62L560 43 580 59 563 54 555 60 551 55Z"/>
+<path fill="#383174" d="M266 150Q381 93 456 117T600 72V150Z"/>
+<path fill="#1b2453" d="M392 150Q489 101 600 121V150ZM489 140l18-41h-9l16-26 15 26h-8l18 41ZM550 138l14-32h-7l13-24 13 24h-7l16 32Z"/>
+</svg>
+<div class="copy"><h1>The Star Family</h1><div id="total" aria-live="polite"></div><div class="track"><div id="fill"></div></div></div>
+</div>
+<div id="people"></div>
+<div class="goal">
+<div><div class="eyebrow">Family goal</div><h2>Movie night</h2><div id="score"></div></div>
+<svg id="stars" viewBox="0 0 260 90" aria-hidden="true"></svg>
+</div>
+<footer>
+<div>Demo family · No live data</div>
+<div class="actions">
+<button id="mode"></button><button id="light"></button><button id="reset">Reset</button>
+</div>
+</footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  function get(id){return document.getElementById(id)}
+  var names=['Maya','Leo'];
+  var jobs=['Make your bed','Feed the dog','Put away laundry','Water the plants','Set the table','Pack your bag'];
+  var symbols=[
+    'M2 19V5M2 16h20v3M2 13h20v3M5 13V9h5v4M10 9h8q4 0 4 4',
+    'M3 12h18q0 8-9 8t-9-8ZM5 9a2 2 0 1 1 4 0M10 7a2 2 0 1 1 4 0M15 9a2 2 0 1 1 4 0',
+    'M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3q-4 7-8 0Z',
+    'M12 21V10Q3 11 3 4q9-1 9 6m0 5q0-8 9-8 0 8-9 8M6 21h12',
+    'M3 3v6q3 4 6 0V3M6 3v18M18 21V3q-5 3-4 11h4',
+    'M8 6V4q4-4 8 0v2M5 20V11a7 6 0 0 1 14 0v9q-7 3-14 0ZM8 21v-8h8v8M9 9h6'
+  ];
+  var initial=[true,false,false,false,true,false],done=initial.slice();
+  var night=new Date().getHours()>=19||new Date().getHours()<6;
+  var locked=window.location.hash==='#tv';
+  var points=[[18,63],[58,23],[104,42],[147,16],[186,69],[241,39]];
+  function draw(){
+    var lit=done.filter(Boolean).length;
+    document.body.className=(night?'night ':'')+(locked?'readonly':'');
+    get('light').textContent=night?'Day mode':'Night mode';
+    get('mode').textContent=locked?'Enable taps':'View only';
+    get('mode').setAttribute('aria-pressed',String(locked));
+    get('reset').hidden=locked;
+    get('total').textContent=lit===6?'Everyone’s done for today!':lit+' of 6 chores done';
+    get('score').textContent=lit===6?'You did it together!':lit+' of 6 stars lit';
+    get('fill').style.width=(100*lit/6)+'%';
+    var chart='<polyline points="'+points.join(' ')+'" fill="none" stroke="#bab2ef" stroke-dasharray="4 5"/>';
+    if(lit>1)chart+='<polyline points="'+points.slice(0,lit).join(' ')+'" fill="none" stroke="#ffda70" stroke-width="2"/>';
+    points.forEach(function(p,i){
+      chart+='<path transform="translate('+p.join(' ')+')" stroke="'+(i<lit?'#ffeeae':'#c9c5ef')+'" fill="'+(i<lit?'#ffcf5d':'#565088')+'" stroke-width="2" d="M0-12L4-4L13-3L6 3L8 12L0 7L-8 12L-6 3L-13-3L-4-4Z"/>';
+    });
+    get('stars').innerHTML=chart;
+    names.forEach(function(name,j){
+      get('count'+j).textContent=done.slice(j*3,j*3+3).filter(Boolean).length+' / 3';
+    });
+    jobs.forEach(function(job,i){
+      var btn=get('task'+i);
+      btn.className=done[i]?'task done':'task';
+      btn.disabled=locked;
+      btn.setAttribute('aria-pressed',String(done[i]));
+      btn.lastChild.textContent=done[i]?'✓':'';
+    });
+  }
+  names.forEach(function(name,j){
+    var section=document.createElement('section');
+    section.innerHTML='<div class="person"><b><span class="avatar" aria-hidden="true">'+name[0]+'</span>'+name+'</b><span class="count" id="count'+j+'"></span></div>';
+    jobs.forEach(function(job,i){
+      if(Math.floor(i/3)!==j)return;
+      var btn=document.createElement('button');
+      btn.id='task'+i;
+      btn.setAttribute('aria-label',name+', '+job);
+      btn.innerHTML='<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[i]+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="name">'+job+'</span><span class="check"></span>';
+      btn.onclick=function(){if(!locked){done[i]=!done[i];draw()}};
+      section.appendChild(btn);
+    });
+    get('people').appendChild(section);
+  });
+  get('mode').onclick=function(){locked=!locked;draw()};
+  get('light').onclick=function(){night=!night;draw()};
+  get('reset').onclick=function(){done=initial.slice();draw()};
+  function clock(){
+    var now=new Date();
+    get('clock').textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.keyCode<37||e.keyCode>40||e.altKey||e.metaKey||e.ctrlKey)return;
+    var buttons=document.querySelectorAll('button:not(:disabled):not([hidden])');
+    var i=Array.prototype.indexOf.call(buttons,document.activeElement);
+    var direction=e.keyCode===37||e.keyCode===38?-1:1;
+    e.preventDefault();
+    buttons[i<0?0:(i+direction+buttons.length)%buttons.length].focus();
+  });
+  clock();setInterval(clock,15000);draw();
+})();
+</script>
+</body></html>

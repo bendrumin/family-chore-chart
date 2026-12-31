@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChoreStar • Website previews</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222342;background:#edeef9;font:16px system-ui,sans-serif}
+header{padding:16px 4%;display:flex;align-items:center;gap:14px;justify-content:space-between;background:white;flex-wrap:wrap}
+strong{color:#5849cb;font-size:20px}nav{display:flex;flex-wrap:wrap;gap:4px}button{border:0;background:transparent;padding:11px 15px;border-radius:12px;font:inherit;font-weight:600;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#5547be;color:white}
+main{max-width:1600px;margin:24px auto;padding:0 3%;display:grid;gap:2vw;grid-template-columns:120fr 39fr}figure{min-width:0;margin:0}
+figcaption{font-weight:bold;font-size:14px;margin:0 0 12px}img{display:block;width:100%;border-radius:18px;box-shadow:0 8px 22px #24245214}
+a{color:#5547be}small{color:#656585}
+@media(max-width:750px){main{grid-template-columns:1fr;gap:20px}figure+figure{max-width:390px;margin:auto}}
+</style>
+<header><strong>★ ChoreStar</strong><nav aria-label="Page previews"><button data-page="home">Home</button><button data-page="faq">FAQ</button><button data-page="how-to">How-to guides</button><button data-page="support">Support</button></nav><small>Local screenshots · Select an image to enlarge</small></header>
+<main>
+<figure><figcaption>Desktop</figcaption><a><img alt="Desktop preview"></a></figure>
+<figure><figcaption>Phone</figcaption><a><img alt="Phone preview"></a></figure>
+</main>
+<script>
+const buttons=document.querySelectorAll('button')
+function select(button){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)))
+  document.querySelectorAll('img').forEach((img,i)=>{
+    const url='site-'+button.dataset.page+(i?'-phone':'')+'.png'
+    img.src=url
+    img.alt=button.textContent+(i?' on a phone':' on a desktop')
+    img.parentElement.href=url
+  })
+}
+buttons.forEach(button=>button.onclick=()=>select(button))
+select(buttons[0])
+</script>
+</html>
