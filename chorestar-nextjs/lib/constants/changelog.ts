@@ -11,9 +11,26 @@ export interface ChangelogEntry {
   features: ChangelogFeature[]
 }
 
-export const LATEST_CHANGELOG_VERSION = '2026.12.5'
+export const LATEST_CHANGELOG_VERSION = '2026.12.6'
 
 export const CHANGELOG_DATA: Record<string, ChangelogEntry> = {
+  '2026.12.6': {
+    version: '2026.12.6',
+    date: 'December 2026',
+    title: 'Make Home your own in ChoreStar 3.0.1 for iOS',
+    features: [
+      {
+        icon: '🎛️',
+        title: 'Dashboard Studio for Premium families',
+        description: 'Tap the sliders on Home to open Dashboard Studio. Drag Today’s Chores above Family challenges, move Star Pets down, or hide sections you don’t use. Tap Done to save your layout on this device.',
+      },
+      {
+        icon: '🏡',
+        title: 'Less empty space on Home',
+        description: 'Hidden sections no longer leave a large gap below the family card, so you can see more of your day without scrolling.',
+      },
+    ],
+  },
   '2026.12.5': {
     version: '2026.12.5',
     date: 'December 2026',
