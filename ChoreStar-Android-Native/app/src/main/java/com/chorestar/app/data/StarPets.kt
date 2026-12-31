@@ -70,6 +70,7 @@ object StarPets {
     fun artUrl(species: String, stage: String, mood: String = "relaxed", star: Boolean = false, equipped: Equipped? = null, sizePx: Int = 600, habitat: Boolean = true): String {
         fun e(v: String) = URLEncoder.encode(v, "UTF-8")
         val q = buildList {
+            add("style=soft-v1")
             add("species=${e(species)}"); add("stage=${e(stage)}"); add("mood=${e(mood)}"); add("star=${if (star) 1 else 0}")
             add("size=${sizePx.coerceIn(40, 600)}")
             equipped?.hat?.let { add("hat=${e(it)}") }

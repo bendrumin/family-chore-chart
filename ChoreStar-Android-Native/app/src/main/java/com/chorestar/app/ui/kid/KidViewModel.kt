@@ -196,25 +196,29 @@ class KidViewModel(
             }
             is KidBackend.Standalone -> viewModelScope.launch {
                 val wasDone = current != null
-                _state.update { it.copy(busy = it.busy + chore.id, today = if (wasDone) it.today - chore.id else it.today + (chore.id to "approved")) }
+                // A tap is not an approval. Keep the previous count until the server responds.
+                _state.update { it.copy(busy = it.busy + chore.id) }
                 runCatching { kidApi.toggle(backend.session.kidToken, chore.id, Dates.dayOfWeek(), Dates.weekStart(), !wasDone) }
                     .onSuccess { r ->
-                        if (!wasDone && r.status == "pending") _state.update { it.copy(today = it.today + (chore.id to "pending")) }
+                        _state.update { state ->
+                            val today = if (wasDone) state.today - chore.id
+                                else state.today + (chore.id to (r.status ?: "approved"))
+                            state.copy(today = today, busy = state.busy - chore.id)
+                        }
                         checkPerfectDay(wasDone)
                         refreshStats()
                         loadChallenges()
                     }
                     .onFailure { e ->
-                        _state.update { it.copy(today = if (wasDone) it.today + (chore.id to current!!) else it.today - chore.id, error = UiText.Raw(e.message ?: "")) }
+                        _state.update { it.copy(busy = it.busy - chore.id, error = UiText.Raw(e.message ?: "")) }
                     }
-                _state.update { it.copy(busy = it.busy - chore.id) }
             }
         }
     }
 
     private fun checkPerfectDay(wasDone: Boolean) {
         val s = _state.value
-        if (!wasDone && s.dueToday.isNotEmpty() && s.pending.isEmpty() && s.waiting.isEmpty()) _state.update { it.copy(perfectDay = true) }
+        if (!wasDone && s.dueToday.isNotEmpty() && s.busy.isEmpty() && s.done.size == s.dueToday.size) _state.update { it.copy(perfectDay = true) }
     }
 
     fun dismissPerfectDay() = _state.update { it.copy(perfectDay = false) }

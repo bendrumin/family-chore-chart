@@ -1,0 +1,10 @@
+# Start at the top of a signed-in kid dashboard on a portrait phone.
+# Tablets intentionally place these controls side by side.
+appId: com.chorestar.family
+---
+- extendedWaitUntil:
+    visible: "Hi, .+!.*"
+    timeout: 20000
+- assertVisible:
+    text: "Hi, .+!.*"
+    below: "Exit kid mode|Sign [Oo]ut"

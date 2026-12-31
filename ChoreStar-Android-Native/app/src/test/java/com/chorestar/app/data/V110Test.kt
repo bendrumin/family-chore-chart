@@ -39,7 +39,7 @@ class StarPetsTest {
 
     @Test fun artUrlCarriesOnlyWhatToDraw() {
         val url = StarPets.artUrl("kitty", "teen", "happy", star = true, equipped = StarPets.Equipped(hat = "cap"), sizePx = 900)
-        assertTrue(url.contains("/api/pets/art?species=kitty&stage=teen&mood=happy&star=1&size=600&hat=cap&habitat="))
+        assertTrue(url.contains("/api/pets/art?style=soft-v1&species=kitty&stage=teen&mood=happy&star=1&size=600&hat=cap&habitat="))
         assertTrue(StarPets.artUrl("pup", "baby", habitat = false).endsWith("habitat=none"))
     }
 

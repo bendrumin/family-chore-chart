@@ -1,6 +1,11 @@
 package com.chorestar.app.ui.challenges
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -125,6 +130,7 @@ fun FamilyChallengesCard(vm: DashboardViewModel, state: DashboardState, onNew: (
         PremiumGateCard("🏆", stringResource(R.string.challenges_title), stringResource(R.string.challenges_locked_body), onSeePremium = { onPaywall("gate_challenges") }) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)).padding(12.dp)) {
                 Text("🍕 " + stringResource(R.string.challenges_sample, names), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                ChallengeConstellation(30, 50)
                 LinearProgressIndicator(progress = { 0.6f }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(8.dp).clip(CircleShape))
                 Text(stringResource(R.string.challenges_sample_progress), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -185,6 +191,7 @@ private fun ChallengeRowView(v: ChallengeView, state: DashboardState, onDeliver:
             }
             PhaseChip(v.phase, v.daysLeft)
         }
+        ChallengeConstellation(p.current, p.goal)
         LinearProgressIndicator(progress = { p.percent / 100f }, modifier = Modifier.fillMaxWidth().height(10.dp).clip(CircleShape), color = if (p.met) Success else MaterialTheme.colorScheme.primary)
         Text(stringResource(R.string.challenge_progress, p.current, p.goal), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Every kid's part, in the family's order, never ranked.
@@ -394,6 +401,7 @@ private fun KidChallengeCard(c: KidApi.KidChallenge, currency: String) {
                 }
             }
             Text(challengeTargetText(c.metric, c.mode, c.target, c.choreFilter, c.routineType), style = MaterialTheme.typography.labelMedium)
+            ChallengeConstellation(c.current, c.goal)
             LinearProgressIndicator(progress = { c.percent / 100f }, modifier = Modifier.fillMaxWidth().height(16.dp).clip(CircleShape), color = if (c.met) Success else MaterialTheme.colorScheme.primary)
             Text(when (c.phase) {
                 "won" -> stringResource(R.string.challenge_you_did_it) + " " + stringResource(R.string.challenge_ask_reward)
@@ -415,6 +423,39 @@ private fun KidChallengeCard(c: KidApi.KidChallenge, currency: String) {
                         else -> stringResource(R.string.challenge_helped, t.count)
                     }, style = MaterialTheme.typography.labelMedium, color = if (t.done) Success else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+        }
+    }
+}
+
+// Decorative milestones. The existing progress indicator retains its semantics.
+@Composable
+private fun ChallengeConstellation(current: Int, goal: Int) {
+    val heights = listOf(30, 12, 26, 14, 32, 12)
+    val lit = if (goal > 0) (6L * current / goal).coerceIn(0L, 6L).toInt() else 0
+    val inactive = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+    val active = com.chorestar.app.ui.theme.Warning
+    Box(Modifier.fillMaxWidth().height(44.dp)) {
+        Canvas(Modifier.matchParentSize().padding(horizontal = 10.dp)) {
+            val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
+            val step = size.width / heights.lastIndex
+            for (i in 1..heights.lastIndex) {
+                drawLine(
+                    color = if (i < lit) active else inactive,
+                    start = Offset((i - 1) * step, heights[i - 1].dp.toPx()),
+                    end = Offset(i * step, heights[i].dp.toPx()),
+                    strokeWidth = if (i < lit) 2.dp.toPx() else 1.dp.toPx(),
+                    pathEffect = if (i < lit) null else dash,
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            heights.forEachIndexed { i, y ->
+                Icon(
+                    Icons.Default.Star, contentDescription = null,
+                    tint = if (i < lit) active else inactive,
+                    modifier = Modifier.offset(y = (y - 10).dp).size(20.dp),
+                )
             }
         }
     }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,6 +30,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import com.chorestar.app.ui.components.FamilyHills
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Backspace
@@ -347,23 +350,43 @@ fun ChildMainScreen(vm: KidViewModel) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
                 Box(Modifier.fillMaxWidth().background(Brush.linearGradient(theme.gradient))) {
+                    FamilyHills()
                     ParticleOverlay(theme.glyph, count = 14, alpha = 0.45f)
                     Column(Modifier.safeDrawingPadding().padding(20.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.hi_name, child.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                                Text(
-                                    when {
-                                        s.onVacation -> stringResource(R.string.no_chores_today_break)
-                                        s.perChore == false && s.dailyRewardCents != null -> stringResource(R.string.finish_all_to_earn, Money.format(s.dailyRewardCents!!, currency))
-                                        else -> stringResource(R.string.lets_get_chores_done)
-                                    },
-                                    color = Color.White.copy(alpha = 0.9f),
-                                )
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val compact = maxWidth < 560.dp
+                            Column(Modifier.fillMaxWidth()) {
+                                if (compact) {
+                                    Box(Modifier.align(Alignment.End)) {
+                                        KidExitButton(vm.onParentDevice) { vm.signOut() }
+                                    }
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(stringResource(R.string.hi_name, child.name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                                        Text(
+                                            when {
+                                                s.onVacation -> stringResource(R.string.no_chores_today_break)
+                                                s.perChore == false && s.dailyRewardCents != null -> stringResource(R.string.finish_all_to_earn, Money.format(s.dailyRewardCents!!, currency))
+                                                else -> stringResource(R.string.lets_get_chores_done)
+                                            },
+                                            color = Color.White.copy(alpha = 0.9f),
+                                        )
+                                    }
+                                    if (!compact) KidExitButton(vm.onParentDevice) { vm.signOut() }
+                                }
                             }
-                            TextButton(onClick = { vm.signOut() }, modifier = Modifier.background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(12.dp)), colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-                                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                                Text(stringResource(if (vm.onParentDevice) R.string.exit_kid_mode else R.string.settings_sign_out), style = MaterialTheme.typography.labelLarge)
+                        }
+                        if (s.dueToday.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                LinearProgressIndicator(
+                                    progress = { s.done.size.toFloat() / s.dueToday.size.coerceAtLeast(1) },
+                                    modifier = Modifier.weight(1f).height(8.dp).clip(CircleShape),
+                                    color = Color.White, trackColor = Color.White.copy(alpha = 0.25f),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Icon(Icons.Filled.Star, null, tint = if (s.done.size == s.dueToday.size) Warning else Color.White)
                             }
                         }
                         Spacer(Modifier.height(14.dp))
@@ -398,10 +421,6 @@ fun ChildMainScreen(vm: KidViewModel) {
                     }
                 }
             }
-            item { GoalCard(wallet, currency, onEdit = { goalEditor = it }, onAdd = { addingGoal = true }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
-            if (wallet != null && wallet.hasMoneyNews) item { KidMoneyCard(wallet, currency, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
-            item(key = "pet") { com.chorestar.app.ui.pets.KidPetCard(child.id, vm::petAuth, vm.petApi, refreshKey = s.done.size + s.completedRoutineIds.size, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
-            if (s.challenges.isNotEmpty()) item { com.chorestar.app.ui.challenges.KidChallengesSection(s.challenges, currency, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
             if (s.routines.isNotEmpty()) {
                 item { Text(stringResource(R.string.my_routines), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                 items(s.routines.size) { i -> val r = s.routines[i]; Box(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) { KidRoutineCard(r, r.id in s.completedRoutineIds, currency, onPlay = { playing = r }) } }
@@ -411,15 +430,19 @@ fun ChildMainScreen(vm: KidViewModel) {
                 items((s.pending + s.waiting).size) { i ->
                     val c = (s.pending + s.waiting)[i]
                     Box(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
-                        BigChoreCard(c, done = false, pending = s.today[c.id] == "pending", perChore = s.perChore == true, currency = currency, accent = avatarColor(child.avatarColor),
+                        BigChoreCard(c, saving = c.id in s.busy, done = false, pending = s.today[c.id] == "pending", perChore = s.perChore == true, currency = currency, accent = avatarColor(child.avatarColor),
                             onTap = { if (s.today[c.id] == null && c.requiresPhoto) { proofFor = c; takeProof.launch(null) } else vm.toggle(c) })
                     }
                 }
             }
             if (s.done.isNotEmpty()) {
                 item { Text(stringResource(R.string.completed_celebrate), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Success, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
-                items(s.done.size) { i -> val c = s.done[i]; Box(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) { BigChoreCard(c, done = true, pending = false, perChore = s.perChore == true, currency = currency, accent = avatarColor(child.avatarColor), onTap = { vm.toggle(c) }) } }
+                items(s.done.size) { i -> val c = s.done[i]; Box(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) { BigChoreCard(c, saving = c.id in s.busy, done = true, pending = false, perChore = s.perChore == true, currency = currency, accent = avatarColor(child.avatarColor), onTap = { vm.toggle(c) }) } }
             }
+            item { GoalCard(wallet, currency, onEdit = { goalEditor = it }, onAdd = { addingGoal = true }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+            if (wallet != null && wallet.hasMoneyNews) item { KidMoneyCard(wallet, currency, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+            item(key = "pet") { com.chorestar.app.ui.pets.KidPetCard(child.id, vm::petAuth, vm.petApi, refreshKey = s.done.size + s.completedRoutineIds.size, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+            if (s.challenges.isNotEmpty()) item { com.chorestar.app.ui.challenges.KidChallengesSection(s.challenges, currency, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
             if (wallet != null && wallet.store.isNotEmpty()) item { StoreSection(wallet, currency, onAsk = { storeConfirm = it }, onCancel = { id -> scope.launch { vm.cancelRedeem(id) } }) }
             if (s.dueToday.isEmpty() && !s.onVacation && !s.loading) item {
                 Column(Modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -454,6 +477,19 @@ fun ChildMainScreen(vm: KidViewModel) {
 }
 
 @Composable
+private fun KidExitButton(onParentDevice: Boolean, onExit: () -> Unit) {
+    TextButton(
+        onClick = onExit,
+        modifier = Modifier.background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(12.dp)),
+        colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+    ) {
+        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(if (onParentDevice) R.string.exit_kid_mode else R.string.settings_sign_out), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
 private fun StatBubble(modifier: Modifier, icon: String, value: String, label: String, tint: Color) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.92f)).border(2.dp, tint.copy(alpha = 0.4f), RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(icon); Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.85f), maxLines = 1)
@@ -463,10 +499,10 @@ private fun StatBubble(modifier: Modifier, icon: String, value: String, label: S
 
 /** iOS BigChoreCard: big tap target; photo chores open the camera; pending shows the hourglass line. */
 @Composable
-private fun BigChoreCard(chore: Chore, done: Boolean, pending: Boolean, perChore: Boolean, currency: String, accent: Color, onTap: () -> Unit) {
+private fun BigChoreCard(chore: Chore, saving: Boolean, done: Boolean, pending: Boolean, perChore: Boolean, currency: String, accent: Color, onTap: () -> Unit) {
     val ring = when { done -> Success; pending -> Warning; else -> MaterialTheme.colorScheme.outline }
     Card(
-        Modifier.fillMaxWidth().border(2.dp, if (done) Success.copy(alpha = 0.4f) else accent.copy(alpha = 0.2f), RoundedCornerShape(20.dp)).clickable(onClick = onTap),
+        Modifier.fillMaxWidth().border(2.dp, if (done) Success.copy(alpha = 0.4f) else accent.copy(alpha = 0.2f), RoundedCornerShape(20.dp)).clickable(enabled = !saving, onClick = onTap),
         shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (done) Success.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surface),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -482,7 +518,12 @@ private fun BigChoreCard(chore: Chore, done: Boolean, pending: Boolean, perChore
                 if (perChore) Text("⭐ " + stringResource(R.string.earn_amount, Money.format(chore.rewardCents, currency)), style = MaterialTheme.typography.labelMedium, color = accent)
             }
             Box(Modifier.size(40.dp).clip(CircleShape).border(2.dp, ring, CircleShape).background(if (done) Success else Color.Transparent), contentAlignment = Alignment.Center) {
-                when { done -> Icon(Icons.Filled.Check, null, tint = Color.White); pending -> Text("⏰"); chore.requiresPhoto -> Icon(Icons.Filled.PhotoCamera, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                when {
+                    saving -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = if (done) Color.White else MaterialTheme.colorScheme.primary)
+                    done -> Icon(Icons.Filled.Check, null, tint = Color.White)
+                    pending -> Text("⏰")
+                    chore.requiresPhoto -> Icon(Icons.Filled.PhotoCamera, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

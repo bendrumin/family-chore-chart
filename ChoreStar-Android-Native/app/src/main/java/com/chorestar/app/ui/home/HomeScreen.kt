@@ -1,5 +1,6 @@
 package com.chorestar.app.ui.home
 
+import com.chorestar.app.ui.components.FamilyHills
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -198,6 +199,7 @@ private fun HeroCard(vm: DashboardViewModel, state: DashboardState, done: Int, d
     val active = LocalActiveTheme.current
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Box(Modifier.background(Brush.linearGradient(active.gradient))) {
+        FamilyHills()
         ParticleOverlay(active.glyph)
         Column(Modifier.padding(20.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -231,6 +233,12 @@ private fun HeroCard(vm: DashboardViewModel, state: DashboardState, done: Int, d
                     if (due == 0) stringResource(R.string.no_chores_due_today) else stringResource(R.string.home_earned_today, Money.format(earnedCents, state.currency)),
                     color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium,
                 )
+                if (due > 0) {
+                    Spacer(Modifier.height(10.dp))
+                    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {
+                        Box(Modifier.fillMaxWidth((done.toFloat() / due).coerceIn(0f, 1f)).height(8.dp).clip(CircleShape).background(Color.White))
+                    }
+                }
             }
             if (state.children.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
