@@ -12,6 +12,7 @@
  */
 import { Resend } from 'resend'
 import { FROM, REPLY_TO } from '@/lib/admin/outreach-send'
+import { hasOptedOut } from '@/lib/admin/email-opt-outs'
 import { untriedFeatures } from './discovery'
 import { loadFamilies } from './usage'
 
@@ -88,11 +89,12 @@ export async function sendRenewalOffEmail(
   admin: any, // eslint-disable-line @typescript-eslint/no-explicit-any
   userId: string,
   endsOn: Date | null
-): Promise<'sent' | 'already-sent' | 'skipped' | 'failed'> {
+): Promise<'sent' | 'already-sent' | 'opted-out' | 'skipped' | 'failed'> {
   try {
     if (!process.env.RESEND_API_KEY) return 'skipped'
     const { data: profile } = await admin.from('profiles').select('email, family_name').eq('id', userId).maybeSingle()
     if (!profile?.email) return 'skipped'
+    if (await hasOptedOut(admin, profile.email)) return 'opted-out'
 
     const { data: prior } = await admin
       .from('outreach_sent_log')

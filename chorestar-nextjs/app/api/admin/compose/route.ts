@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 import { requireAdminApi } from '@/lib/admin/require-admin'
 import { FROM, REPLY_TO, logOutreachSend } from '@/lib/admin/outreach-send'
+import { hasOptedOut } from '@/lib/admin/email-opt-outs'
 import {
   directCampaign,
   fillTemplate,
@@ -90,6 +91,15 @@ export async function POST(request: Request) {
   const { data: row } = await admin.from('profiles').select('id, email, family_name, subscription_type').eq('id', userId).maybeSingle()
   const [family] = row ? await withDetails(admin, [row as Row]) : []
   if (!family) return NextResponse.json({ error: 'That family has no email address.' }, { status: 404 })
+
+  try {
+    if (await hasOptedOut(admin, family.email)) {
+      return NextResponse.json({ error: 'This family asked not to get emails. If they wrote to you, reply from your inbox.' }, { status: 403 })
+    }
+  } catch (err) {
+    console.error('Admin compose: opt-out check failed:', err)
+    return NextResponse.json({ error: 'Could not check the opt-out list, so nothing was sent.' }, { status: 503 })
+  }
 
   if (!confirmRecent && sentRecently(family.lastSentAt)) {
     return NextResponse.json({ recent: true, lastSentAt: family.lastSentAt, lastSentLabel: family.lastSentLabel }, { status: 409 })

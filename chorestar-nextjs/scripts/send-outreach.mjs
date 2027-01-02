@@ -13,11 +13,12 @@
  *   node scripts/send-outreach.mjs --mark-week1                     # log manual week 1 sends
  *   node scripts/send-outreach.mjs --mark-week2                     # log manual week 2 sends
  *
- * Requires in .env.local: RESEND_API_KEY
+ * Requires in .env.local: RESEND_API_KEY and the Supabase service key (for the opt-out list)
  * Reads recipients from scripts/output/power-users-report.json (run analyze-power-users.mjs first)
  */
 
 import { Resend } from 'resend'
+import { createClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
@@ -45,6 +46,19 @@ function loadReport() {
     process.exit(1)
   }
   return JSON.parse(readFileSync(REPORT_PATH, 'utf8'))
+}
+
+/** Who asked us to stop (lib/admin/email-opt-outs.ts). Throws, so no list means no sends. */
+async function loadOptOuts() {
+  const key = (process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim().replace(/\\n$/, '')
+  const admin = createClient((process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim(), key, { auth: { persistSession: false } })
+  const out = new Set()
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from('email_opt_outs').select('email').order('email').range(from, from + 999)
+    if (error) throw new Error(`email_opt_outs: ${error.message}`)
+    data.forEach((r) => out.add(r.email))
+    if (data.length < 1000) return out
+  }
 }
 
 function loadSentLog() {
@@ -153,10 +167,12 @@ async function runCampaign({
   const campaign = CAMPAIGNS[campaignId]
   if (!campaign) throw new Error(`Unknown campaign: ${campaignId}`)
 
+  const optedOut = await loadOptOuts()
   const recipients = resolveRecipients(report, campaign, sentLog, { stepEmails, singleEmail, force })
+    .filter((u) => !optedOut.has(u.email.trim().toLowerCase())) // --force doesn't override this
 
   if (!recipients.length) {
-    console.log(`  ⏭  ${campaignId}: nothing to send (already sent or empty)\n`)
+    console.log(`  ⏭  ${campaignId}: nothing to send (already sent, opted out or empty)\n`)
     return { sent: 0, failed: 0, skipped: true }
   }
 

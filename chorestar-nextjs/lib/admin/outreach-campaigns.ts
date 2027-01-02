@@ -617,7 +617,7 @@ export function resolveCampaignRecipients(
   report: PowerUserReport,
   campaignId: string,
   sentEmails: Set<string>,
-  options?: { stepEmails?: string[]; force?: boolean; recentlyEmailed?: Set<string> }
+  options?: { stepEmails?: string[]; force?: boolean; recentlyEmailed?: Set<string>; optedOut?: Set<string> }
 ): PowerUserStat[] {
   const campaign = OUTREACH_CAMPAIGNS[campaignId]
   if (!campaign) return []
@@ -641,6 +641,10 @@ export function resolveCampaignRecipients(
     const recent = options?.recentlyEmailed
     if (recent) recipients = recipients.filter((u) => !recent.has(u.email.toLowerCase()))
   }
+
+  // Outside the force check: nothing overrides someone asking us to stop.
+  const optedOut = options?.optedOut
+  if (optedOut) recipients = recipients.filter((u) => !optedOut.has(u.email.trim().toLowerCase()))
 
   return recipients
 }

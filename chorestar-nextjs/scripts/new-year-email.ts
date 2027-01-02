@@ -29,6 +29,7 @@ import { yearReviewUrl } from '../lib/year-review/token-core'
 import { freshStartEmail, recapEmail, NEW_YEAR_CAMPAIGN } from '../lib/year-review/new-year-email'
 import { resendIdOrThrow } from '../lib/reports/weekly-report'
 import { FROM, REPLY_TO } from '../lib/admin/outreach-send'
+import { loadOptOuts } from '../lib/admin/email-opt-outs'
 import { SEND_BEFORE_END_DAYS } from '../lib/engagement/renewal-off'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -98,9 +99,11 @@ async function families(): Promise<{ list: Family[]; skipped: Record<string, num
   const skipped: Record<string, number> = {}
   const skip = (why: string) => { skipped[why] = (skipped[why] ?? 0) + 1 }
   const renewalOff = await renewalOffToday(asOf())
+  const optedOut = await loadOptOuts(admin)
   const list: Family[] = []
   for (const p of profiles) {
     if (!p.email) { skip('no email'); continue }
+    if (optedOut.has(p.email.trim().toLowerCase())) { skip('opted out'); continue }
     if (renewalOff.has(p.id)) { skip('renewal-off email today'); continue }
     if (coParents.has(p.id)) { skip('co-parent (the owner gets it)'); continue }
     const why = excluded(p.email)

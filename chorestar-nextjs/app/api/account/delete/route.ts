@@ -36,7 +36,7 @@ const CONFIRM_WORD = 'DELETE'
 
 /** Marketing/waitlist tables keyed by email rather than user_id — no FK, so no
  *  cascade. They aren't in the generated Supabase types, hence the cast. */
-const EMAIL_KEYED_TABLES = ['testflight_waitlist', 'outreach_sent_log'] as const
+const EMAIL_KEYED_TABLES = ['testflight_waitlist', 'outreach_sent_log', 'email_opt_outs'] as const
 
 /**
  * Storage buckets holding per-user objects under a `{user_id}/…` prefix.

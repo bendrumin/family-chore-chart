@@ -58,6 +58,7 @@ const CHECKS = [
   ['038 plan limits', 'children', ['paused_by_plan']],
   ['038 plan limits', 'chores', ['paused_by_plan']],
   ['038 plan limits', 'apple_notifications', ['expires_at', 'purchased_at']],
+  ['042 email opt-outs', 'email_opt_outs', []],
   // Core tables, included because an RLS regression on these is the worst case
   // this script could catch. child_pins holds PIN hashes, kid_sessions holds
   // live session tokens.

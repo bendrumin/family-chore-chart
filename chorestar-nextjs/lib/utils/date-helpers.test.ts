@@ -50,7 +50,9 @@ t('does not mutate its input', () => {
 group('labels and arithmetic parse the key as a local date')
 
 t('getWeekInfo labels the exact key date', () => {
-  assert.equal(getWeekInfo('2026-09-06').displayText, 'Week of Sep 6')
+  // The year is left off only for the current year, so the key has to be in it.
+  const year = new Date().getFullYear()
+  assert.equal(getWeekInfo(`${year}-09-06`).displayText, 'Week of Sep 6')
 })
 
 t('getWeekInfo carries the year when it differs', () => {

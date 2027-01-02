@@ -4,6 +4,7 @@ import { createServiceRoleClient } from '@/lib/supabase/server'
 import { getStripe } from '@/lib/stripe'
 import { sendPushToUser } from '@/lib/push/notify'
 import { familyLimits } from '@/lib/billing/plan-limits'
+import { hasOptedOut } from '@/lib/admin/email-opt-outs'
 import {
   TRIAL_STEPS,
   dayOneTrialPush,
@@ -69,6 +70,8 @@ export async function GET(request: Request) {
         if (dry) { results.push({ family: trial.ownerId, rail: trial.rail, step, result: `would push: ${push.title}` }); continue }
         await sendPushToUser(trial.ownerId, push.title, push.body)
       } else if (step === 'trial-day3') {
+        // Tips, so an opt-out skips it. The ending email still goes: it says when they'll be charged.
+        if (await hasOptedOut(admin, profile.email)) { results.push({ family: trial.ownerId, rail: trial.rail, step, result: 'opted-out' }); continue }
         const email = dayThreeTrialEmail({ kid, stats: await trialStats(admin, family, trial.startedAt), untried: untriedPremium(family.usage, kid), endsAt: trial.endsAt })
         if (dry) { results.push({ family: trial.ownerId, rail: trial.rail, step, result: `would email: ${email.subject}` }); continue }
         resendId = await sendTrialEmail(profile.email, email)

@@ -8,6 +8,7 @@ import {
   resolveCampaignRecipients,
 } from '@/lib/admin/outreach-campaigns'
 import { getRecipientSubject } from '@/lib/admin/outreach-subject'
+import { loadOptOuts } from '@/lib/admin/email-opt-outs'
 import { getManualSendLogBatch } from '@/lib/admin/manual-send-logs'
 
 export const FROM = 'Ben Siegel <hi@chorestar.app>'
@@ -145,6 +146,7 @@ function buildPreviews(
   report: PowerUserReport,
   campaignId: string,
   sentKeys: Set<string>,
+  optedOut: Set<string>,
   stepEmails?: string[],
   force?: boolean,
   recentlyEmailed?: Set<string>
@@ -152,7 +154,7 @@ function buildPreviews(
   const campaign = OUTREACH_CAMPAIGNS[campaignId]
   if (!campaign) return []
 
-  return resolveCampaignRecipients(report, campaignId, sentKeys, { stepEmails, force, recentlyEmailed }).map((user) => ({
+  return resolveCampaignRecipients(report, campaignId, sentKeys, { stepEmails, force, recentlyEmailed, optedOut }).map((user) => ({
     campaign: campaignId,
     email: user.email,
     familyName: user.familyName,
@@ -179,19 +181,20 @@ export async function previewOutreach(
     }
   }
 
+  const optedOut = await loadOptOuts(admin)
   const previews: OutreachPreviewItem[] = []
 
   if (options.preset) {
     const preset = OUTREACH_PRESETS[options.preset]
     if (!preset) throw new Error(`Unknown preset: ${options.preset}`)
     for (const step of preset.steps) {
-      const stepPreviews = buildPreviews(report, step.campaign, sentKeys, step.emails, options.force, recent)
+      const stepPreviews = buildPreviews(report, step.campaign, sentKeys, optedOut, step.emails, options.force, recent)
       // One email per family per run: a family two steps both match gets only the first.
       const taken = new Set(previews.map((p) => p.email.toLowerCase()))
       previews.push(...stepPreviews.filter((p) => !taken.has(p.email.toLowerCase())))
     }
   } else if (options.campaign) {
-    previews.push(...buildPreviews(report, options.campaign, sentKeys, undefined, options.force, recent))
+    previews.push(...buildPreviews(report, options.campaign, sentKeys, optedOut, undefined, options.force, recent))
   }
 
   return { report, previews, tableMissing }
