@@ -30,6 +30,7 @@ import { freshStartEmail, recapEmail, NEW_YEAR_CAMPAIGN } from '../lib/year-revi
 import { resendIdOrThrow } from '../lib/reports/weekly-report'
 import { FROM, REPLY_TO } from '../lib/admin/outreach-send'
 import { loadOptOuts } from '../lib/admin/email-opt-outs'
+import { fetchAll } from '../lib/engagement/usage'
 import { SEND_BEFORE_END_DAYS } from '../lib/engagement/renewal-off'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -154,9 +155,10 @@ async function main() {
 
   const started = Date.now()
   const { list, skipped } = await families()
-  const { data: logged, error: loggedError } = await admin.from('outreach_sent_log').select('email').eq('campaign', campaign)
-  if (loggedError) throw loggedError // without this list, everyone would be emailed again
-  const already = new Set((logged ?? []).map((r: any) => r.email.toLowerCase()))
+  // Throws on failure: without the whole list, people would be emailed again.
+  const logged = await fetchAll<{ email: string }>((from, to) =>
+    admin.from('outreach_sent_log').select('email').eq('campaign', campaign).order('sent_at').order('id').range(from, to))
+  const already = new Set(logged.map((r) => r.email.toLowerCase()))
   const only = arg('--only')
   const limit = Number(arg('--limit') ?? Infinity)
 

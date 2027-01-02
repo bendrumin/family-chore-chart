@@ -34,27 +34,39 @@ export interface OutreachSendResult {
 /** Campaign sends skip anyone we emailed, by any campaign or cron, within this many days. */
 export const CAMPAIGN_COOLDOWN_DAYS = 14
 
+const LOG_PAGE = 1000
+
 export async function loadSentEmailKeys(admin: SupabaseClient<Database>): Promise<Set<string>> {
   return (await loadSendLog(admin)).keys
 }
 
 /** `campaign:email` keys for every send, plus the addresses emailed within the cooldown. */
 async function loadSendLog(admin: SupabaseClient<Database>): Promise<{ keys: Set<string>; recent: Set<string> }> {
-  const { data, error } = await (admin as SupabaseClient)
-    .from('outreach_sent_log' as 'profiles')
-    .select('campaign, email, sent_at')
+  // A response stops at 1000 rows without saying so, and a send missing from
+  // here is a family emailed twice. Oldest first, so a new send lands at the end.
+  const rows: unknown[] = []
+  for (let from = 0; ; from += LOG_PAGE) {
+    const { data, error } = await (admin as SupabaseClient)
+      .from('outreach_sent_log' as 'profiles')
+      .select('campaign, email, sent_at')
+      .order('sent_at')
+      .order('id')
+      .range(from, from + LOG_PAGE - 1)
 
-  if (error) {
-    if (error.message.includes('does not exist') || error.code === '42P01') {
-      throw new Error('OUTREACH_TABLE_MISSING')
+    if (error) {
+      if (error.message.includes('does not exist') || error.code === '42P01') {
+        throw new Error('OUTREACH_TABLE_MISSING')
+      }
+      throw error
     }
-    throw error
+    rows.push(...(data ?? []))
+    if ((data ?? []).length < LOG_PAGE) break
   }
 
   const keys = new Set<string>()
   const recent = new Set<string>()
   const cutoff = Date.now() - CAMPAIGN_COOLDOWN_DAYS * 86_400_000
-  for (const row of data || []) {
+  for (const row of rows) {
     const r = row as { campaign: string; email: string; sent_at: string | null }
     keys.add(`${r.campaign}:${r.email.toLowerCase()}`)
     if (r.sent_at && new Date(r.sent_at).getTime() > cutoff) recent.add(r.email.toLowerCase())

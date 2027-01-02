@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import { hasOptedOut, loadOptOuts } from './email-opt-outs'
 import { OUTREACH_CAMPAIGNS, resolveCampaignRecipients } from './outreach-campaigns'
+import { loadSentEmailKeys } from './outreach-send'
 import { sendRenewalOffEmail } from '../engagement/renewal-off'
 
 /** Just enough of the Supabase client: rows per table, with eq and range. */
@@ -36,6 +37,13 @@ async function main() {
   const down = fake({}, ['email_opt_outs'])
   await assert.rejects(loadOptOuts(down), /email_opt_outs/)
   await assert.rejects(hasOptedOut(down, 'a@x.com'), /email_opt_outs/)
+
+  // The sent log has the same 1000-row page; a missed row is a second email
+  const sends = many.map((r) => ({ campaign: 'c', email: r.email, sent_at: '2026-01-01T00:00:00Z' }))
+  const keys = await loadSentEmailKeys(fake({ outreach_sent_log: sends }))
+  assert.equal(keys.size, 1001)
+  assert.ok(keys.has('c:p1000@x.com'))
+  await assert.rejects(loadSentEmailKeys(fake({}, ['outreach_sent_log'])))
 
   // Campaigns: not even force or a hand-picked list gets past it
   const user = { email: 'Stop@x.com' }
