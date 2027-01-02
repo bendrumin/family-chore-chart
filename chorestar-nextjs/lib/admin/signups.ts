@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/database.types'
 import { fetchAllRows as fetchAll } from '@/lib/admin/fetch-all'
+import { isTestAccount } from '@/lib/admin/test-accounts'
 
 /**
  * The admin Signups tab: who signed up, how, from where, and whether they got
@@ -110,13 +111,14 @@ export function tally(labels: string[]): { label: string; count: number }[] {
 
 export async function collectSignups(admin: SupabaseClient<Database>, recentLimit = 50): Promise<SignupsReport> {
   type ProfileRow = { id: string; email: string; family_name: string; subscription_type: string; created_at: string; signup_source: Source }
-  const [profiles, children, chores, completions] = await Promise.all([
+  const [allProfiles, children, chores, completions] = await Promise.all([
     // signup_source (migration 021) is not in the generated types.
     fetchAll<ProfileRow>(admin, 'profiles', 'id, email, family_name, subscription_type, created_at, signup_source'),
     fetchAll<{ id: string; user_id: string }>(admin, 'children', 'id, user_id'),
     fetchAll<{ id: string; child_id: string }>(admin, 'chores', 'id, child_id'),
     fetchAll<{ chore_id: string }>(admin, 'chore_completions', 'chore_id'),
   ])
+  const profiles = allProfiles.filter((p) => !isTestAccount(p.email))
   const authUsers: { id: string; last_sign_in_at?: string | null; app_metadata?: Record<string, unknown> }[] = []
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 })
