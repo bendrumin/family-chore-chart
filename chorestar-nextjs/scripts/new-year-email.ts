@@ -151,7 +151,8 @@ async function main() {
 
   const started = Date.now()
   const { list, skipped } = await families()
-  const { data: logged } = await admin.from('outreach_sent_log').select('email').eq('campaign', campaign)
+  const { data: logged, error: loggedError } = await admin.from('outreach_sent_log').select('email').eq('campaign', campaign)
+  if (loggedError) throw loggedError // without this list, everyone would be emailed again
   const already = new Set((logged ?? []).map((r: any) => r.email.toLowerCase()))
   const only = arg('--only')
   const limit = Number(arg('--limit') ?? Infinity)
@@ -180,7 +181,8 @@ async function main() {
     if (!checked && email.url) { await linkWorks(email.url); checked = true }
     try {
       const id = await send(f.email, email.subject, email.text, email.html)
-      await admin.from('outreach_sent_log').insert({ campaign, email: f.email, family_name: f.familyName, resend_id: id })
+      const { error: logError } = await admin.from('outreach_sent_log').insert({ campaign, email: f.email, family_name: f.familyName, resend_id: id })
+      if (logError) console.error('sent but not logged, fix before any re-run:', f.id, id, logError.message)
       result[email.kind]++
       sent++
     } catch (err) {
